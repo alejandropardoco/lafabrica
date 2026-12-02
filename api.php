@@ -7,6 +7,12 @@ session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 30, 'httponly' => true, 
 session_name('lafabrica');
 session_start();
 
+// Migraciones livianas (se corren una sola vez por versión).
+if (app_config(false) && ajuste('schema_v') !== '2.1') {
+  schema();
+  ajuste_set('schema_v', '2.1');
+}
+
 function out($d, int $code = 200): void {
   http_response_code($code);
   header('Content-Type: application/json; charset=utf-8');
@@ -60,6 +66,27 @@ function dir_video(string $id): string {
   $d = ARCHIVOS . '/' . preg_replace('/[^a-z0-9]/i', '', $id);
   if (!is_dir($d)) mkdir($d, 0775, true);
   return $d;
+}
+function dir_marca(string $id): string {
+  $d = ARCHIVOS . '/marcas/' . preg_replace('/[^a-z0-9-]/i', '', $id);
+  if (!is_dir($d)) mkdir($d, 0775, true);
+  return $d;
+}
+function dir_ref(string $id): string {
+  $d = ARCHIVOS . '/refs/' . preg_replace('/[^a-z0-9]/i', '', $id);
+  if (!is_dir($d)) mkdir($d, 0775, true);
+  return $d;
+}
+function ref(string $id): array {
+  $st = db()->prepare("SELECT * FROM referencias WHERE id = ?"); $st->execute([$id]);
+  $r = $st->fetch(); if (!$r) falla('Esa referencia no existe', 404);
+  return filas_json($r, ['analisis', 'uso']);
+}
+/** Guías de estilo listas de una marca (las del pilar pedido primero, luego las generales). */
+function estilo_de(string $marca, string $pilar): array {
+  $st = db()->prepare("SELECT pilar, nota, url, analisis FROM referencias WHERE marca_id = ? AND estado = 'lista' AND (pilar = '' OR pilar IS NULL OR pilar = ?) ORDER BY CASE WHEN pilar = ? THEN 0 ELSE 1 END, creado DESC LIMIT 4");
+  $st->execute([$marca, $pilar, $pilar]);
+  return array_map(fn($r) => filas_json($r, ['analisis']), $st->fetchAll());
 }
 function borrar_dir(string $d): void {
   if (!is_dir($d)) return;
@@ -136,8 +163,9 @@ try {
       unset($v);
       $sol = array_map(fn($s) => filas_json($s, ['resultado', 'uso']), db()->query("SELECT * FROM solicitudes ORDER BY creado DESC LIMIT 40")->fetchAll());
       $visto = ajuste('obrero_visto');
+      $refs = array_map(fn($r) => filas_json($r, ['analisis']), db()->query("SELECT id, marca_id, pilar, tipo, url, archivo, nota, estado, analisis, error, creado FROM referencias ORDER BY creado DESC LIMIT 200")->fetchAll());
       out([
-        'yo' => $u, 'version' => APP_VERSION, 'marcas' => $marcas, 'videos' => $videos, 'solicitudes' => $sol,
+        'yo' => $u, 'version' => APP_VERSION, 'marcas' => $marcas, 'videos' => $videos, 'solicitudes' => $sol, 'referencias' => $refs,
         'obrero' => ['visto' => $visto, 'conectado' => $visto && (time() - strtotime($visto)) < 90, 'trabajo' => ajuste('obrero_trabajo')],
         'ajustes' => ['modelos' => ajuste('modelos'), 'revision_final' => ajuste('revision_final', true)],
       ]);
@@ -229,7 +257,8 @@ try {
       $nombre = trim((string)($b['nombre'] ?? '')); if (!$nombre) falla('Ponle nombre a la marca');
       $kit = $b['kit'] ?? []; if (!is_array($kit)) falla('Kit inválido');
       if (!empty($b['id'])) {
-        marca((string)$b['id']);
+        $actual = marca((string)$b['id']);
+        foreach (['logo', 'logo_v'] as $k) { if (isset($actual['kit'][$k])) $kit[$k] = $actual['kit'][$k]; else unset($kit[$k]); }
         db()->prepare("UPDATE marcas SET nombre = ?, color = ?, kit = ? WHERE id = ?")->execute([$nombre, $b['color'] ?? '#CD2A18', je($kit), $b['id']]);
         out(['ok' => true, 'id' => $b['id']]);
       }
@@ -237,6 +266,58 @@ try {
       $orden = (int)db()->query("SELECT COUNT(*) c FROM marcas")->fetch()['c'];
       db()->prepare("INSERT INTO marcas (id, nombre, color, kit, orden, activo, creado) VALUES (?,?,?,?,?,1,?)")->execute([$id, $nombre, $b['color'] ?? '#CD2A18', je($kit), $orden, ahora()]);
       out(['ok' => true, 'id' => $id]);
+    }
+    case 'marca_logo': {
+      $u = yo(); if ($u['rol'] !== 'admin') falla('Solo administradores', 403);
+      $m = marca((string)($_POST['id'] ?? ''));
+      if (empty($_FILES['logo']) || $_FILES['logo']['error'] !== UPLOAD_ERR_OK) falla('Sube una imagen');
+      $ext = strtolower(pathinfo($_FILES['logo']['name'], PATHINFO_EXTENSION));
+      if (!in_array($ext, ['png', 'jpg', 'jpeg', 'webp'], true)) falla('El logo debe ser PNG (ideal, con fondo transparente), JPG o WEBP');
+      $d = dir_marca($m['id']);
+      foreach (glob("$d/logo.*") as $viejo) unlink($viejo);
+      move_uploaded_file($_FILES['logo']['tmp_name'], "$d/logo.$ext");
+      $kit = $m['kit']; $kit['logo'] = "logo.$ext"; $kit['logo_v'] = time();
+      db()->prepare("UPDATE marcas SET kit = ? WHERE id = ?")->execute([je($kit), $m['id']]);
+      out(['ok' => true]);
+    }
+    case 'marca_logo_quitar': {
+      $u = yo(); if ($u['rol'] !== 'admin') falla('Solo administradores', 403);
+      $m = marca((string)body()['id']);
+      foreach (glob(dir_marca($m['id']) . '/logo.*') as $viejo) unlink($viejo);
+      $kit = $m['kit']; unset($kit['logo'], $kit['logo_v']);
+      db()->prepare("UPDATE marcas SET kit = ? WHERE id = ?")->execute([je($kit), $m['id']]);
+      out(['ok' => true]);
+    }
+    case 'ref_agregar': {
+      yo();
+      $b = $_POST ?: body();
+      $m = marca((string)($b['marca_id'] ?? ''));
+      $url = trim((string)($b['url'] ?? ''));
+      $id = uid('r');
+      $archivo = null;
+      if (!empty($_FILES['archivo']) && $_FILES['archivo']['error'] === UPLOAD_ERR_OK) {
+        $ext = strtolower(pathinfo($_FILES['archivo']['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, ['mp4', 'mov', 'm4v', 'webm'], true)) falla('El video debe ser MP4, MOV o WEBM');
+        $archivo = "ref.$ext";
+        move_uploaded_file($_FILES['archivo']['tmp_name'], dir_ref($id) . "/$archivo");
+      } elseif (!empty($_FILES['archivo']) && in_array($_FILES['archivo']['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+        falla('El video pesa demasiado para subirlo. Pega mejor el link.');
+      }
+      if (!$archivo && !preg_match('#^https?://#i', $url)) falla('Pega un link (YouTube, TikTok, Instagram…) o sube un video');
+      db()->prepare("INSERT INTO referencias (id, marca_id, pilar, tipo, url, archivo, nota, estado, creado, actualizado) VALUES (?,?,?,?,?,?,?, 'pendiente', ?, ?)")
+        ->execute([$id, $m['id'], (string)($b['pilar'] ?? ''), $archivo ? 'archivo' : 'link', $archivo ? '' : $url, $archivo, trim((string)($b['nota'] ?? '')), ahora(), ahora()]);
+      out(['ok' => true, 'id' => $id]);
+    }
+    case 'ref_borrar': {
+      yo(); $r = ref((string)body()['id']);
+      db()->prepare("DELETE FROM referencias WHERE id = ?")->execute([$r['id']]);
+      borrar_dir(dir_ref($r['id']));
+      out(['ok' => true]);
+    }
+    case 'ref_reanalizar': {
+      yo(); $r = ref((string)body()['id']);
+      db()->prepare("UPDATE referencias SET estado = 'pendiente', error = NULL, actualizado = ? WHERE id = ?")->execute([ahora(), $r['id']]);
+      out(['ok' => true]);
     }
     case 'marca_archivar': { $u = yo(); if ($u['rol'] !== 'admin') falla('Solo administradores', 403); db()->prepare("UPDATE marcas SET activo = 0 WHERE id = ?")->execute([(string)body()['id']]); out(['ok' => true]); }
     case 'ajustes': {
@@ -267,6 +348,8 @@ try {
       $permitidos = ['miniatura' => 'miniatura.jpg', 'preview' => 'preview.mp4', 'voz' => 'voz.mp3'];
       if (isset($permitidos[$f])) servir(ARCHIVOS . "/$v/" . $permitidos[$f]);
       if ($f === 'medio') servir(ARCHIVOS . "/$v/medios/" . basename((string)($_GET['n'] ?? '')));
+      if ($f === 'logo') { $m = marca((string)($_GET['m'] ?? '')); if (!empty($m['kit']['logo'])) servir(dir_marca($m['id']) . '/' . basename($m['kit']['logo'])); }
+      if ($f === 'refcuadro') servir(dir_ref((string)($_GET['r'] ?? '')) . '/cuadros.jpg');
       falla('Archivo no válido');
     }
 
@@ -276,6 +359,7 @@ try {
       db()->exec("UPDATE videos SET estado = 'cola_guion', paso = 'En cola' WHERE estado = 'escribiendo'");
       db()->exec("UPDATE videos SET estado = 'cola_render', paso = 'En cola para render' WHERE estado = 'renderizando'");
       db()->exec("UPDATE solicitudes SET estado = 'pendiente' WHERE estado = 'trabajando'");
+      db()->exec("UPDATE referencias SET estado = 'pendiente' WHERE estado = 'analizando'");
       ajuste_set('obrero_trabajo', null);
       out(['ok' => true, 'version' => APP_VERSION]);
     }
@@ -291,6 +375,14 @@ try {
           out(['tipo' => 'ideas', 'solicitud' => $s, 'marca' => marca($s['marca_id']), 'modelos' => $modelos, 'hechos' => array_column($h->fetchAll(), 'tema')]);
         }
       }
+      $r = db()->query("SELECT * FROM referencias WHERE estado = 'pendiente' ORDER BY creado LIMIT 1")->fetch();
+      if ($r) {
+        $u = db()->prepare("UPDATE referencias SET estado = 'analizando', actualizado = ? WHERE id = ? AND estado = 'pendiente'"); $u->execute([ahora(), $r['id']]);
+        if ($u->rowCount()) {
+          ajuste_set('obrero_trabajo', ['tipo' => 'referencia', 'id' => $r['id']]);
+          out(['tipo' => 'referencia', 'referencia' => $r, 'marca' => marca($r['marca_id']), 'modelos' => $modelos]);
+        }
+      }
       foreach ([['cola_guion', 'escribiendo', 'guion'], ['cola_render', 'renderizando', 'render']] as [$de, $a3, $tipo]) {
         $v = db()->query("SELECT id FROM videos WHERE estado = '$de' ORDER BY actualizado LIMIT 1")->fetch();
         if (!$v) continue;
@@ -298,7 +390,8 @@ try {
         if (!$u->rowCount()) continue;
         $full = video($v['id']);
         ajuste_set('obrero_trabajo', ['tipo' => $tipo, 'id' => $v['id']]);
-        out(['tipo' => $tipo, 'video' => $full, 'marca' => marca($full['marca_id']), 'modelos' => $modelos, 'revision_final' => ajuste('revision_final', true)]);
+        out(['tipo' => $tipo, 'video' => $full, 'marca' => marca($full['marca_id']), 'modelos' => $modelos, 'revision_final' => ajuste('revision_final', true),
+             'estilo' => estilo_de($full['marca_id'], (string)$full['pilar'])]);
       }
       ajuste_set('obrero_trabajo', null);
       out(['tipo' => null]);
@@ -364,6 +457,31 @@ try {
     case 'obrero_medio': {
       es_obrero();
       servir(ARCHIVOS . '/' . preg_replace('/[^a-z0-9]/i', '', (string)($_GET['id'] ?? '')) . '/medios/' . basename((string)($_GET['n'] ?? '')));
+    }
+    case 'obrero_logo': {
+      es_obrero(); $m = marca((string)($_GET['m'] ?? ''));
+      if (empty($m['kit']['logo'])) falla('Sin logo', 404);
+      servir(dir_marca($m['id']) . '/' . basename($m['kit']['logo']));
+    }
+    case 'obrero_ref_archivo': {
+      es_obrero(); $r = ref((string)($_GET['id'] ?? ''));
+      servir(dir_ref($r['id']) . '/' . basename((string)$r['archivo']));
+    }
+    case 'obrero_referencia': {
+      es_obrero();
+      $b = $_POST ?: body();
+      $r = ref((string)($b['id'] ?? ''));
+      if (!empty($b['error'])) {
+        db()->prepare("UPDATE referencias SET estado = 'error', error = ?, actualizado = ? WHERE id = ?")->execute([mb_substr((string)$b['error'], 0, 2000), ahora(), $r['id']]);
+      } else {
+        $an = is_string($b['analisis'] ?? null) ? json_decode($b['analisis'], true) : ($b['analisis'] ?? null);
+        $uso = is_string($b['uso'] ?? null) ? json_decode($b['uso'], true) : ($b['uso'] ?? null);
+        if (!empty($_FILES['cuadros']) && $_FILES['cuadros']['error'] === UPLOAD_ERR_OK) move_uploaded_file($_FILES['cuadros']['tmp_name'], dir_ref($r['id']) . '/cuadros.jpg');
+        if ($r['archivo'] && is_file(dir_ref($r['id']) . '/' . $r['archivo'])) unlink(dir_ref($r['id']) . '/' . $r['archivo']);
+        db()->prepare("UPDATE referencias SET estado = 'lista', analisis = ?, uso = ?, error = NULL, actualizado = ? WHERE id = ?")->execute([je($an), je($uso), ahora(), $r['id']]);
+      }
+      ajuste_set('obrero_trabajo', null);
+      out(['ok' => true]);
     }
     case 'obrero_latido': { es_obrero(); out(['ok' => true]); }
 

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 date_default_timezone_set('America/Bogota');
 
-const APP_VERSION = '2.0';
+const APP_VERSION = '2.1';
 define('RAIZ', dirname(__DIR__));
 define('ARCHIVOS', RAIZ . '/archivos');
 
@@ -56,6 +56,7 @@ function schema(): void {
       feedback TEXT, observaciones TEXT, paso VARCHAR(80), progreso INT NOT NULL DEFAULT 0, log MEDIUMTEXT, tiempos MEDIUMTEXT, uso MEDIUMTEXT,
       version INT NOT NULL DEFAULT 0, drive VARCHAR(255), duracion FLOAT, medios MEDIUMTEXT, error TEXT,
       creado VARCHAR(20), actualizado VARCHAR(20), tomado_en VARCHAR(20), publicado_el VARCHAR(20))$m",
+    "CREATE TABLE IF NOT EXISTS referencias (id VARCHAR(40) PRIMARY KEY, marca_id VARCHAR(40) NOT NULL, pilar VARCHAR(60), tipo VARCHAR(10) NOT NULL, url TEXT, archivo VARCHAR(120), nota TEXT, estado VARCHAR(20) NOT NULL, analisis MEDIUMTEXT, uso MEDIUMTEXT, error TEXT, creado VARCHAR(20), actualizado VARCHAR(20))$m",
     "CREATE TABLE IF NOT EXISTS solicitudes (id VARCHAR(40) PRIMARY KEY, marca_id VARCHAR(40) NOT NULL, pilar VARCHAR(60), tipo VARCHAR(20) NOT NULL, entrada TEXT, estado VARCHAR(20) NOT NULL, resultado MEDIUMTEXT, uso MEDIUMTEXT, creado VARCHAR(20), actualizado VARCHAR(20))$m",
   ];
   foreach ($sql as $s) db()->exec($s);

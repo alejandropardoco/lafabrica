@@ -257,6 +257,7 @@ function pintar(auto){
   $("#marcas").innerHTML=["todas",...D.marcas.map(m=>m.id)].map(id=>{const m=id==="todas"?{nombre:"Todas",color:"var(--tinta)"}:marcaDe(id);
     return `<button class="chip ${marcaSel===id?"activo":""}" onclick="marcaSel='${id}';localStorage.marca='${id}';pilarSel=null;pintar()"><span class="dot" style="background:${m.color}"></span>${esc(m.nombre)}</button>`}).join("");
   $("#marcas").style.display=["marcas","ajustes"].includes(vista)?"none":"flex";
+  if(auto&&vista==="marcas"&&marcaEdit)pintarRefs();
   if(!(auto&&formulario))({inicio:vInicio,crear:vCrear,ideas:vIdeas,videos:vVideos,marcas:vMarcas,ajustes:vAjustes})[vista]();
   if(abierto&&det){const v=D.videos.find(x=>x.id===abierto);if(v&&(v.estado!==det.estado||v.progreso!==det.progreso||v.version!==det.version))refrescarDetalle()}
 }
@@ -267,11 +268,12 @@ function vInicio(){
   const semana=Date.now()-7*864e5, pub=V.filter(v=>v.estado==="publicado"&&v.publicado_el&&new Date(v.publicado_el)>semana).length;
   const enProd=V.filter(v=>["escribiendo","renderizando","cola_guion","cola_render"].includes(v.estado)).sort((a,b)=>(b.estado==="escribiendo"||b.estado==="renderizando")-(a.estado==="escribiendo"||a.estado==="renderizando"));
   const atn=V.filter(v=>["revision","listo","error"].includes(v.estado));
-  const vivo=D.obrero.trabajo?({ideas:0,guion:1,render:3})[D.obrero.trabajo.tipo]:-1;
+  const vivo=D.obrero.trabajo?({ideas:0,referencia:1,guion:1,render:3})[D.obrero.trabajo.tipo]:-1;
   // uso de Claude en 7 días
-  const usos={};let total=0,llamadas=0;
-  D.videos.forEach(v=>(v.uso||[]).forEach(u=>{if(new Date((u.fecha||"").replace(" ","T"))>semana){usos[v.marca_id]=(usos[v.marca_id]||0)+(u.costo||0);total+=u.costo||0;llamadas++}}));
-  D.solicitudes.forEach(s=>{const u=s.uso;if(u&&new Date((s.actualizado||"").replace(" ","T"))>semana){usos[s.marca_id]=(usos[s.marca_id]||0)+(u.costo||0);total+=u.costo||0;llamadas++}});
+  const usos={},tareas={};let total=0,llamadas=0;
+  const sumar=(m,u)=>{const t=tok(u);usos[m]=(usos[m]||0)+t;tareas[m]=(tareas[m]||0)+1;total+=t;llamadas++};
+  D.videos.forEach(v=>(v.uso||[]).forEach(u=>{if(new Date((u.fecha||"").replace(" ","T"))>semana)sumar(v.marca_id,u)}));
+  D.solicitudes.forEach(s=>{if(s.uso&&new Date((s.actualizado||"").replace(" ","T"))>semana)sumar(s.marca_id,s.uso)});
   $("#v-inicio").innerHTML=`
   <div class="grid k4">
     <div class="carta kpi rojo"><div class="n">${c(["revision"])}</div><div class="l">Guiones para revisar</div></div>
@@ -290,13 +292,15 @@ function vInicio(){
       <div class="carta"><h2>Necesita tu atención</h2><div class="lista">${atn.length?atn.slice(0,8).map(v=>`<div class="it" onclick="abrir('${v.id}')">
         <span class="mdot" style="background:${marcaDe(v.marca_id).color}"></span><span class="t">${esc(titulo(v))}</span><span class="estado e-${v.estado}">${ESTADOS[v.estado]}</span></div>`).join(""):`<div class="vacio">Todo al día.</div>`}</div></div>
       <div class="carta"><h2>Uso de Claude · 7 días</h2>
-        <div class="sub" style="margin-bottom:10px">${llamadas} ${llamadas===1?"tarea":"tareas"} · equivalente a US$${total.toFixed(2)} de API, que <b>no pagas</b>: sale de tu plan Pro.</div>
-        ${D.marcas.map(m=>{const u=usos[m.id]||0;return `<div style="margin:8px 0"><div class="fila" style="font-size:13px;font-weight:600"><span class="mdot" style="background:${m.color}"></span>${esc(m.nombre)}<span class="ml sub">US$${u.toFixed(2)}</span></div>
+        <div class="sub" style="margin-bottom:10px"><b>${fmtTok(total)}</b> tokens en ${llamadas} ${llamadas===1?"tarea":"tareas"} de Claude (sale de tu plan Pro).</div>
+        ${D.marcas.map(m=>{const u=usos[m.id]||0,n=tareas[m.id]||0;return `<div style="margin:8px 0"><div class="fila" style="font-size:13px;font-weight:600"><span class="mdot" style="background:${m.color}"></span>${esc(m.nombre)}<span class="ml sub">${fmtTok(u)} tokens · ${n} ${n===1?"tarea":"tareas"}</span></div>
         <div class="barra" style="margin-top:5px"><i style="width:${total?u/total*100:0}%;background:${m.color}"></i></div></div>`}).join("")}
       </div>
     </div>
   </div>`;
 }
+const tok=u=>(u&&((u.entrada||0)+(u.salida||0)))||0;
+const fmtTok=n=>n>=1e6?(n/1e6).toFixed(1).replace(".0","")+" M":n>=1e3?Math.round(n/1e3)+" mil":String(n);
 const titulo=v=>(v.publicar&&v.publicar.titulo)||v.tema;
 
 /* =================== crear =================== */
@@ -421,7 +425,7 @@ function pintarDetalle(){
       ${["escribiendo","renderizando"].includes(v.estado)?`<div class="barra" style="margin-bottom:12px"><i style="width:${v.progreso}%"></i></div>`:""}
       ${v.error?`<div class="aviso" style="margin-bottom:12px"><b>Error:</b> ${esc(v.error)}<div style="margin-top:8px"><button class="btn peq" onclick="reintentar()">Reintentar</button></div></div>`:""}
       ${Object.keys(T).length?`<div class="fila" style="margin-bottom:12px">${Object.entries(T).map(([k,s])=>`<span class="chip" style="cursor:default">${esc(k)} · ${s<60?Math.round(s)+" s":Math.round(s/60)+" min"}</span>`).join("")}</div>`:""}
-      ${(v.uso||[]).length?`<div class="sub" style="margin-bottom:10px">Claude: ${v.uso.map(u=>`${u.etapa} ${u.modelo||""} US$${(u.costo||0).toFixed(3)}`).join(" · ")} (equivalente; sale de tu plan)</div>`:""}
+      ${(v.uso||[]).length?`<div class="sub" style="margin-bottom:10px">Claude: ${v.uso.map(u=>`${u.etapa} (${u.modelo||""}): ${fmtTok(tok(u))} tokens`).join(" · ")}</div>`:""}
       <div class="log">${esc((v.log||[]).join("\n"))||"Sin actividad todavía."}</div>
       ${(v.medios||[]).length?`<h3 style="margin:14px 0 8px">Tus archivos</h3><div class="fila">${v.medios.map(x=>x.tipo==="imagen"?`<img src="${arch(v.id,"medio",x.archivo)}" style="height:90px;border-radius:9px">`:`<span class="chip">${esc(x.original)}</span>`).join("")}</div>`:""}
       <div class="fila" style="margin-top:16px"><button class="btn sec peq" onclick="borrarVideo()" style="color:#a31d0e">Borrar video</button></div>`;
@@ -449,13 +453,14 @@ async function borrarVideo(){if(!confirm("¿Borrar este video del panel? (El arc
 function vMarcas(){
   if(marcaEdit){editorMarca();return}
   $("#v-marcas").innerHTML=`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${D.marcas.map(m=>`<div class="carta">
-    <div class="fila"><span class="mdot" style="background:${m.color};width:14px;height:14px"></span><h3>${esc(m.nombre)}</h3></div>
-    <div class="sub" style="margin:8px 0 12px">${(m.kit.pilares||[]).length} pilares · voz ${esc((m.kit.voz||"").replace("Neural",""))} · Drive: ${esc(m.kit.carpeta_drive||"")}</div>
+    <div class="fila">${m.kit.logo?`<img src="${logoUrl(m)}" style="height:38px;max-width:110px;object-fit:contain;border-radius:8px;background:#191919;padding:4px">`:`<span class="mdot" style="background:${m.color};width:14px;height:14px"></span>`}<h3>${esc(m.nombre)}</h3></div>
+    <div class="sub" style="margin:8px 0 12px">${(m.kit.pilares||[]).length} pilares · ${(D.referencias||[]).filter(r=>r.marca_id===m.id).length} referencias · voz ${esc((m.kit.voz||"").replace("Neural",""))} · Drive: ${esc(m.kit.carpeta_drive||"")}</div>
     <div class="fila">${(m.kit.pilares||[]).map(p=>`<span class="chip" style="cursor:default;font-size:12px">${p.emoji} ${esc(p.nombre)}</span>`).join("")}</div>
     <button class="btn sec" style="margin-top:14px;width:100%" onclick="marcaEdit=JSON.parse(JSON.stringify(D.marcas.find(x=>x.id==='${m.id}')));vMarcas()">Editar kit</button></div>`).join("")}
     <div class="carta" style="display:grid;place-items:center;border-style:dashed;cursor:pointer;min-height:160px" onclick="nuevaMarca()"><div style="text-align:center"><div style="font-size:30px">＋</div><b>Nueva marca</b></div></div></div>`;
 }
-function nuevaMarca(){const base=D.marcas[0]?JSON.parse(JSON.stringify(D.marcas[0].kit)):{pilares:[]};
+const logoUrl=m=>`api.php?a=archivo&f=logo&m=${m.id}&r=${m.kit.logo_v||0}`;
+function nuevaMarca(){const base=D.marcas[0]?JSON.parse(JSON.stringify(D.marcas[0].kit)):{pilares:[]};delete base.logo;delete base.logo_v;
   marcaEdit={id:"",nombre:"",color:"#CD2A18",kit:{...base,marca_video:"",acento:"#CD2A18",reglas:[],cta:"",hashtags:[],carpeta_drive:"",tono:""}};vMarcas()}
 function editorMarca(){
   const m=marcaEdit,k=m.kit;
@@ -477,6 +482,21 @@ function editorMarca(){
       ${campo("Llamado a la acción",`<input class="i" value="${esc(k.cta||"")}" oninput="marcaEdit.kit.cta=this.value">`)}
       ${campo("Hashtags (separados por coma, sin #)",`<input class="i" value="${esc((k.hashtags||[]).join(", "))}" oninput="marcaEdit.kit.hashtags=this.value.split(',').map(s=>s.trim().replace(/^#/,'')).filter(Boolean)">`)}
     </div></div>
+    ${m.id?`<div class="grid dos" style="margin-top:24px">
+      <div class="carta" style="background:var(--papel)"><h2>Logo</h2>
+        <div class="sub" style="margin-bottom:10px">Sale arriba en cada video, en lugar del nombre. Ideal: PNG con fondo transparente.</div>
+        <div class="fila">${k.logo?`<img src="${logoUrl(m)}" style="height:70px;max-width:220px;object-fit:contain;background:#191919;border-radius:12px;padding:8px">`:`<div class="sub">Sin logo (sale el nombre de la marca).</div>`}</div>
+        <div class="fila" style="margin-top:10px"><input class="i" type="file" id="mLogo" accept="image/png,image/jpeg,image/webp" style="flex:1"><button class="btn peq" onclick="subirLogo()">Subir</button>
+        ${k.logo?`<button class="btn sec peq" onclick="quitarLogo()">Quitar</button>`:""}</div></div>
+      <div class="carta" style="background:var(--papel)"><h2>Referencias de estilo</h2>
+        <div class="sub" style="margin-bottom:10px">Videos que te gustan. La fábrica los estudia (gancho, ritmo, tono, textos) y los guiones de esta marca los imitan, sin copiarlos.</div>
+        <input class="i" id="rUrl" placeholder="Link de YouTube, TikTok o Instagram">
+        <div class="sub" style="margin:6px 0">…o sube el video: <input type="file" id="rArch" accept="video/*"></div>
+        <div class="fila"><select class="i" id="rPilar" style="flex:1"><option value="">Para todos los pilares</option>${(k.pilares||[]).map(p=>`<option value="${p.id}">Solo ${esc(p.nombre)}</option>`).join("")}</select></div>
+        <input class="i" id="rNota" style="margin-top:6px" placeholder="¿Qué te gusta de este video? (ritmo, gancho, textos…)">
+        <button class="btn rojo" style="margin-top:8px;width:100%" id="bRef" onclick="agregarRef()">Agregar referencia</button></div>
+    </div>
+    <div id="refsLista" style="margin-top:14px"></div>`:`<div class="aviso" style="margin-top:20px">Guarda la marca primero para poder subir el logo y las referencias.</div>`}
     <h2 style="margin-top:24px">Pilares</h2>
     ${(k.pilares||[]).map((p,i)=>`<div class="esc"><div class="fila">
       <input class="i" style="width:64px;text-align:center" value="${esc(p.emoji||"")}" oninput="marcaEdit.kit.pilares[${i}].emoji=this.value">
@@ -491,7 +511,42 @@ function editorMarca(){
     <button class="btn sec" onclick="marcaEdit.kit.pilares.push({id:'p'+Date.now().toString(36),nombre:'Nuevo pilar',emoji:'•',descripcion:'',palabras:[80,130],estructura:[{parte:'HOOK',instruccion:''},{parte:'CTA',instruccion:''}],ganchos:[],visual:'fotos'});editorMarca()">＋ Pilar</button>
     ${m.id?`<button class="btn sec" style="margin-left:8px;color:#a31d0e" onclick="archivarMarca()">Archivar marca</button>`:""}
   </div>`;
+  pintarRefs();
 }
+function pintarRefs(){
+  const c=$("#refsLista");if(!c||!marcaEdit)return;
+  const R=(D.referencias||[]).filter(r=>r.marca_id===marcaEdit.id);
+  const pn=id=>id?(marcaEdit.kit.pilares||[]).find(p=>p.id===id)?.nombre||id:"Todos los pilares";
+  const EST={pendiente:"En cola",analizando:"Analizando…",lista:"Lista",error:"Error"};
+  c.innerHTML=R.length?R.map(r=>{const a=r.analisis||{};return `<div class="esc"><div class="cab">
+    <span class="estado ${r.estado==="lista"?"e-listo":r.estado==="error"?"e-error":"e-escribiendo"}">${EST[r.estado]||r.estado}</span>
+    <span class="tag v">${esc(pn(r.pilar))}</span><span class="sub" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a>`:"Video subido"}</span>
+    ${r.estado==="error"?`<button class="btn sec peq" onclick="refAccion('ref_reanalizar','${r.id}')">Reintentar</button>`:""}
+    <button class="btn sec peq" onclick="refAccion('ref_borrar','${r.id}')">Quitar</button></div>
+    ${r.nota?`<div class="sub">Tu nota: ${esc(r.nota)}</div>`:""}
+    ${r.estado==="error"?`<div class="sub" style="color:#a31d0e">${esc(r.error||"")}</div>`:""}
+    ${r.estado==="lista"?`<div style="display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:12px;margin-top:8px"><div style="font-size:13.5px;line-height:1.5">
+      ${a.resumen?`<b>${esc(a.resumen)}</b><br>`:""}
+      ${a.gancho?`<b>Gancho:</b> ${esc(a.gancho)}<br>`:""}
+      ${a.ritmo?`<b>Ritmo:</b> ${esc(a.ritmo)}<br>`:""}
+      ${a.voz?`<b>Voz y tono:</b> ${esc(a.voz)}<br>`:""}
+      ${a.texto_pantalla?`<b>Textos en pantalla:</b> ${esc(a.texto_pantalla)}<br>`:""}
+      ${a.visual?`<b>Visual:</b> ${esc(a.visual)}<br>`:""}
+      ${(a.copiar||[]).length?`<b>Imitar:</b> ${a.copiar.map(esc).join(" · ")}<br>`:""}
+      ${(a.evitar||[]).length?`<b>Evitar:</b> ${a.evitar.map(esc).join(" · ")}`:""}</div>
+      <img src="api.php?a=archivo&f=refcuadro&r=${r.id}" style="width:100%;border-radius:10px" onerror="this.remove()"></div>`:""}</div>`}).join(""):`<div class="sub">Aún no hay referencias para esta marca.</div>`;
+}
+async function agregarRef(){
+  const f=new FormData();f.append("marca_id",marcaEdit.id);f.append("url",$("#rUrl").value.trim());f.append("pilar",$("#rPilar").value);f.append("nota",$("#rNota").value);
+  if($("#rArch").files[0])f.append("archivo",$("#rArch").files[0]);
+  const b=$("#bRef");b.disabled=true;b.textContent="Subiendo…";
+  try{await api("ref_agregar",f);toast("Referencia en cola: el obrero la estudia");$("#rUrl").value=$("#rNota").value="";$("#rArch").value="";D=await api("estado");pintarRefs()}
+  finally{b.disabled=false;b.textContent="Agregar referencia"}
+}
+async function refAccion(a,id){if(a==="ref_borrar"&&!confirm("¿Quitar esta referencia?"))return;await api(a,{id});D=await api("estado");pintarRefs()}
+async function subirLogo(){const x=$("#mLogo").files[0];if(!x)return toast("Elige una imagen");const f=new FormData();f.append("id",marcaEdit.id);f.append("logo",x);
+  await api("marca_logo",f);D=await api("estado");const m=D.marcas.find(z=>z.id===marcaEdit.id);marcaEdit.kit.logo=m.kit.logo;marcaEdit.kit.logo_v=m.kit.logo_v;toast("Logo listo");editorMarca()}
+async function quitarLogo(){await api("marca_logo_quitar",{id:marcaEdit.id});delete marcaEdit.kit.logo;delete marcaEdit.kit.logo_v;D=await api("estado");editorMarca()}
 async function guardarMarca(){const m=marcaEdit;if(!m.kit.marca_video)m.kit.marca_video=m.nombre.toUpperCase();if(!m.kit.carpeta_drive)m.kit.carpeta_drive=m.nombre.toUpperCase();
   await api("marca_guardar",{id:m.id,nombre:m.nombre,color:m.color,kit:m.kit});toast("Marca guardada");marcaEdit=null;await cargar()}
 async function archivarMarca(){if(!confirm("¿Archivar esta marca? Sus videos se conservan."))return;await api("marca_archivar",{id:marcaEdit.id});marcaEdit=null;cargar()}
