@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f1ec">
+<title>la fábrica.</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23191919'/><text x='7' y='23' font-family='Arial' font-weight='900' font-size='20' fill='white'>f</text><circle cx='23' cy='21' r='3.2' fill='%23CD2A18'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --tinta:#191919; --rojo:#CD2A18; --papel:#f3f1ec; --carta:#ffffff; --linea:#e4e0d8; --suave:#6f6a60; --suave2:#9b958a;
+  --verde:#1f8a4c; --azul:#2563c9; --ambar:#b7791f; --sombra:0 1px 0 rgba(25,25,25,.04);
+  --grid:rgba(25,25,25,.045);
+}
+html[data-tema=oscuro]{
+  --tinta:#f1eee8; --papel:#121110; --carta:#1b1a18; --linea:#2c2a27; --suave:#a49e93; --suave2:#7d786f; --grid:rgba(255,255,255,.035);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:'Inter Tight',system-ui,sans-serif;color:var(--tinta);background:var(--papel);font-size:15px;
+  background-image:
+    radial-gradient(1200px 600px at 110% -20%, rgba(205,42,24,.07), transparent 60%),
+    linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.06'/></svg>");
+  background-size:auto, 28px 28px, 28px 28px, auto; background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--rojo)}
+.logo{font-weight:800;letter-spacing:-1.3px;font-size:26px;line-height:1;white-space:nowrap;user-select:none}
+.logo i{font-style:normal;color:var(--rojo);display:inline-block}
+.logo.vivo i{animation:late 1s ease-in-out infinite}
+@keyframes late{50%{transform:scale(1.6);opacity:.6}}
+
+/* layout */
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.lateral{position:sticky;top:0;height:100vh;padding:24px 16px;border-right:1px solid var(--linea);display:flex;flex-direction:column;gap:4px;
+  background:color-mix(in srgb, var(--papel) 85%, transparent);backdrop-filter:blur(6px);z-index:30}
+.lateral .logo{margin:2px 10px 26px}
+.nav button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;font-weight:600;color:var(--suave)}
+.nav button:hover{background:color-mix(in srgb, var(--tinta) 5%, transparent);color:var(--tinta)}
+.nav button.activo{background:var(--tinta);color:var(--papel)}
+.nav .n{margin-left:auto;font-size:12px;font-weight:800;background:var(--rojo);color:#fff;border-radius:99px;padding:1px 8px}
+.nav .ico{width:20px;text-align:center;font-size:15px}
+.lateral .pie{margin-top:auto;padding:10px;font-size:12px;color:var(--suave)}
+main{min-width:0;padding:22px 34px 90px;max-width:1320px;width:100%}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.top h1{font-size:30px;letter-spacing:-1px;margin:0;font-weight:800}
+.hamb{all:unset;display:none;cursor:pointer;font-size:22px;padding:6px 11px;border:1px solid var(--linea);border-radius:10px;background:var(--carta)}
+.obrero{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;padding:7px 12px;border-radius:99px;border:1px solid var(--linea);background:var(--carta)}
+.obrero b{width:9px;height:9px;border-radius:50%;background:var(--suave2)}
+.obrero.on b{background:var(--verde);box-shadow:0 0 0 3px color-mix(in srgb, var(--verde) 20%, transparent)}
+.marcas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
+.chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;border:1px solid var(--linea);background:var(--carta);font-weight:600;font-size:13px}
+.chip .dot{width:9px;height:9px;border-radius:50%}
+.chip.activo{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.ml{margin-left:auto}
+
+/* piezas */
+.carta{background:var(--carta);border:1px solid var(--linea);border-radius:16px;padding:18px}
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.dos{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.kpi .n{font-size:40px;font-weight:800;letter-spacing:-1.5px;line-height:1}
+.kpi .l{font-size:13px;color:var(--suave);margin-top:6px;font-weight:500}
+.kpi.rojo{background:var(--rojo);color:#fff;border-color:var(--rojo)} .kpi.rojo .l{color:rgba(255,255,255,.85)}
+h2{font-size:17px;margin:0 0 12px;letter-spacing:-.3px}
+h3{font-size:15px;margin:0}
+.sub{color:var(--suave);font-size:13px}
+.btn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 17px;border-radius:11px;
+  font-weight:700;font-size:14px;background:var(--tinta);color:var(--papel);white-space:nowrap}
+.btn:hover{opacity:.88}
+.btn.rojo{background:var(--rojo);color:#fff}
+.btn.sec{background:var(--carta);color:var(--tinta);border:1px solid var(--linea)}
+.btn.peq{padding:7px 12px;font-size:12.5px;border-radius:9px}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.estado{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.e-cola_guion,.e-cola_render{background:color-mix(in srgb, var(--suave) 14%, transparent);color:var(--suave)}
+.e-escribiendo,.e-renderizando{background:color-mix(in srgb, var(--azul) 14%, transparent);color:var(--azul)}
+.e-revision{background:var(--rojo);color:#fff}
+.e-listo{background:color-mix(in srgb, var(--verde) 15%, transparent);color:var(--verde)}
+.e-publicado{background:var(--tinta);color:var(--papel)}
+.e-error{background:#fde2de;color:#a31d0e}
+.barra{height:6px;border-radius:9px;background:color-mix(in srgb, var(--tinta) 8%, transparent);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--rojo);transition:width .5s}
+.lista .it{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--linea);cursor:pointer}
+.lista .it:last-child{border-bottom:0}
+.lista .it .t{flex:1;min-width:0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdot{width:10px;height:10px;border-radius:50%;flex:none}
+.vacio{color:var(--suave);text-align:center;padding:30px 10px;font-size:14px}
+
+/* flujo */
+.flujo{display:flex;overflow-x:auto;gap:0;padding:4px 0}
+.paso{flex:1;min-width:112px;text-align:center;position:relative;padding:8px 6px}
+.paso .c{width:46px;height:46px;margin:0 auto 8px;border-radius:13px;display:grid;place-items:center;font-size:20px;border:1px solid var(--linea);background:var(--papel)}
+.paso b{display:block;font-size:13px}.paso span{font-size:11px;color:var(--suave)}
+.paso:not(:last-child)::after{content:"";position:absolute;top:31px;right:-10px;width:20px;border-top:2px dashed var(--linea)}
+.paso.vivo .c{background:var(--rojo);border-color:var(--rojo);color:#fff;animation:pul 1.2s infinite}
+@keyframes pul{50%{transform:scale(1.07)}}
+
+/* videos */
+.videos{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.vc{padding:0;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
+.vc:hover{transform:translateY(-2px);border-color:var(--tinta)}
+.vc .mini{aspect-ratio:9/16;max-height:300px;width:100%;object-fit:cover;display:block;background:#222}
+.vc .ph{aspect-ratio:9/16;max-height:300px;display:grid;place-items:center;font-size:44px;
+  background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--tinta) 5%,transparent) 0 10px,transparent 10px 20px),var(--papel)}
+.vc .cu{padding:11px 13px 13px}
+.vc h3{font-size:13.5px;margin:8px 0 5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vc .m{font-size:12px;color:var(--suave);display:flex;align-items:center;gap:6px}
+
+/* formularios */
+label.l{display:block;font-size:11.5px;font-weight:800;color:var(--suave);text-transform:uppercase;letter-spacing:.8px;margin:16px 0 6px}
+input.i,textarea.i,select.i{width:100%;background:var(--carta);border:1px solid var(--linea);border-radius:11px;padding:11px 13px;font-size:14.5px}
+input.i:focus,textarea.i:focus,select.i:focus{outline:2px solid color-mix(in srgb, var(--rojo) 45%, transparent);border-color:transparent}
+textarea.i{min-height:84px;resize:vertical;line-height:1.45}
+.pilares{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.pil{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--linea);border-radius:13px;padding:12px;background:var(--carta)}
+.pil b{display:block;font-size:14px;margin:4px 0 3px}.pil span{font-size:12px;color:var(--suave);line-height:1.35;display:block}
+.pil.sel{border-color:var(--rojo);box-shadow:inset 0 0 0 1px var(--rojo);background:color-mix(in srgb, var(--rojo) 5%, var(--carta))}
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:600;font-size:14px}
+.sw input{display:none}
+.sw i{width:40px;height:23px;border-radius:99px;background:var(--linea);position:relative;transition:.2s;flex:none}
+.sw i::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--rojo)} .sw input:checked+i::after{left:20px}
+
+/* detalle */
+.capa{position:fixed;inset:0;background:rgba(18,17,16,.55);backdrop-filter:blur(4px);z-index:60;display:none;overflow:auto;padding:26px}
+.capa.on{display:block}
+.hoja{max-width:1120px;margin:0 auto;background:var(--papel);border:1px solid var(--linea);border-radius:20px;padding:22px}
+.det{display:grid;grid-template-columns:300px 1fr;gap:22px}
+.det video{width:100%;border-radius:14px;background:#000;aspect-ratio:9/16;display:block}
+.tabs{display:flex;gap:6px;margin:14px 0 16px;flex-wrap:wrap}
+.esc{border:1px solid var(--linea);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--carta)}
+.esc .cab{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:7px;background:var(--tinta);color:var(--papel)}
+.tag.v{background:color-mix(in srgb, var(--azul) 14%, transparent);color:var(--azul)}
+.esc textarea.i{min-height:58px}
+.cp{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
+.cp pre{flex:1;margin:0;background:var(--carta);border:1px solid var(--linea);border-radius:10px;padding:10px 12px;white-space:pre-wrap;font-family:inherit;font-size:13.5px;max-height:190px;overflow:auto}
+.log{background:#111;color:#ddd6c9;border-radius:12px;padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:12px;max-height:340px;overflow:auto;white-space:pre-wrap}
+.aviso{border:1px solid color-mix(in srgb, var(--rojo) 40%, transparent);background:color-mix(in srgb, var(--rojo) 7%, var(--carta));border-radius:13px;padding:12px 14px;font-size:14px}
+.fuentes a{display:block;font-size:13px;margin:4px 0;word-break:break-all}
+.idea{border:1px solid var(--linea);border-radius:13px;padding:13px;background:var(--carta)}
+.idea b{display:block;margin-bottom:4px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--tinta);color:var(--papel);padding:12px 20px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;z-index:99;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.vista{display:none}.vista.on{display:block}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login .carta{width:min(380px,100%);padding:30px}
+.login .logo{font-size:36px;margin-bottom:6px}
+
+@media (max-width:920px){
+  .app{grid-template-columns:1fr}
+  .lateral{position:fixed;left:0;top:0;width:250px;transform:translateX(-102%);transition:.25s;background:var(--papel)}
+  .lateral.on{transform:none}
+  .hamb{display:block}
+  main{padding:14px 14px 90px}
+  .k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dos,.det{grid-template-columns:minmax(0,1fr)}
+  .top h1{font-size:23px}
+  .capa{padding:0}.hoja{border-radius:0;min-height:100vh;padding:16px}
+  .det video{max-width:300px;margin:0 auto}
+}
+</style>
+</head>
+<body>
+<div id="raiz"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =================== utilidades =================== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ESTADOS={cola_guion:"En cola",escribiendo:"Escribiendo",revision:"Para revisar",cola_render:"En cola · render",renderizando:"Renderizando",listo:"Listo para subir",publicado:"Publicado",error:"Error"};
+const VOCES=["es-CO-GonzaloNeural","es-CO-SalomeNeural","es-MX-JorgeNeural","es-MX-DaliaNeural","es-ES-AlvaroNeural","es-ES-ElviraNeural","es-AR-TomasNeural","es-AR-ElenaNeural","es-US-AlonsoNeural","es-US-PalomaNeural","es-VE-SebastianNeural","es-CL-LorenzoNeural"];
+let D=null, vista="inicio", marcaSel=localStorage.marca||"todas", filtro="todos", abierto=null, det=null, tab="guion", edit=null, pilarSel=null, marcaEdit=null;
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
+async function api(a,d,metodo){
+  const opt=d instanceof FormData?{method:"POST",body:d}:d!==undefined?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}:{};
+  const r=await fetch("api.php?a="+a,{credentials:"same-origin",...opt});
+  let j={};try{j=await r.json()}catch(e){j={error:"Respuesta inválida del servidor"}}
+  if(r.status===401&&a!=="login"){pintarLogin();throw j}
+  if(j.error){toast(j.error);throw j}
+  return j;
+}
+const arch=(v,f,n)=>`api.php?a=archivo&v=${v}&f=${f}${n?"&n="+encodeURIComponent(n):""}`;
+const marcaDe=id=>(D.marcas.find(m=>m.id===id)||{nombre:"?",color:"#999",kit:{pilares:[]}});
+const pilarDe=(m,p)=>((marcaDe(m).kit.pilares||[]).find(x=>x.id===p)||{nombre:p||"—",emoji:"•"});
+const hace=f=>{if(!f)return"";const s=(Date.now()-new Date(f.replace(" ","T")))/1000;if(s<60)return"hace un momento";if(s<3600)return"hace "+Math.round(s/60)+" min";if(s<86400)return"hace "+Math.round(s/3600)+" h";return f.slice(0,10)};
+document.documentElement.dataset.tema=localStorage.tema||"claro";
+
+/* =================== login =================== */
+function pintarLogin(){
+  $("#raiz").innerHTML=`<div class="login"><form class="carta" id="fl"><div class="logo">la fábrica<i>.</i></div>
+  <p class="sub" style="margin:0 0 6px">Tú pones la idea. La fábrica hace el short.</p>
+  <label class="l">Usuario</label><input class="i" name="usuario" autocomplete="username" required>
+  <label class="l">Contraseña</label><input class="i" name="pass" type="password" autocomplete="current-password" required>
+  <button class="btn rojo" style="width:100%;margin-top:18px">Entrar</button></form></div>`;
+  $("#fl").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);await api("login",{usuario:f.get("usuario"),pass:f.get("pass")});arrancar()};
+}
+
+/* =================== esqueleto =================== */
+function esqueleto(){
+  $("#raiz").innerHTML=`<div class="app">
+  <aside class="lateral" id="lat">
+    <div class="logo" id="logo">la fábrica<i>.</i></div>
+    <nav class="nav" id="nav">
+      <button data-v="inicio"><span class="ico">◧</span>Producción</button>
+      <button data-v="crear"><span class="ico">＋</span>Crear</button>
+      <button data-v="ideas"><span class="ico">✦</span>Ideas<span class="n" id="nIdeas" hidden></span></button>
+      <button data-v="videos"><span class="ico">▶</span>Videos<span class="n" id="nRev" hidden></span></button>
+      <button data-v="marcas"><span class="ico">◎</span>Marcas</button>
+      <button data-v="ajustes"><span class="ico">⚙</span>Ajustes</button>
+    </nav>
+    <div class="pie"><div id="ver"></div><a href="#" onclick="salir();return false" style="color:var(--suave)">Cerrar sesión</a></div>
+  </aside>
+  <main>
+    <div class="top"><button class="hamb" onclick="$('#lat').classList.toggle('on')">☰</button><h1 id="tit"></h1>
+      <span class="obrero ml" id="obrero"><b></b><span>…</span></span></div>
+    <div class="marcas" id="marcas"></div>
+    <section class="vista" id="v-inicio"></section>
+    <section class="vista" id="v-crear"></section>
+    <section class="vista" id="v-ideas"></section>
+    <section class="vista" id="v-videos"></section>
+    <section class="vista" id="v-marcas"></section>
+    <section class="vista" id="v-ajustes"></section>
+  </main></div>
+  <div class="capa" id="capa"><div class="hoja" id="hoja"></div></div>`;
+  $("#nav").onclick=e=>{const b=e.target.closest("button");if(b)ir(b.dataset.v)};
+  $("#capa").onclick=e=>{if(e.target.id==="capa")cerrar()};
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
+}
+const TIT={inicio:"Producción",crear:"Crear video",ideas:"Ideas",videos:"Videos",marcas:"Marcas",ajustes:"Ajustes"};
+function ir(v){vista=v;history.replaceState(null,"","#"+v);$("#lat").classList.remove("on");pintar();scrollTo(0,0)}
+async function salir(){await api("logout",{});location.reload()}
+
+async function cargar(auto){D=await api("estado");pintar(auto)}
+const deMarca=x=>marcaSel==="todas"||x.marca_id===marcaSel;
+
+function pintar(auto){
+  if(!D)return;
+  const formulario=["crear","marcas","ajustes"].includes(vista);
+  document.querySelectorAll(".vista").forEach(s=>s.classList.toggle("on",s.id==="v-"+vista));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("activo",b.dataset.v===vista));
+  $("#tit").textContent=TIT[vista];
+  $("#ver").textContent="Versión "+D.version;
+  const o=D.obrero, t=o.trabajo;
+  $("#obrero").className="obrero ml"+(o.conectado?" on":"");
+  $("#obrero span").textContent=o.conectado?(t?"Trabajando":"Obrero listo"):"Obrero apagado";
+  $("#obrero").title=o.visto?"Último contacto: "+o.visto:"El obrero nunca se ha conectado";
+  $("#logo").classList.toggle("vivo",!!(o.conectado&&t));
+  const rev=D.videos.filter(v=>v.estado==="revision").length, ideas=D.solicitudes.filter(s=>s.estado==="lista"&&(s.resultado?.ideas||[]).some(i=>!i.usada)).length;
+  $("#nRev").hidden=!rev;$("#nRev").textContent=rev;$("#nIdeas").hidden=!ideas;$("#nIdeas").textContent=ideas;
+  $("#marcas").innerHTML=["todas",...D.marcas.map(m=>m.id)].map(id=>{const m=id==="todas"?{nombre:"Todas",color:"var(--tinta)"}:marcaDe(id);
+    return `<button class="chip ${marcaSel===id?"activo":""}" onclick="marcaSel='${id}';localStorage.marca='${id}';pilarSel=null;pintar()"><span class="dot" style="background:${m.color}"></span>${esc(m.nombre)}</button>`}).join("");
+  $("#marcas").style.display=["marcas","ajustes"].includes(vista)?"none":"flex";
+  if(!(auto&&formulario))({inicio:vInicio,crear:vCrear,ideas:vIdeas,videos:vVideos,marcas:vMarcas,ajustes:vAjustes})[vista]();
+  if(abierto&&det){const v=D.videos.find(x=>x.id===abierto);if(v&&(v.estado!==det.estado||v.progreso!==det.progreso||v.version!==det.version))refrescarDetalle()}
+}
+
+/* =================== producción =================== */
+function vInicio(){
+  const V=D.videos.filter(deMarca), c=e=>V.filter(v=>e.includes(v.estado)).length;
+  const semana=Date.now()-7*864e5, pub=V.filter(v=>v.estado==="publicado"&&v.publicado_el&&new Date(v.publicado_el)>semana).length;
+  const enProd=V.filter(v=>["escribiendo","renderizando","cola_guion","cola_render"].includes(v.estado)).sort((a,b)=>(b.estado==="escribiendo"||b.estado==="renderizando")-(a.estado==="escribiendo"||a.estado==="renderizando"));
+  const atn=V.filter(v=>["revision","listo","error"].includes(v.estado));
+  const vivo=D.obrero.trabajo?({ideas:0,guion:1,render:3})[D.obrero.trabajo.tipo]:-1;
+  // uso de Claude en 7 días
+  const usos={};let total=0,llamadas=0;
+  D.videos.forEach(v=>(v.uso||[]).forEach(u=>{if(new Date((u.fecha||"").replace(" ","T"))>semana){usos[v.marca_id]=(usos[v.marca_id]||0)+(u.costo||0);total+=u.costo||0;llamadas++}}));
+  D.solicitudes.forEach(s=>{const u=s.uso;if(u&&new Date((s.actualizado||"").replace(" ","T"))>semana){usos[s.marca_id]=(usos[s.marca_id]||0)+(u.costo||0);total+=u.costo||0;llamadas++}});
+  $("#v-inicio").innerHTML=`
+  <div class="grid k4">
+    <div class="carta kpi rojo"><div class="n">${c(["revision"])}</div><div class="l">Guiones para revisar</div></div>
+    <div class="carta kpi"><div class="n">${c(["cola_guion","escribiendo","cola_render","renderizando"])}</div><div class="l">En producción</div></div>
+    <div class="carta kpi"><div class="n">${c(["listo"])}</div><div class="l">Listos para subir</div></div>
+    <div class="carta kpi"><div class="n">${pub}</div><div class="l">Publicados esta semana</div></div>
+  </div>
+  <div class="carta" style="margin-top:14px"><div class="flujo">${[["✦","Idea","Tú o Claude"],["🔎","Investigación","Claude + fuentes"],["✍","Guion","Según el pilar"],["👀","Tu revisión","Apruebas o corriges"],["🎙","Voz","Edge TTS"],["🎞","Escenas","Fotos + animación"],["⚙","Render","Tu PC"],["☁","Drive","Listo para subir"]]
+    .map(([i,t,s],k)=>`<div class="paso ${(vivo===0&&k===0)||(vivo===1&&(k===1||k===2))||(vivo===3&&k>=4&&k<=6)?"vivo":""}"><div class="c">${i}</div><b>${t}</b><span>${s}</span></div>`).join("")}</div></div>
+  <div class="grid dos" style="margin-top:14px">
+    <div class="carta"><h2>En producción</h2><div class="lista">${enProd.length?enProd.map(v=>`<div class="it" onclick="abrir('${v.id}')">
+      <span class="mdot" style="background:${marcaDe(v.marca_id).color}"></span><div style="flex:1;min-width:0"><div class="t">${esc(titulo(v))}</div>
+      <div class="sub" style="margin:3px 0 6px">${esc(v.paso||"")}</div><div class="barra"><i style="width:${v.progreso||0}%"></i></div></div>
+      <span class="estado e-${v.estado}">${ESTADOS[v.estado]}</span></div>`).join(""):`<div class="vacio">Nada en cola. <a href="#" onclick="ir('crear');return false">Crea un video</a>.</div>`}</div></div>
+    <div class="grid" style="align-content:start">
+      <div class="carta"><h2>Necesita tu atención</h2><div class="lista">${atn.length?atn.slice(0,8).map(v=>`<div class="it" onclick="abrir('${v.id}')">
+        <span class="mdot" style="background:${marcaDe(v.marca_id).color}"></span><span class="t">${esc(titulo(v))}</span><span class="estado e-${v.estado}">${ESTADOS[v.estado]}</span></div>`).join(""):`<div class="vacio">Todo al día.</div>`}</div></div>
+      <div class="carta"><h2>Uso de Claude · 7 días</h2>
+        <div class="sub" style="margin-bottom:10px">${llamadas} ${llamadas===1?"tarea":"tareas"} · equivalente a US$${total.toFixed(2)} de API, que <b>no pagas</b>: sale de tu plan Pro.</div>
+        ${D.marcas.map(m=>{const u=usos[m.id]||0;return `<div style="margin:8px 0"><div class="fila" style="font-size:13px;font-weight:600"><span class="mdot" style="background:${m.color}"></span>${esc(m.nombre)}<span class="ml sub">US$${u.toFixed(2)}</span></div>
+        <div class="barra" style="margin-top:5px"><i style="width:${total?u/total*100:0}%;background:${m.color}"></i></div></div>`}).join("")}
+      </div>
+    </div>
+  </div>`;
+}
+const titulo=v=>(v.publicar&&v.publicar.titulo)||v.tema;
+
+/* =================== crear =================== */
+function vCrear(){
+  const m=marcaSel==="todas"?D.marcas[0]:marcaDe(marcaSel);
+  if(!m){$("#v-crear").innerHTML=`<div class="carta vacio">Primero crea una marca.</div>`;return}
+  const pil=m.kit.pilares||[];
+  if(!pilarSel||!pil.some(p=>p.id===pilarSel))pilarSel=pil[0]?.id;
+  const p=pil.find(x=>x.id===pilarSel)||{};
+  const prev=$("#cTema")?{t:$("#cTema").value,r:$("#cRef").value,n:$("#cNotas").value}:{t:"",r:"",n:""};
+  $("#v-crear").innerHTML=`<div class="grid dos">
+  <div class="carta">
+    <div class="fila"><span class="mdot" style="background:${m.color}"></span><b>${esc(m.nombre)}</b>${marcaSel==="todas"?`<span class="sub">· elige otra marca arriba</span>`:""}</div>
+    <label class="l">1 · Pilar</label>
+    <div class="pilares">${pil.map(x=>`<button class="pil ${x.id===pilarSel?"sel":""}" onclick="pilarSel='${x.id}';vCrear()"><span style="font-size:20px">${x.emoji||"•"}</span><b>${esc(x.nombre)}</b><span>${esc(x.descripcion||"")}</span></button>`).join("")}</div>
+    <label class="l">2 · Tema del video</label>
+    <textarea class="i" id="cTema" placeholder="${esc((p.ganchos||[])[0]||"¿De qué es el short?")}">${esc(prev.t)}</textarea>
+    <label class="l">Referencia (opcional) · enlace o texto de una noticia/post</label>
+    <input class="i" id="cRef" placeholder="https://…" value="${esc(prev.r)}">
+    <label class="l">Notas para Claude (opcional)</label>
+    <textarea class="i" id="cNotas" style="min-height:60px" placeholder="Enfoque, datos que quieres que diga, qué evitar…">${esc(prev.n)}</textarea>
+    <label class="l">Tus fotos o clips (opcional)</label>
+    <input class="i" id="cMedios" type="file" multiple accept="image/*,video/*">
+    <div class="fila" style="margin-top:18px">
+      <label class="sw"><input type="checkbox" id="cRev" checked><i></i>Revisar el guion antes del render</label>
+      <button class="btn rojo ml" id="bCrear" onclick="crear('${m.id}')">Generar video</button>
+    </div>
+  </div>
+  <div class="grid" style="align-content:start">
+    <div class="carta"><h2>${p.emoji||""} ${esc(p.nombre||"")} · cómo se arma</h2>
+      <div class="sub" style="margin-bottom:8px">${(p.palabras||[]).join("–")} palabras · visual: ${esc(p.visual||"")}</div>
+      ${(p.estructura||[]).map((e,i)=>`<div style="display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--linea);font-size:13.5px"><span class="tag">${i+1}</span><div><b>${esc(e.parte)}</b><div class="sub">${esc(e.instruccion)}</div></div></div>`).join("")}
+    </div>
+    <div class="carta"><h2>¿Sin ideas?</h2><div class="sub" style="margin-bottom:10px">Claude propone 5 temas para este pilar, revisando qué ya hiciste para no repetir.</div>
+      <input class="i" id="cPista" placeholder="Pista opcional: 'motos japonesas', 'algo de Fórmula 1'…">
+      <button class="btn sec" style="margin-top:10px;width:100%" onclick="pedirIdeas('${m.id}')">✦ Generar ideas</button></div>
+  </div></div>`;
+}
+async function crear(marca){
+  const f=new FormData();f.append("marca_id",marca);f.append("pilar",pilarSel||"");f.append("tema",$("#cTema").value);f.append("referencia",$("#cRef").value);
+  f.append("notas",$("#cNotas").value);f.append("revisar",$("#cRev").checked?"1":"0");for(const x of $("#cMedios").files)f.append("medios[]",x);
+  $("#bCrear").disabled=true;$("#bCrear").textContent="Subiendo…";
+  try{await api("video_crear",f);toast("En cola. La fábrica arranca sola.");$("#cTema").value=$("#cRef").value=$("#cNotas").value="";await cargar();ir("inicio")}
+  finally{const b=$("#bCrear");if(b){b.disabled=false;b.textContent="Generar video"}}
+}
+async function pedirIdeas(marca){await api("ideas_pedir",{marca_id:marca,pilar:pilarSel,pista:$("#cPista").value});toast("Pedidas. Aparecen en Ideas en un minuto.");await cargar();ir("ideas")}
+
+/* =================== ideas =================== */
+function vIdeas(){
+  const S=D.solicitudes.filter(deMarca);
+  $("#v-ideas").innerHTML=S.length?S.map(s=>{const m=marcaDe(s.marca_id),p=pilarDe(s.marca_id,s.pilar);
+    const cuerpo=s.estado==="lista"?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:12px">${(s.resultado?.ideas||[]).map((i,k)=>`<div class="idea">
+      <span class="tag v">${esc(pilarDe(s.marca_id,i.pilar||s.pilar).nombre)}</span><b style="margin-top:8px">${esc(i.tema)}</b>
+      <div class="sub" style="margin-bottom:10px">“${esc(i.gancho||"")}”<br>${esc(i.por_que||"")}</div>
+      ${i.usada?`<button class="btn sec peq" onclick="abrir('${i.usada}')">Ver video →</button>`:`<button class="btn peq rojo" onclick="usarIdea('${s.id}',${k})">Hacer este video</button>`}</div>`).join("")}</div>`
+      :s.estado==="error"?`<div class="aviso" style="margin-top:10px">Falló: ${esc(s.resultado?.error||"")}</div>`:`<div class="sub" style="margin-top:8px">${s.estado==="trabajando"?"Claude está pensando…":"En cola"}</div>`;
+    return `<div class="carta" style="margin-bottom:12px"><div class="fila"><span class="mdot" style="background:${m.color}"></span><b>${esc(m.nombre)}</b><span class="sub">· ${p.emoji} ${esc(p.nombre)}${s.entrada?" · “"+esc(s.entrada)+"”":""} · ${hace(s.creado)}</span>
+      <button class="btn sec peq ml" onclick="borrarSol('${s.id}')">Quitar</button></div>${cuerpo}</div>`}).join("")
+    :`<div class="carta vacio">Aún no hay ideas. En <a href="#" onclick="ir('crear');return false">Crear</a> toca “Generar ideas”.</div>`;
+}
+async function usarIdea(id,i){await api("idea_usar",{id,i,revisar:1});toast("Video en cola");cargar()}
+async function borrarSol(id){await api("solicitud_borrar",{id});cargar()}
+
+/* =================== videos =================== */
+function vVideos(){
+  const V=D.videos.filter(deMarca).filter(v=>filtro==="todos"||v.estado===filtro||(filtro==="produccion"&&["cola_guion","escribiendo","cola_render","renderizando"].includes(v.estado)));
+  $("#v-videos").innerHTML=`<div class="fila" style="margin-bottom:14px">${[["todos","Todos"],["revision","Para revisar"],["produccion","En producción"],["listo","Listos"],["publicado","Publicados"],["error","Con error"]]
+    .map(([k,t])=>`<button class="chip ${filtro===k?"activo":""}" onclick="filtro='${k}';vVideos()">${t}</button>`).join("")}</div>
+  <div class="grid videos">${V.length?V.map(v=>`<div class="carta vc" onclick="abrir('${v.id}')">
+    ${v.miniatura?`<img class="mini" loading="lazy" src="${arch(v.id,"miniatura")}&r=${v.version}">`:`<div class="ph">${pilarDe(v.marca_id,v.pilar).emoji}</div>`}
+    <div class="cu"><span class="estado e-${v.estado}">${ESTADOS[v.estado]}</span><h3>${esc(titulo(v))}</h3>
+    <div class="m"><span class="mdot" style="background:${marcaDe(v.marca_id).color}"></span>${esc(pilarDe(v.marca_id,v.pilar).nombre)}${v.duracion?" · "+Math.round(v.duracion)+" s":""}${v.version?" · v"+v.version:""}</div>
+    ${["escribiendo","renderizando"].includes(v.estado)?`<div class="barra" style="margin-top:8px"><i style="width:${v.progreso}%"></i></div>`:""}</div></div>`).join(""):`<div class="vacio">Nada por aquí.</div>`}</div>`;
+}
+
+/* =================== detalle =================== */
+async function abrir(id){abierto=id;edit=null;det=null;$("#capa").classList.add("on");$("#hoja").innerHTML=`<div class="vacio">Cargando…</div>`;await refrescarDetalle(true)}
+function cerrar(){abierto=null;det=null;edit=null;$("#capa").classList.remove("on")}
+async function refrescarDetalle(primera){
+  const j=await api("video_get&id="+abierto);det=j.video;
+  if(primera)tab=det.estado==="revision"?"guion":["listo","publicado"].includes(det.estado)?"video":(det.guion?"guion":"actividad");
+  if(tab==="guion"&&edit&&!primera)return; // no pisar lo que se está editando
+  pintarDetalle();
+}
+function pintarDetalle(){
+  const v=det,m=marcaDe(v.marca_id),p=pilarDe(v.marca_id,v.pilar),g=v.guion;
+  let cuerpo="";
+  if(tab==="guion"){
+    if(!g){cuerpo=`<div class="vacio">${v.estado==="error"?"Falló antes de tener guion.":"Claude está investigando y escribiendo… (paso: "+esc(v.paso||"")+")"}</div>`}
+    else{
+      if(!edit)edit=JSON.parse(JSON.stringify({guion:g,publicar:v.publicar||{}}));
+      const E=edit.guion, puedeEditar=["revision","listo","publicado","error"].includes(v.estado);
+      const pal=E.escenas.reduce((a,e)=>a+(e.voz||"").split(/\s+/).filter(Boolean).length,0);
+      cuerpo=`${v.estado==="revision"?`<div class="aviso" style="margin-bottom:12px"><b>Revisa y aprueba.</b> Puedes editar el texto aquí mismo, o pedir cambios y Claude lo reescribe.</div>`:""}
+      ${v.feedback?`<div class="aviso" style="margin-bottom:12px">Correcciones pedidas: ${esc(v.feedback)}</div>`:""}
+      <div class="fila sub" style="margin-bottom:10px">${pal} palabras · ≈ ${Math.round(pal/2.6)} s de voz · ${E.escenas.length} escenas</div>
+      ${E.escenas.map((e,i)=>`<div class="esc"><div class="cab"><span class="tag">${esc(e.parte||"")}</span>
+        <span class="tag v">${esc(descVisual(e.visual))}</span>${e.hablante==="b"?`<span class="tag v">voz 2</span>`:""}</div>
+        <textarea class="i" ${puedeEditar?"":"disabled"} oninput="edit.guion.escenas[${i}].voz=this.value">${esc(e.voz)}</textarea>
+        <input class="i" style="margin-top:6px;font-weight:700" ${puedeEditar?"":"disabled"} placeholder="Texto grande en pantalla" value="${esc(e.texto||"")}" oninput="edit.guion.escenas[${i}].texto=this.value"></div>`).join("")}
+      ${(v.fuentes||[]).length?`<div class="carta fuentes" style="margin-top:12px"><h3 style="margin-bottom:6px">Fuentes que usó Claude</h3>${v.fuentes.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.titulo||f.url)}</a>`).join("")}</div>`:""}
+      ${v.estado==="revision"?`<div class="carta" style="margin-top:12px">
+        <div class="fila"><button class="btn rojo" onclick="aprobar()">✔ Aprobar y renderizar</button><button class="btn sec" onclick="guardarGuion()">Guardar cambios</button></div>
+        <label class="l">¿Algo no te gusta? Pide cambios</label><textarea class="i" id="fb" placeholder="Ej: el hook está flojo, empieza con el dato de los 100 millones. Quita la escena 4."></textarea>
+        <button class="btn sec" style="margin-top:8px" onclick="corregir()">Pedir cambios a Claude</button></div>`:""}`;
+    }
+  } else if(tab==="video"){
+    const pb=v.publicar||{};
+    cuerpo=v.version?`
+      ${v.observaciones?`<div class="aviso" style="margin-bottom:12px"><b>Revisión final de Claude:</b> ${esc(v.observaciones)}</div>`:""}
+      ${[["Título",pb.titulo],["Descripción",pb.descripcion],["Etiquetas",(pb.tags||[]).join(", ")]].map(([l,t])=>`<label class="l">${l}</label><div class="cp"><pre>${esc(t||"")}</pre><button class="btn peq" onclick='copiar(${JSON.stringify(t||"")})'>Copiar</button></div>`).join("")}
+      <label class="l">Archivo final en Google Drive</label><div class="cp"><pre>${esc(v.drive||"")}</pre></div>
+      <div class="fila" style="margin-top:12px"><a class="btn sec" href="https://drive.google.com/drive/my-drive" target="_blank">Abrir Drive ↗</a><a class="btn sec" href="https://studio.youtube.com" target="_blank">YouTube Studio ↗</a>
+      <button class="btn ${v.estado==="publicado"?"sec":"rojo"}" onclick="publicado(${v.estado!=="publicado"})">${v.estado==="publicado"?"Desmarcar publicado":"✔ Ya lo publiqué"}</button></div>
+      <div class="carta" style="margin-top:14px"><label class="l" style="margin-top:0">Correcciones para una nueva versión</label>
+      <textarea class="i" id="fb" placeholder="Ej: en la escena 3 la foto no corresponde; el título debe decir 1958."></textarea>
+      <div class="fila" style="margin-top:8px"><button class="btn sec" onclick="corregir()">Corregir guion y volver a revisar</button><button class="btn sec" onclick="rerender()">↻ Solo volver a renderizar</button></div></div>`
+      :`<div class="vacio">Todavía no hay video.</div>`;
+  } else {
+    const T=v.tiempos||{};
+    cuerpo=`<div class="fila" style="margin-bottom:10px"><span class="estado e-${v.estado}">${ESTADOS[v.estado]}</span><span class="sub">${esc(v.paso||"")}</span></div>
+      ${["escribiendo","renderizando"].includes(v.estado)?`<div class="barra" style="margin-bottom:12px"><i style="width:${v.progreso}%"></i></div>`:""}
+      ${v.error?`<div class="aviso" style="margin-bottom:12px"><b>Error:</b> ${esc(v.error)}<div style="margin-top:8px"><button class="btn peq" onclick="reintentar()">Reintentar</button></div></div>`:""}
+      ${Object.keys(T).length?`<div class="fila" style="margin-bottom:12px">${Object.entries(T).map(([k,s])=>`<span class="chip" style="cursor:default">${esc(k)} · ${s<60?Math.round(s)+" s":Math.round(s/60)+" min"}</span>`).join("")}</div>`:""}
+      ${(v.uso||[]).length?`<div class="sub" style="margin-bottom:10px">Claude: ${v.uso.map(u=>`${u.etapa} ${u.modelo||""} US$${(u.costo||0).toFixed(3)}`).join(" · ")} (equivalente; sale de tu plan)</div>`:""}
+      <div class="log">${esc((v.log||[]).join("\n"))||"Sin actividad todavía."}</div>
+      ${(v.medios||[]).length?`<h3 style="margin:14px 0 8px">Tus archivos</h3><div class="fila">${v.medios.map(x=>x.tipo==="imagen"?`<img src="${arch(v.id,"medio",x.archivo)}" style="height:90px;border-radius:9px">`:`<span class="chip">${esc(x.original)}</span>`).join("")}</div>`:""}
+      <div class="fila" style="margin-top:16px"><button class="btn sec peq" onclick="borrarVideo()" style="color:#a31d0e">Borrar video</button></div>`;
+  }
+  const media=v.version?`<video controls playsinline preload="metadata" src="${arch(v.id,"preview")}&r=${v.version}"></video>`
+    :`<div class="carta" style="aspect-ratio:9/16;display:grid;place-items:center;text-align:center"><div><div style="font-size:46px">${p.emoji}</div><div class="sub">${esc(v.paso||"")}</div></div></div>`;
+  const voz=g&&v.estado==="revision"?`<label class="l">Escucha la voz</label><audio controls style="width:100%" src="${arch(v.id,"voz")}&r=${encodeURIComponent(v.actualizado)}"></audio>`:"";
+  $("#hoja").innerHTML=`<div class="fila"><span class="mdot" style="background:${m.color}"></span><span class="sub">${esc(m.nombre)} · ${p.emoji} ${esc(p.nombre)}${v.version?" · v"+v.version:""}</span>
+    <button class="btn sec peq ml" onclick="cerrar()">✕</button></div>
+    <h2 style="font-size:24px;letter-spacing:-.6px;margin:8px 0 0">${esc(titulo(v))}</h2>
+    <div class="tabs">${[["guion","Guion"],["video","Video y publicar"],["actividad","Actividad"]].map(([k,t])=>`<button class="chip ${tab===k?"activo":""}" onclick="tab='${k}';pintarDetalle()">${t}</button>`).join("")}</div>
+    <div class="det"><div>${media}${voz}</div><div>${cuerpo}</div></div>`;
+}
+function descVisual(x){if(!x)return"foto";const t=x.tipo;if(t==="anim")return"animación: "+(x.plantilla||"");if(t==="propio")return"tu archivo";if(t==="clip")return"clip: "+(x.buscar||"");return"foto: "+(x.buscar||"")}
+function copiar(t){navigator.clipboard.writeText(t);toast("Copiado")}
+async function aprobar(){await api("video_aprobar",{id:abierto,guion:edit.guion,publicar:edit.publicar});toast("Aprobado. Va a render.");edit=null;await cargar();cerrar()}
+async function guardarGuion(){await api("video_guion",{id:abierto,guion:edit.guion,publicar:edit.publicar});toast("Guardado")}
+async function corregir(){const f=$("#fb").value.trim();if(!f)return toast("Escribe qué cambiar");await api("video_corregir",{id:abierto,feedback:f});toast("Claude lo corrige y vuelve a tu revisión");edit=null;await cargar();cerrar()}
+async function rerender(){await api("video_rerender",{id:abierto});toast("En cola");await cargar();cerrar()}
+async function reintentar(){await api("video_reintentar",{id:abierto});toast("Reintentando");await cargar();cerrar()}
+async function publicado(val){await api("video_publicado",{id:abierto,valor:val});toast(val?"¡Publicado!":"Desmarcado");await cargar();await refrescarDetalle()}
+async function borrarVideo(){if(!confirm("¿Borrar este video del panel? (El archivo en Drive no se toca)"))return;await api("video_borrar",{id:abierto});cerrar();cargar()}
+
+/* =================== marcas =================== */
+function vMarcas(){
+  if(marcaEdit){editorMarca();return}
+  $("#v-marcas").innerHTML=`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${D.marcas.map(m=>`<div class="carta">
+    <div class="fila"><span class="mdot" style="background:${m.color};width:14px;height:14px"></span><h3>${esc(m.nombre)}</h3></div>
+    <div class="sub" style="margin:8px 0 12px">${(m.kit.pilares||[]).length} pilares · voz ${esc((m.kit.voz||"").replace("Neural",""))} · Drive: ${esc(m.kit.carpeta_drive||"")}</div>
+    <div class="fila">${(m.kit.pilares||[]).map(p=>`<span class="chip" style="cursor:default;font-size:12px">${p.emoji} ${esc(p.nombre)}</span>`).join("")}</div>
+    <button class="btn sec" style="margin-top:14px;width:100%" onclick="marcaEdit=JSON.parse(JSON.stringify(D.marcas.find(x=>x.id==='${m.id}')));vMarcas()">Editar kit</button></div>`).join("")}
+    <div class="carta" style="display:grid;place-items:center;border-style:dashed;cursor:pointer;min-height:160px" onclick="nuevaMarca()"><div style="text-align:center"><div style="font-size:30px">＋</div><b>Nueva marca</b></div></div></div>`;
+}
+function nuevaMarca(){const base=D.marcas[0]?JSON.parse(JSON.stringify(D.marcas[0].kit)):{pilares:[]};
+  marcaEdit={id:"",nombre:"",color:"#CD2A18",kit:{...base,marca_video:"",acento:"#CD2A18",reglas:[],cta:"",hashtags:[],carpeta_drive:"",tono:""}};vMarcas()}
+function editorMarca(){
+  const m=marcaEdit,k=m.kit;
+  const campo=(l,html)=>`<label class="l">${l}</label>${html}`;
+  $("#v-marcas").innerHTML=`<div class="carta">
+    <div class="fila"><h2 style="margin:0">${m.id?"Editar "+esc(m.nombre):"Nueva marca"}</h2><button class="btn sec peq ml" onclick="marcaEdit=null;vMarcas()">Cancelar</button><button class="btn rojo peq" onclick="guardarMarca()">Guardar</button></div>
+    <div class="grid dos" style="margin-top:6px"><div>
+      ${campo("Nombre",`<input class="i" value="${esc(m.nombre)}" oninput="marcaEdit.nombre=this.value">`)}
+      ${campo("Nombre que sale en el video",`<input class="i" value="${esc(k.marca_video||"")}" oninput="marcaEdit.kit.marca_video=this.value">`)}
+      <div class="fila"><div style="flex:1">${campo("Color del panel",`<input class="i" type="color" style="height:44px;padding:4px" value="${m.color}" oninput="marcaEdit.color=this.value">`)}</div>
+      <div style="flex:1">${campo("Color de acento en el video",`<input class="i" type="color" style="height:44px;padding:4px" value="${k.acento||"#FFB000"}" oninput="marcaEdit.kit.acento=this.value.toUpperCase()">`)}</div></div>
+      <div class="fila"><div style="flex:1">${campo("Voz principal",`<select class="i" onchange="marcaEdit.kit.voz=this.value">${VOCES.map(x=>`<option ${x===k.voz?"selected":""}>${x}</option>`).join("")}</select>`)}</div>
+      <div style="flex:1">${campo("Voz 2 (diálogos)",`<select class="i" onchange="marcaEdit.kit.voz2=this.value">${VOCES.map(x=>`<option ${x===k.voz2?"selected":""}>${x}</option>`).join("")}</select>`)}</div></div>
+      <div class="fila"><div style="flex:1">${campo("Velocidad de voz",`<input class="i" value="${esc(k.velocidad||"+8%")}" oninput="marcaEdit.kit.velocidad=this.value">`)}</div>
+      <div style="flex:1">${campo("Carpeta en Drive",`<input class="i" value="${esc(k.carpeta_drive||"")}" oninput="marcaEdit.kit.carpeta_drive=this.value">`)}</div></div>
+    </div><div>
+      ${campo("Tono",`<textarea class="i" oninput="marcaEdit.kit.tono=this.value">${esc(k.tono||"")}</textarea>`)}
+      ${campo("Reglas (una por línea) · Claude las cumple siempre",`<textarea class="i" style="min-height:130px" oninput="marcaEdit.kit.reglas=this.value.split('\\n').map(s=>s.trim()).filter(Boolean)">${esc((k.reglas||[]).join("\n"))}</textarea>`)}
+      ${campo("Llamado a la acción",`<input class="i" value="${esc(k.cta||"")}" oninput="marcaEdit.kit.cta=this.value">`)}
+      ${campo("Hashtags (separados por coma, sin #)",`<input class="i" value="${esc((k.hashtags||[]).join(", "))}" oninput="marcaEdit.kit.hashtags=this.value.split(',').map(s=>s.trim().replace(/^#/,'')).filter(Boolean)">`)}
+    </div></div>
+    <h2 style="margin-top:24px">Pilares</h2>
+    ${(k.pilares||[]).map((p,i)=>`<div class="esc"><div class="fila">
+      <input class="i" style="width:64px;text-align:center" value="${esc(p.emoji||"")}" oninput="marcaEdit.kit.pilares[${i}].emoji=this.value">
+      <input class="i" style="flex:1;font-weight:700" value="${esc(p.nombre)}" oninput="marcaEdit.kit.pilares[${i}].nombre=this.value">
+      <input class="i" style="width:120px" title="palabras mín–máx" value="${(p.palabras||[]).join("-")}" oninput="marcaEdit.kit.pilares[${i}].palabras=this.value.split('-').map(Number)">
+      <button class="btn sec peq" onclick="marcaEdit.kit.pilares.splice(${i},1);editorMarca()">Quitar</button></div>
+      <input class="i" style="margin-top:6px" placeholder="Descripción" value="${esc(p.descripcion||"")}" oninput="marcaEdit.kit.pilares[${i}].descripcion=this.value">
+      <label class="l">Estructura · una parte por línea: PARTE: instrucción</label>
+      <textarea class="i" style="min-height:110px" oninput="marcaEdit.kit.pilares[${i}].estructura=this.value.split('\\n').filter(s=>s.includes(':')).map(s=>({parte:s.split(':')[0].trim(),instruccion:s.split(':').slice(1).join(':').trim()}))">${esc((p.estructura||[]).map(e=>e.parte+": "+e.instruccion).join("\n"))}</textarea>
+      <div class="fila"><div style="flex:2"><label class="l">Ganchos de ejemplo (uno por línea)</label><textarea class="i" style="min-height:58px" oninput="marcaEdit.kit.pilares[${i}].ganchos=this.value.split('\\n').filter(Boolean)">${esc((p.ganchos||[]).join("\n"))}</textarea></div>
+      <div style="flex:1"><label class="l">Visual preferido</label><input class="i" value="${esc(p.visual||"")}" oninput="marcaEdit.kit.pilares[${i}].visual=this.value"></div></div></div>`).join("")}
+    <button class="btn sec" onclick="marcaEdit.kit.pilares.push({id:'p'+Date.now().toString(36),nombre:'Nuevo pilar',emoji:'•',descripcion:'',palabras:[80,130],estructura:[{parte:'HOOK',instruccion:''},{parte:'CTA',instruccion:''}],ganchos:[],visual:'fotos'});editorMarca()">＋ Pilar</button>
+    ${m.id?`<button class="btn sec" style="margin-left:8px;color:#a31d0e" onclick="archivarMarca()">Archivar marca</button>`:""}
+  </div>`;
+}
+async function guardarMarca(){const m=marcaEdit;if(!m.kit.marca_video)m.kit.marca_video=m.nombre.toUpperCase();if(!m.kit.carpeta_drive)m.kit.carpeta_drive=m.nombre.toUpperCase();
+  await api("marca_guardar",{id:m.id,nombre:m.nombre,color:m.color,kit:m.kit});toast("Marca guardada");marcaEdit=null;await cargar()}
+async function archivarMarca(){if(!confirm("¿Archivar esta marca? Sus videos se conservan."))return;await api("marca_archivar",{id:marcaEdit.id});marcaEdit=null;cargar()}
+
+/* =================== ajustes =================== */
+let codigo=null;
+function vAjustes(){
+  const mo=D.ajustes.modelos||{};const sel=(k)=>`<select class="i" onchange="guardarModelo('${k}',this.value)">${[["haiku","Haiku · rápido y barato"],["sonnet","Sonnet · equilibrado"],["opus","Opus · el mejor, gasta más"]].map(([v,t])=>`<option value="${v}" ${mo[k]===v?"selected":""}>${t}</option>`).join("")}</select>`;
+  $("#v-ajustes").innerHTML=`<div class="grid dos">
+  <div class="carta"><h2>Claude (tu plan Pro)</h2><div class="sub">Modelo más barato = rinden más videos por semana.</div>
+    <label class="l">Para ideas</label>${sel("ideas")}<label class="l">Para investigar y escribir guiones</label>${sel("guion")}<label class="l">Para la revisión final del video</label>${sel("revision")}
+    <label class="sw" style="margin-top:16px"><input type="checkbox" ${D.ajustes.revision_final?"checked":""} onchange="api('ajustes',{revision_final:this.checked}).then(cargar)"><i></i>Revisión final: Claude mira el video terminado</label></div>
+  <div class="grid" style="align-content:start">
+    <div class="carta"><h2>Obrero (tu PC)</h2><div class="sub" style="margin-bottom:10px">${D.obrero.conectado?"Conectado ✔":"Desconectado"}${D.obrero.visto?" · último contacto "+hace(D.obrero.visto):""}</div>
+      ${codigo?`<label class="l">Dirección</label><div class="cp"><pre>${esc(codigo.url)}</pre></div><label class="l">Código</label><div class="cp"><pre>${esc(codigo.codigo)}</pre><button class="btn peq" onclick="copiar('${codigo.codigo}')">Copiar</button></div>
+      <button class="btn sec peq" onclick="verCodigo(true)">Generar código nuevo</button>`:`<button class="btn sec" onclick="verCodigo(false)">Ver código de conexión</button>`}</div>
+    <div class="carta"><h2>Apariencia</h2><label class="sw"><input type="checkbox" ${document.documentElement.dataset.tema==="oscuro"?"checked":""} onchange="tema(this.checked)"><i></i>Modo oscuro</label></div>
+    <div class="carta"><h2>Contraseña</h2><input class="i" id="pA" type="password" placeholder="Actual"><input class="i" id="pN" type="password" placeholder="Nueva (8+)" style="margin-top:8px">
+      <button class="btn sec" style="margin-top:8px" onclick="api('pass',{actual:$('#pA').value,nueva:$('#pN').value}).then(()=>toast('Contraseña cambiada'))">Cambiar</button></div>
+  </div></div>`;
+}
+async function guardarModelo(k,v){const mo={...(D.ajustes.modelos||{}),[k]:v};await api("ajustes",{modelos:mo});toast("Guardado");cargar()}
+async function verCodigo(nuevo){if(nuevo&&!confirm("El obrero actual dejará de funcionar hasta que le pongas el código nuevo. ¿Seguir?"))return;codigo=await api("obrero_codigo",{nuevo});vAjustes()}
+function tema(o){document.documentElement.dataset.tema=o?"oscuro":"claro";localStorage.tema=o?"oscuro":"claro"}
+
+/* =================== arranque =================== */
+async function arrancar(){
+  try{await api("yo")}catch(e){return}
+  const h=location.hash.slice(1);if(TIT[h])vista=h;
+  esqueleto();await cargar();
+  setInterval(()=>{if(!document.hidden)cargar(true).catch(()=>{})},4000);
+}
+arrancar();
+</script>
+</body>
+</html>

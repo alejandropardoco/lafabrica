@@ -1,0 +1,5 @@
+Options -Indexes
+DirectoryIndex index.html
+<FilesMatch "\.(md|json|sqlite|log)$">
+  Require all denied
+</FilesMatch>
