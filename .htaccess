@@ -3,3 +3,8 @@ DirectoryIndex index.html
 <FilesMatch "\.(md|json|sqlite|log)$">
   Require all denied
 </FilesMatch>
+
+# Que ningún buscador ni IA indexe el panel.
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noai, noimageai"
+</IfModule>

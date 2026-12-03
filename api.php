@@ -1,6 +1,7 @@
 <?php
 // la fábrica. — API del panel y del obrero (el PC que investiga, escribe y renderiza).
 declare(strict_types=1);
+header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noai, noimageai');
 require __DIR__ . '/app/db.php';
 
 session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 30, 'httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
