@@ -1,5 +1,12 @@
 # Versiones
 
+## v2.2 — 2026-12-02
+- Crear › "Clips de redes": links de TikTok, Instagram o YouTube Shorts, uno por línea, con segundos opcionales (`0:12-0:15`) y una nota de lo que muestra.
+- El obrero los baja con yt-dlp y corta máximo 4 s, SIN el audio original. Si la escena dura más, va en cámara lenta suave y luego congela el último cuadro. Sin segundos, toma el plano más largo sin cortes.
+- El crédito (`Clip: @usuario · Plataforma`) sale abajo durante la escena y se agrega a los créditos de la descripción.
+- Claude usa cada clip en una sola escena, como condimento. Si un clip no baja, esa escena usa una foto.
+- Instagram suele pedir sesión: en `obrero/config.json`, `"cookies_navegador": "edge"` (o `"chrome"`, `"firefox"`).
+
 ## v2.1.1 — 2026-12-02
 - Marcas › Editar kit: al elegir una voz suena una muestra, y el botón ▶ la repite. Las muestras están en `voces/` (edge-tts a +8 %).
 - Cultura Octano con su identidad final en las semillas: acento #FF4A1C y fondo #0E0E0E.

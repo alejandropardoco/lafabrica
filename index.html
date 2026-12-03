@@ -313,7 +313,7 @@ function vCrear(){
   const pil=m.kit.pilares||[];
   if(!pilarSel||!pil.some(p=>p.id===pilarSel))pilarSel=pil[0]?.id;
   const p=pil.find(x=>x.id===pilarSel)||{};
-  const prev=$("#cTema")?{t:$("#cTema").value,r:$("#cRef").value,n:$("#cNotas").value}:{t:"",r:"",n:""};
+  const prev=$("#cTema")?{t:$("#cTema").value,r:$("#cRef").value,n:$("#cNotas").value,c:$("#cClips")?$("#cClips").value:""}:{t:"",r:"",n:"",c:""};
   $("#v-crear").innerHTML=`<div class="grid dos">
   <div class="carta">
     <div class="fila"><span class="mdot" style="background:${m.color}"></span><b>${esc(m.nombre)}</b>${marcaSel==="todas"?`<span class="sub">· elige otra marca arriba</span>`:""}</div>
@@ -327,6 +327,9 @@ function vCrear(){
     <textarea class="i" id="cNotas" style="min-height:60px" placeholder="Enfoque, datos que quieres que diga, qué evitar…">${esc(prev.n)}</textarea>
     <label class="l">Tus fotos o clips (opcional)</label>
     <input class="i" id="cMedios" type="file" multiple accept="image/*,video/*">
+    <label class="l" for="cClips">Clips de redes (opcional) · TikTok, Instagram, YouTube Shorts · un link por línea</label>
+    <textarea class="i" id="cClips" style="min-height:60px" placeholder="https://www.tiktok.com/@…/video/… 0:12-0:15 la moto saliendo del taller&#10;https://youtube.com/shorts/…   (sin segundos: la fábrica elige el pedazo)">${esc(prev.c||"")}</textarea>
+    <div class="sub" style="margin-top:6px">Condimento, no base: máximo 4 s por clip, sin su audio y con el crédito en pantalla. Alguno puede recibir reclamo.</div>
     <div class="fila" style="margin-top:18px">
       <label class="sw"><input type="checkbox" id="cRev" checked><i></i>Revisar el guion antes del render</label>
       <button class="btn rojo ml" id="bCrear" onclick="crear('${m.id}')">Generar video</button>
@@ -344,9 +347,9 @@ function vCrear(){
 }
 async function crear(marca){
   const f=new FormData();f.append("marca_id",marca);f.append("pilar",pilarSel||"");f.append("tema",$("#cTema").value);f.append("referencia",$("#cRef").value);
-  f.append("notas",$("#cNotas").value);f.append("revisar",$("#cRev").checked?"1":"0");for(const x of $("#cMedios").files)f.append("medios[]",x);
+  f.append("notas",$("#cNotas").value);f.append("revisar",$("#cRev").checked?"1":"0");f.append("clips",$("#cClips").value);for(const x of $("#cMedios").files)f.append("medios[]",x);
   $("#bCrear").disabled=true;$("#bCrear").textContent="Subiendo…";
-  try{await api("video_crear",f);toast("En cola. La fábrica arranca sola.");$("#cTema").value=$("#cRef").value=$("#cNotas").value="";await cargar();ir("inicio")}
+  try{await api("video_crear",f);toast("En cola. La fábrica arranca sola.");$("#cTema").value=$("#cRef").value=$("#cNotas").value=$("#cClips").value="";await cargar();ir("inicio")}
   finally{const b=$("#bCrear");if(b){b.disabled=false;b.textContent="Generar video"}}
 }
 async function pedirIdeas(marca){await api("ideas_pedir",{marca_id:marca,pilar:pilarSel,pista:$("#cPista").value});toast("Pedidas. Aparecen en Ideas en un minuto.");await cargar();ir("ideas")}
@@ -430,7 +433,7 @@ function pintarDetalle(){
       ${Object.keys(T).length?`<div class="fila" style="margin-bottom:12px">${Object.entries(T).map(([k,s])=>`<span class="chip" style="cursor:default">${esc(k)} · ${s<60?Math.round(s)+" s":Math.round(s/60)+" min"}</span>`).join("")}</div>`:""}
       ${(v.uso||[]).length?`<div class="sub" style="margin-bottom:10px">Claude: ${v.uso.map(u=>`${u.etapa} (${u.modelo||""}): ${fmtTok(tok(u))} tokens`).join(" · ")}</div>`:""}
       <div class="log">${esc((v.log||[]).join("\n"))||"Sin actividad todavía."}</div>
-      ${(v.medios||[]).length?`<h3 style="margin:14px 0 8px">Tus archivos</h3><div class="fila">${v.medios.map(x=>x.tipo==="imagen"?`<img src="${arch(v.id,"medio",x.archivo)}" style="height:90px;border-radius:9px">`:`<span class="chip">${esc(x.original)}</span>`).join("")}</div>`:""}
+      ${(v.medios||[]).length?`<h3 style="margin:14px 0 8px">Tus archivos</h3><div class="fila">${v.medios.map(x=>x.tipo==="red"?`<a class="chip" href="${esc(x.url)}" target="_blank" rel="noopener">Clip ${esc(x.archivo.replace("red",""))}${x.ini!=null?` · ${x.ini}s`:""}</a>`:x.tipo==="imagen"?`<img src="${arch(v.id,"medio",x.archivo)}" style="height:90px;border-radius:9px">`:`<span class="chip">${esc(x.original)}</span>`).join("")}</div>`:""}
       <div class="fila" style="margin-top:16px"><button class="btn sec peq" onclick="borrarVideo()" style="color:#a31d0e">Borrar video</button></div>`;
   }
   const media=v.version?`<video controls playsinline preload="metadata" src="${arch(v.id,"preview")}&r=${v.version}"></video>`

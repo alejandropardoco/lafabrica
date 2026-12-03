@@ -45,6 +45,26 @@ function video(string $id): array {
   if (!$v) falla('Ese video no existe', 404);
   return filas_json($v, ['guion', 'fuentes', 'publicar', 'tiempos', 'uso', 'medios', 'log']);
 }
+/** "https://… 0:12-0:15 nota" por línea → clips de redes (máx. 8, máx. 4 s cada uno). */
+function clips_red(string $txt): array {
+  $seg = function ($t) {
+    if ($t === null || $t === '') return null;
+    if (strpos($t, ':') !== false) { [$m, $s] = explode(':', $t, 2); return (int)$m * 60 + (float)$s; }
+    return (float)$t;
+  };
+  $out = []; $n = 0;
+  foreach (preg_split('/\R/', $txt) as $l) {
+    $l = trim($l);
+    if (!preg_match('~^(https?://\S+)(?:\s+(\d{1,3}:\d{2}(?:\.\d+)?|\d+(?:\.\d+)?)(?:\s*-\s*(\d{1,3}:\d{2}(?:\.\d+)?|\d+(?:\.\d+)?))?)?\s*(.*)$~u', $l, $m)) continue;
+    if (++$n > 8) break;
+    $ini = $seg($m[2] ?? null); $fin = $seg($m[3] ?? null);
+    if ($ini === null || ($fin !== null && $fin <= $ini)) $fin = null;
+    if ($fin !== null && $fin - $ini > 4) $fin = $ini + 4;
+    $out[] = ['archivo' => "red$n", 'tipo' => 'red', 'original' => $m[1], 'url' => $m[1], 'ini' => $ini, 'fin' => $fin,
+              'nota' => mb_substr(trim($m[4] ?? ''), 0, 200)];
+  }
+  return $out;
+}
 function marca(string $id): array {
   $st = db()->prepare("SELECT * FROM marcas WHERE id = ?"); $st->execute([$id]);
   $m = $st->fetch();
@@ -178,7 +198,7 @@ try {
       if (!$tema) falla('Escribe el tema del video');
       marca((string)($b['marca_id'] ?? ''));
       $id = uid('v');
-      $medios = guardar_subidas('medios', dir_video($id) . '/medios');
+      $medios = array_merge(guardar_subidas('medios', dir_video($id) . '/medios'), clips_red((string)($b['clips'] ?? '')));
       db()->prepare("INSERT INTO videos (id, marca_id, pilar, tema, referencia, notas, revisar, estado, paso, progreso, version, medios, log, creado, actualizado)
                      VALUES (?,?,?,?,?,?,?, 'cola_guion', 'En cola', 0, 0, ?, '[]', ?, ?)")
         ->execute([$id, $b['marca_id'], $b['pilar'] ?? '', $tema, trim((string)($b['referencia'] ?? '')), trim((string)($b['notas'] ?? '')),
