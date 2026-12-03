@@ -176,6 +176,9 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ESTADOS={cola_guion:"En cola",escribiendo:"Escribiendo",revision:"Para revisar",cola_render:"En cola · render",renderizando:"Renderizando",listo:"Listo para subir",publicado:"Publicado",error:"Error"};
 const VOCES=["es-CO-GonzaloNeural","es-CO-SalomeNeural","es-MX-JorgeNeural","es-MX-DaliaNeural","es-ES-AlvaroNeural","es-ES-ElviraNeural","es-AR-TomasNeural","es-AR-ElenaNeural","es-US-AlonsoNeural","es-US-PalomaNeural","es-VE-SebastianNeural","es-CL-LorenzoNeural"];
+let audioVoz=null;
+function oirVoz(v){if(audioVoz){audioVoz.pause();}audioVoz=new Audio("voces/"+encodeURIComponent(v)+".mp3");audioVoz.play().catch(()=>{});}
+function selVoz(campoKit,actual){return `<div class="fila" style="gap:8px;flex-wrap:nowrap"><select class="i" style="flex:1" onchange="marcaEdit.kit.${campoKit}=this.value;oirVoz(this.value)">${VOCES.map(x=>`<option ${x===actual?"selected":""}>${x}</option>`).join("")}</select><button type="button" class="btn sec peq" aria-label="Escuchar la voz elegida" title="Escuchar" onclick="oirVoz(marcaEdit.kit.${campoKit}||this.previousElementSibling.value)">▶</button></div>`;}
 let D=null, vista="inicio", marcaSel=localStorage.marca||"todas", filtro="todos", abierto=null, det=null, tab="guion", edit=null, pilarSel=null, marcaEdit=null;
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
 async function api(a,d,metodo){
@@ -472,8 +475,8 @@ function editorMarca(){
       ${campo("Nombre que sale en el video",`<input class="i" value="${esc(k.marca_video||"")}" oninput="marcaEdit.kit.marca_video=this.value">`)}
       <div class="fila"><div style="flex:1">${campo("Color del panel",`<input class="i" type="color" style="height:44px;padding:4px" value="${m.color}" oninput="marcaEdit.color=this.value">`)}</div>
       <div style="flex:1">${campo("Color de acento en el video",`<input class="i" type="color" style="height:44px;padding:4px" value="${k.acento||"#FFB000"}" oninput="marcaEdit.kit.acento=this.value.toUpperCase()">`)}</div></div>
-      <div class="fila"><div style="flex:1">${campo("Voz principal",`<select class="i" onchange="marcaEdit.kit.voz=this.value">${VOCES.map(x=>`<option ${x===k.voz?"selected":""}>${x}</option>`).join("")}</select>`)}</div>
-      <div style="flex:1">${campo("Voz 2 (diálogos)",`<select class="i" onchange="marcaEdit.kit.voz2=this.value">${VOCES.map(x=>`<option ${x===k.voz2?"selected":""}>${x}</option>`).join("")}</select>`)}</div></div>
+      <div class="fila"><div style="flex:1">${campo("Voz principal",selVoz("voz",k.voz))}</div>
+      <div style="flex:1">${campo("Voz 2 (diálogos)",selVoz("voz2",k.voz2))}</div></div>
       <div class="fila"><div style="flex:1">${campo("Velocidad de voz",`<input class="i" value="${esc(k.velocidad||"+8%")}" oninput="marcaEdit.kit.velocidad=this.value">`)}</div>
       <div style="flex:1">${campo("Carpeta en Drive",`<input class="i" value="${esc(k.carpeta_drive||"")}" oninput="marcaEdit.kit.carpeta_drive=this.value">`)}</div></div>
     </div><div>

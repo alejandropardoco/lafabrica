@@ -1,5 +1,9 @@
 # Versiones
 
+## v2.1.1 — 2026-12-02
+- Marcas › Editar kit: al elegir una voz suena una muestra, y el botón ▶ la repite. Las muestras están en `voces/` (edge-tts a +8 %).
+- Cultura Octano con su identidad final en las semillas: acento #FF4A1C y fondo #0E0E0E.
+
 ## v2.1 — 2026-12-02
 - Logo por marca (Marcas › Editar kit): sale arriba en cada video en lugar del nombre.
 - Referencias de estilo por marca y por pilar: link (YouTube/TikTok) o video subido. El obrero lo estudia (transcripción, cortes, cuadros) y Claude escribe una guía (gancho, ritmo, voz, textos, qué imitar y qué evitar) que se aplica a los guiones de esa marca.

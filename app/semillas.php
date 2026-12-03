@@ -9,7 +9,7 @@ function pilar(string $id, string $nombre, string $emoji, string $desc, array $p
 
 function marcas_iniciales(): array {
   $cultura = [
-    'marca_video' => 'CULTURA OCTANO', 'acento' => '#FFB000', 'fondo' => '#0b0b0d',
+    'marca_video' => 'CULTURA OCTANO', 'acento' => '#FF4A1C', 'fondo' => '#0E0E0E',
     'voz' => 'es-CO-GonzaloNeural', 'voz2' => 'es-CO-SalomeNeural', 'velocidad' => '+8%', 'carpeta_drive' => 'CULTURA OCTANO',
     'tono' => 'Narrador cercano y con energía, como un amigo que sabe mucho de motor y te cuenta una historia. Tutea. Español de Colombia. Explica todo como para un niño: comparaciones concretas, cero tecnicismos sin explicar.',
     'reglas' => [
@@ -164,7 +164,7 @@ function marcas_iniciales(): array {
   ];
 
   return [
-    ['id' => 'cultura-octano', 'nombre' => 'Cultura Octano', 'color' => '#FFB000', 'kit' => $cultura],
+    ['id' => 'cultura-octano', 'nombre' => 'Cultura Octano', 'color' => '#FF4A1C', 'kit' => $cultura],
     ['id' => 'soymotero', 'nombre' => 'SoyMotero Colombia', 'color' => '#FFD400', 'kit' => $soymotero],
     ['id' => 'motos-y-accesorios', 'nombre' => 'Motos y Accesorios', 'color' => '#E30613', 'kit' => $mya],
   ];
