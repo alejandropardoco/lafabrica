@@ -1,5 +1,9 @@
 # Versiones
 
+## v3.4 — 2026-12-11
+- "💾 Guardar" en videos, noticias y sugerencias: queda como idea para después, sin gastar IA.
+- "Sugeridos" ahora es "Guardados": links pegados e ideas guardadas, con "Para grabar", "Adaptar con Gemini" y paginación.
+
 ## v3.3 — 2026-12-10
 - Guionista para grabar (modelo MotorMind): intención, duración, tipo y CTA; guion toma por toma con música y utilería.
 - Calificación de viralidad hecha por una IA distinta a la que escribe. Pedir cambios, copiar, modo grabar y mandar a la fábrica.

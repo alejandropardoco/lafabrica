@@ -394,6 +394,20 @@ try {
       if (!$nuevos && !$repetidos) falla('Pega links de YouTube, Instagram, TikTok o Facebook');
       out(['ok' => true, 'nuevos' => $nuevos, 'repetidos' => $repetidos, 'malos' => $malos]);
     }
+    case 'repo_guardar': { // desde el feed o una sugerencia: queda para desarrollar después, sin gastar IA
+      yo(); $b = body(); $m = marca((string)($b['marca_id'] ?? ''));
+      repo_tabla();
+      $url = trim((string)($b['url'] ?? ''));
+      $url = preg_match('~^https?://\S+$~i', $url) && strlen($url) <= 500 ? (repo_link($url) ?? $url) : '';
+      $titulo = mb_substr(trim((string)($b['titulo'] ?? '')), 0, 400);
+      if ($url === '' && $titulo === '') falla('Nada que guardar');
+      $st = db()->prepare($url !== '' ? "SELECT COUNT(*) c FROM repositorio WHERE marca_id = ? AND url = ?" : "SELECT COUNT(*) c FROM repositorio WHERE marca_id = ? AND url = '' AND titulo = ?");
+      $st->execute([$m['id'], $url !== '' ? $url : $titulo]);
+      if (!(int)$st->fetch()['c'])
+        db()->prepare("INSERT INTO repositorio (id, marca_id, url, titulo, canal, miniatura, nota, creado) VALUES (?,?,?,?,?,'',?,?)")
+          ->execute([uid('g'), $m['id'], $url, $titulo, mb_substr(trim((string)($b['canal'] ?? '')), 0, 150), mb_substr(trim((string)($b['nota'] ?? '')), 0, 500), ahora()]);
+      out(['ok' => true]);
+    }
     case 'repo_borrar': { yo(); repo_tabla(); db()->prepare("DELETE FROM repositorio WHERE id = ?")->execute([(string)body()['id']]); out(['ok' => true]); }
     case 'ocultar': {
       yo(); $b = body(); $m = marca((string)($b['marca_id'] ?? ''));
