@@ -215,6 +215,7 @@ function esqueleto(){
       <button data-v="inicio"><span class="ico">◧</span>Producción</button>
       <button data-v="crear"><span class="ico">＋</span>Crear</button>
       <button data-v="ideas"><span class="ico">✦</span>Ideas<span class="n" id="nIdeas" hidden></span></button>
+      <button data-v="repo"><span class="ico">★</span>Sugeridos</button>
       <button data-v="videos"><span class="ico">▶</span>Videos<span class="n" id="nRev" hidden></span></button>
       <button data-v="marcas"><span class="ico">◎</span>Marcas</button>
       <button data-v="ajustes"><span class="ico">⚙</span>Ajustes</button>
@@ -227,7 +228,7 @@ function esqueleto(){
     <div class="marcas" id="marcas"></div>
     <section class="vista" id="v-inicio"></section>
     <section class="vista" id="v-crear"></section>
-    <section class="vista" id="v-ideas"></section>
+    <section class="vista" id="v-ideas"></section><section class="vista" id="v-repo"></section>
     <section class="vista" id="v-videos"></section>
     <section class="vista" id="v-marcas"></section>
     <section class="vista" id="v-ajustes"></section>
@@ -237,7 +238,7 @@ function esqueleto(){
   $("#capa").onclick=e=>{if(e.target.id==="capa")cerrar()};
   document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
 }
-const TIT={inicio:"Producción",crear:"Crear video",ideas:"Ideas",videos:"Videos",marcas:"Marcas",ajustes:"Ajustes"};
+const TIT={inicio:"Producción",crear:"Crear video",ideas:"Ideas",repo:"Videos sugeridos",videos:"Videos",marcas:"Marcas",ajustes:"Ajustes"};
 function ir(v){vista=v;history.replaceState(null,"","#"+v);$("#lat").classList.remove("on");pintar();scrollTo(0,0)}
 async function salir(){await api("logout",{});location.reload()}
 
@@ -262,7 +263,7 @@ function pintar(auto){
     return `<button class="chip ${marcaSel===id?"activo":""}" onclick="marcaSel='${id}';localStorage.marca='${id}';pilarSel=null;pintar()"><span class="dot" style="background:${m.color}"></span>${esc(m.nombre)}</button>`}).join("");
   $("#marcas").style.display=["marcas","ajustes"].includes(vista)?"none":"flex";
   if(auto&&vista==="marcas"&&marcaEdit)pintarRefs();
-  if(!(auto&&formulario))({inicio:vInicio,crear:vCrear,ideas:vIdeas,videos:vVideos,marcas:vMarcas,ajustes:vAjustes})[vista]();
+  if(!(auto&&formulario))({inicio:vInicio,crear:vCrear,ideas:vIdeas,repo:vRepo,videos:vVideos,marcas:vMarcas,ajustes:vAjustes})[vista]();
   if(abierto&&det){const v=D.videos.find(x=>x.id===abierto);if(v&&(v.estado!==det.estado||v.progreso!==det.progreso||v.version!==det.version))refrescarDetalle()}
 }
 
@@ -356,21 +357,39 @@ async function crear(marca){
 async function pedirIdeas(marca){await api("ideas_pedir",{marca_id:marca,pilar:pilarSel,pista:$("#cPista").value});toast("Pedidas. Aparecen en Ideas en un minuto.");await cargar();ir("ideas")}
 
 /* =================== ideas =================== */
+const pag={};
+const cortar=(L,k,n)=>{const total=Math.max(1,Math.ceil(L.length/n));pag[k]=Math.min(Math.max(0,pag[k]||0),total-1);return{items:L.slice(pag[k]*n,(pag[k]+1)*n),pie:total<2?"":`<div class="fila" style="gap:10px;justify-content:center;margin-top:12px">
+  <button class="btn sec peq" ${pag[k]?"":"disabled"} onclick="irPag('${k}',-1)">← Anterior</button><span class="sub">${pag[k]+1} de ${total}</span><button class="btn sec peq" ${pag[k]<total-1?"":"disabled"} onclick="irPag('${k}',1)">Siguiente →</button></div>`}};
+function irPag(k,d){pag[k]=(pag[k]||0)+d;pintar()}
+const ocultos=m=>new Set(D.ocultos?.[m]||[]);
+async function noInteresa(clave){await api("ocultar",{marca_id:radarDe,clave});toast("Quitado del feed");await cargar()}
+async function restaurarOcultos(){await api("ocultar",{marca_id:radarDe,restaurar:1});toast("Restaurado");await cargar()}
+const botonNo=c=>`<button class="btn sec peq" data-c="${esc(c)}" onclick="noInteresa(this.dataset.c)">✕ No me interesa</button>`;
 function vIdeas(){
-  const S=D.solicitudes.filter(deMarca);
   const raiz=$("#v-ideas");
   if(!$("#rLista"))raiz.innerHTML=`<div id="rPanel"></div><div id="rFeed"></div><div id="rLista"></div>`;
   pintarRadar();
   pintarFeed();
-  $("#rLista").innerHTML=S.length?S.map(s=>{const m=marcaDe(s.marca_id),p=s.tipo==="radar"?{emoji:"📡",nombre:"Sugerencias del radar"}:s.tipo==="adaptar"?{emoji:"👁",nombre:"Tu versión"}:pilarDe(s.marca_id,s.pilar);
-    const cuerpo=s.estado==="lista"?`${s.resultado?.resumen?`<div class="sub" style="margin-top:10px">${esc(s.resultado.resumen)}</div>`:""}<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:12px">${(s.resultado?.ideas||[]).map((i,k)=>`<div class="idea" style="min-width:0;overflow-wrap:anywhere">
-      <span class="tag v">${esc(pilarDe(s.marca_id,i.pilar||s.pilar).nombre)}</span>${i.pieza?` <span class="tag">${esc(i.pieza)}</span>`:""}<b style="margin-top:8px">${esc(i.tema)}</b>
-      <div class="sub" style="margin-bottom:10px">“${esc(i.gancho||"")}”<br>${esc(sinEnlaces(i.por_que))}${/^https?:\/\//.test(i.fuente||"")?`<br><a href="${esc(i.fuente)}" target="_blank" rel="noopener noreferrer">Ver la señal ↗</a>`:""}</div>
-      ${i.usada?`<button class="btn sec peq" onclick="abrir('${i.usada}')">Ver video →</button>`:`<button class="btn peq rojo" onclick="usarIdea('${s.id}',${k})">${i.pieza&&i.pieza!=="video"?"Hacer en video":"Hacer este video"}</button>`}</div>`).join("")}</div>`
-      :s.estado==="error"?`<div class="aviso" style="margin-top:10px">Falló: ${esc(s.resultado?.error||"")}</div>`:`<div class="sub" style="margin-top:8px">${s.estado==="trabajando"?(s.tipo==="radar"?"Revisando YouTube, noticias y tendencias… tarda de 2 a 3 minutos":"Claude está pensando…"):"En cola"}</div>`;
-    return `<div class="carta" style="margin-bottom:12px"><div class="fila"><span class="mdot" style="background:${m.color}"></span><b>${esc(m.nombre)}</b><span class="sub">· ${p.emoji} ${esc(p.nombre)}${s.entrada&&s.tipo!=="adaptar"?" · “"+esc(s.entrada)+"”":""} · ${hace(s.creado)}</span>
-      <button class="btn sec peq ml" onclick="borrarSol('${s.id}')">Quitar</button></div>${cuerpo}</div>`}).join("")
-    :`<div class="carta vacio">Aún no hay ideas. En <a href="#" onclick="ir('crear');return false">Crear</a> toca “Generar ideas”.</div>`;
+  const id=radarDe,m=marcaDe(id),no=ocultos(id),S=D.solicitudes.filter(s=>s.marca_id===id);
+  const claveIdea=i=>i.fuente||i.tema;
+  const idea=(s,i,k)=>`<div class="idea" style="min-width:0;overflow-wrap:anywhere">
+    <span class="tag v">${esc(pilarDe(id,i.pilar||s.pilar).nombre)}</span>${i.pieza?` <span class="tag">${esc(i.pieza)}</span>`:""}<b style="margin-top:8px;display:block">${esc(i.tema)}</b>
+    <div class="sub" style="margin-bottom:10px">“${esc(i.gancho||"")}”<br>${esc(sinEnlaces(i.por_que))}${/^https?:\/\//.test(i.fuente||"")?`<br><a href="${esc(i.fuente)}" target="_blank" rel="noopener noreferrer">Ver la señal ↗</a>`:""}</div>
+    <div class="fila" style="gap:8px;flex-wrap:wrap">${i.usada?`<button class="btn sec peq" onclick="abrir('${i.usada}')">Ver video →</button>`:`<button class="btn peq rojo" onclick="usarIdea('${s.id}',${k})">${i.pieza&&i.pieza!=="video"?"Hacer en video":"Hacer este video"}</button>`}${botonNo(claveIdea(i))}</div></div>`;
+  // Un solo espacio por tipo de búsqueda: se actualiza ahí mismo
+  const espacio=(k,titulo,sols)=>{
+    if(!sols.length)return"";
+    const s=sols[0],ocupado=sols.some(x=>x.estado==="pendiente"||x.estado==="trabajando"),fallo=sols.find(x=>x.estado==="error");
+    const todas=sols.flatMap(x=>(x.resultado?.ideas||[]).map((i,n)=>[x,i,n])).filter(([x,i])=>!no.has(claveIdea(i)));
+    const p=cortar(todas,k+id,8);
+    return `<div class="carta" style="margin-bottom:12px"><div class="fila" style="flex-wrap:wrap;gap:6px"><span class="mdot" style="background:${m.color}"></span><b>${titulo}</b><span class="sub">· ${esc(m.nombre)} · ${hace(s.actualizado||s.creado)}</span></div>
+      ${ocupado?`<div class="aviso" style="margin-top:10px">⏳ Actualizando… ${k==="radar"?"tarda de 2 a 3 minutos. Puedes cerrar y volver.":"un momento."}</div>`:""}
+      ${fallo?`<div class="aviso" style="margin-top:10px">Falló: ${esc(fallo.resultado?.error||"")}</div>`:""}
+      ${k==="radar"&&s.resultado?.resumen?`<div class="sub" style="margin-top:10px">${esc(s.resultado.resumen)}</div>`:""}
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:12px;align-items:start">${p.items.map(([x,i,n])=>idea(x,i,n)).join("")}</div>${p.pie}</div>`};
+  const radar=S.filter(s=>s.tipo==="radar").slice(0,1),adaptadas=S.filter(s=>s.tipo==="adaptar"),propias=S.filter(s=>s.tipo==="ideas");
+  $("#rLista").innerHTML=(espacio("radar","📡 Sugerencias del radar",radar)+espacio("adaptar","👁 Tus versiones",adaptadas)+espacio("ideas","✦ Ideas pedidas",propias))
+    ||`<div class="carta vacio">Aún no hay ideas. Usa el radar o en <a href="#" onclick="ir('crear');return false">Crear</a> toca “Generar ideas”.</div>`;
 }
 const sinEnlaces=t=>String(t||"").replace(/\(?\s*https?:\/\/\S+/g,"").trim();
 let radarDe=null;
@@ -402,12 +421,14 @@ let feedTab="shorts",feedIdioma="",feedClave="";
 function pintarFeed(){
   const caja=$("#rFeed");if(!caja)return;
   const s=D.solicitudes.find(x=>x.marca_id===radarDe&&x.tipo==="radar"&&x.resultado?.senales);
-  const clave=s?[s.id,feedTab,feedIdioma].join("|"):"";
+  const no=ocultos(radarDe),pk="feed"+radarDe+feedTab+feedIdioma;
+  const clave=s?[s.id,s.resultado.senales.videos?.[0]?.url,(s.resultado.senales.videos||[]).length,feedTab,feedIdioma,pag[pk]||0,no.size].join("|"):"";
   if(clave===feedClave&&caja.innerHTML)return; // no cortar el video que se está viendo
   feedClave=clave;if(!s){caja.innerHTML="";return}
-  const F=s.resultado.senales,V=F.videos||[],corto=v=>v.url.includes("/shorts/");
-  const grupos={shorts:V.filter(corto),videos:V.filter(v=>!corto(v)),noticias:F.noticias||[]};
+  const F=s.resultado.senales,V=(F.videos||[]).filter(v=>!no.has(v.url)),corto=v=>v.url.includes("/shorts/");
+  const grupos={shorts:V.filter(corto),videos:V.filter(v=>!corto(v)),noticias:(F.noticias||[]).filter(n=>!no.has(n.url))};
   let L=grupos[feedTab];if(feedIdioma&&feedTab!=="noticias")L=L.filter(v=>(v.idioma||"es")===feedIdioma);
+  const hoja=cortar(L,pk,feedTab==="shorts"?10:9);
   const chip=(a,v,t,f)=>`<button class="chip ${a?"activo":""}" onclick="${f}='${v}';pintarFeed()">${t}</button>`;
   const num=n=>n>=1e6?(n/1e6).toFixed(1)+" M":n>=1e3?Math.round(n/1e3)+" mil":n||0;
   const tarjeta=v=>{const id=(v.url.match(/(?:v=|shorts\/)([\w-]{6,20})/)||[])[1];if(!id)return"";
@@ -415,16 +436,67 @@ function pintarFeed(){
       <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"></div>
       <b style="margin-top:8px;display:block">${esc(v.titulo)}</b>
       <div class="sub" style="margin-bottom:8px">${esc(v.canal||"#"+v.origen)} · ${num(v.vistas)} vistas${v.veces_lo_normal?" · "+v.veces_lo_normal+"× lo normal":""}${v.idioma==="en"?" · inglés":""}${/^\d{8}$/.test(v.fecha||"")?" · "+v.fecha.slice(6)+"/"+v.fecha.slice(4,6)+"/"+v.fecha.slice(0,4):""}</div>
-      <button class="btn sec peq" onclick="adaptar('${id}',${corto(v)})">Adaptar con Gemini</button></div>`};
-  const nota=n=>/^https?:\/\//.test(n.url)?`<div class="idea" style="min-width:0;overflow-wrap:anywhere"><b>${esc(n.titulo)}</b><div class="sub">${esc(n.medio||"")} · ${esc(String(n.fecha||"").slice(0,16))}</div><a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">Leer ↗</a></div>`:"";
+      <div class="fila" style="gap:8px;flex-wrap:wrap"><button class="btn sec peq" onclick="adaptar('${id}',${corto(v)})">👁 Adaptar</button>${botonNo(v.url)}</div></div>`};
+  const nota=n=>/^https?:\/\//.test(n.url)?`<div class="idea" style="min-width:0;overflow-wrap:anywhere"><b>${esc(n.titulo)}</b><div class="sub">${esc(n.medio||"")} · ${esc(String(n.fecha||"").slice(0,16))}</div><a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">Leer ↗</a><div style="margin-top:8px">${botonNo(n.url)}</div></div>`:"";
   caja.innerHTML=`<div class="carta" style="margin-bottom:12px"><div class="fila" style="gap:6px;flex-wrap:wrap"><b>Feed · ${hace(s.creado)}</b>
     ${["shorts","videos","noticias"].map(t=>chip(feedTab===t,t,t[0].toUpperCase()+t.slice(1)+" "+grupos[t].length,"feedTab")).join("")}
     <span class="ml"></span>${feedTab==="noticias"?"":chip(!feedIdioma,"","Todo","feedIdioma")+chip(feedIdioma==="es","es","Español","feedIdioma")+chip(feedIdioma==="en","en","Inglés","feedIdioma")}</div>
     ${(F.tendencias||[]).length?`<div class="sub" style="margin-top:8px">Tendencias hoy: ${F.tendencias.slice(0,8).map(t=>esc(t.termino)).join(" · ")}</div>`:""}
-    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(${feedTab==="shorts"?170:240}px,1fr));margin-top:12px;align-items:start;max-height:70vh;overflow:auto">${L.map(feedTab==="noticias"?nota:tarjeta).join("")||'<div class="sub">Nada por aquí.</div>'}</div></div>`;
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(${feedTab==="shorts"?150:240}px,1fr));margin-top:12px;align-items:start">${hoja.items.map(feedTab==="noticias"?nota:tarjeta).join("")||'<div class="sub">Nada por aquí.</div>'}</div>${hoja.pie}
+    ${no.size?`<div style="text-align:center;margin-top:10px"><button class="btn sec peq" onclick="restaurarOcultos()">Restaurar los ${no.size} que quité</button></div>`:""}</div>`;
 }
 function verVideo(el,id){el.onclick=null;el.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="width:100%;height:100%;border:0"></iframe>`}
 async function adaptar(id,corto){await api("adaptar",{marca_id:radarDe,url:"https://www.youtube.com/"+(corto?"shorts/":"watch?v=")+id});toast("Gemini lo está viendo. Tu versión aparece abajo.");await cargar()}
+/* =================== videos sugeridos =================== */
+let repoClave="";
+const repoMarca=()=>marcaSel!=="todas"?marcaSel:(D.marcas.find(m=>m.id==="cultura-octano")||D.marcas[0])?.id;
+function reproductor(u){let m;
+  if(m=u.match(/youtube\.com\/(?:watch\?v=|shorts\/)([\w-]+)/))return{src:`https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1`,img:`https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`,alto:u.includes("/shorts/"),red:"YouTube"};
+  if(m=u.match(/instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([\w-]+)/))return{src:`https://www.instagram.com/${m[1]==="reels"?"reel":m[1]}/${m[2]}/embed`,alto:true,red:"Instagram"};
+  if(m=u.match(/tiktok\.com\/.*video\/(\d+)/))return{src:`https://www.tiktok.com/player/v1/${m[1]}?autoplay=1`,alto:true,red:"TikTok"};
+  if(/facebook\.com|fb\.watch/.test(u))return{src:`https://www.facebook.com/plugins/video.php?show_text=false&href=${encodeURIComponent(u)}`,alto:true,red:"Facebook"};
+  return{src:"",alto:true,red:u.includes("tiktok")?"TikTok":"Link"};
+}
+function vRepo(){
+  const caja=$("#v-repo");
+  if(!$("#gLinks"))caja.innerHTML=`<div class="carta" style="margin-bottom:12px"><h2 id="gTit"></h2>
+    <div class="sub" style="margin-bottom:8px">Pega lo que veas que puede ser viral: YouTube, Shorts, reels de Instagram, TikTok o Facebook. Varios a la vez, uno por línea.</div>
+    <textarea class="i" id="gLinks" rows="3" placeholder="https://www.instagram.com/reel/…"></textarea>
+    <input class="i" id="gNota" placeholder="¿Qué te gustó? (opcional)" style="margin-top:8px">
+    <button class="btn rojo" style="margin-top:10px" onclick="repoAgregar()">Guardar en el repositorio</button></div><div id="gLista"></div>`;
+  const id=repoMarca();$("#gTit").textContent="★ Videos sugeridos · "+marcaDe(id).nombre;
+  const L=(D.repo||[]).filter(g=>g.marca_id===id);
+  const pedidos=D.solicitudes.filter(s=>s.tipo==="adaptar"&&s.marca_id===id);
+  const clave=JSON.stringify([id,L.map(g=>g.id),pedidos.map(s=>[s.id,s.estado,(s.resultado?.ideas||[]).map(i=>i.usada)])]);
+  if(clave===repoClave&&$("#gLista").innerHTML)return; // no cortar el video que se está viendo
+  repoClave=clave;
+  $("#gLista").innerHTML=L.length?`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));align-items:start">${L.map(g=>{
+    const r=reproductor(g.url),s=pedidos.find(p=>p.entrada===g.url),idea=s?.resultado?.ideas?.[0];
+    const marco=`aspect-ratio:${r.alto?"9/16":"16/9"};max-height:460px;width:100%;background:#000;border-radius:10px;overflow:hidden;display:grid;place-items:center`;
+    const img=r.img||(/^https:\/\//.test(g.miniatura||"")?g.miniatura:"");
+    const vista=r.src?`<div style="${marco};cursor:pointer" data-src="${esc(r.src)}" onclick="repoVer(this)">${img?`<img src="${esc(img)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">`:`<b style="color:#fff">▶ Ver ${r.red}</b>`}</div>`
+      :`<div style="${marco}"><b style="color:#fff">${r.red}: ábrelo en su página</b></div>`;
+    const estado=!s?`<button class="btn peq rojo" onclick="repoAdaptar('${g.id}')">Adaptar con Gemini</button>`
+      :s.estado==="error"?`<div class="aviso">No se pudo: ${esc(s.resultado?.error||"")}</div><button class="btn sec peq" onclick="repoAdaptar('${g.id}')">Reintentar</button>`
+      :s.estado!=="lista"?`<div class="sub">Gemini lo está viendo…</div>`
+      :`<div style="border-top:1px solid #8884;padding-top:8px"><b>${esc(idea?.tema||"")}</b><div class="sub" style="margin:4px 0 8px">“${esc(idea?.gancho||"")}”<br>${esc(sinEnlaces(idea?.por_que))}</div>
+        ${idea?.usada?`<button class="btn sec peq" onclick="abrir('${idea.usada}')">Ver video →</button>`:`<button class="btn peq rojo" onclick="usarIdea('${s.id}',0)">Hacer este video</button>`}</div>`;
+    return `<div class="idea" style="min-width:0;overflow-wrap:anywhere">${vista}<b style="margin-top:8px;display:block">${esc(g.titulo||r.red)}</b>
+      <div class="sub" style="margin-bottom:8px">${esc(g.canal||r.red)} · ${hace(g.creado)}${g.nota?"<br>📝 "+esc(g.nota):""}</div>${estado}
+      <div class="fila" style="gap:8px;margin-top:8px"><a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">Abrir ↗</a><button class="btn sec peq ml" onclick="repoBorrar('${g.id}')">Quitar</button></div></div>`}).join("")}</div>`
+    :`<div class="carta vacio">Todavía no has guardado videos.</div>`;
+}
+function repoVer(el){el.onclick=null;el.innerHTML=`<iframe src="${esc(el.dataset.src)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="width:100%;height:100%;border:0;background:#fff"></iframe>`}
+async function repoAgregar(){
+  const links=$("#gLinks").value.trim();if(!links)return toast("Pega al menos un link");
+  try{const r=await api("repo_agregar",{marca_id:repoMarca(),links,nota:$("#gNota").value});
+    $("#gLinks").value=$("#gNota").value="";toast(`${r.nuevos} guardado(s)${r.repetidos?" · "+r.repetidos+" ya estaban":""}${r.malos?" · "+r.malos+" no válidos":""}`);await cargar()}
+  catch(e){toast(e.error||e.message||"No se pudo guardar")}
+}
+async function repoBorrar(id){if(!confirm("¿Quitar este video del repositorio?"))return;await api("repo_borrar",{id});await cargar()}
+async function repoAdaptar(gid){const g=(D.repo||[]).find(x=>x.id===gid);if(!g)return;
+  const viejo=D.solicitudes.find(s=>s.tipo==="adaptar"&&s.entrada===g.url&&s.estado==="error");if(viejo)await api("solicitud_borrar",{id:viejo.id});
+  await api("adaptar",{marca_id:g.marca_id,url:g.url});toast("Gemini lo está viendo");await cargar()}
 async function usarIdea(id,i){await api("idea_usar",{id,i,revisar:1});toast("Video en cola");cargar()}
 async function borrarSol(id){await api("solicitud_borrar",{id});cargar()}
 

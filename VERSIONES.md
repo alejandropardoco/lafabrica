@@ -1,5 +1,13 @@
 # Versiones
 
+## v3.2 — 2026-12-10
+- "No me interesa" en videos, noticias y sugerencias: sale del feed y no vuelve en las búsquedas. Se puede restaurar.
+- Un solo espacio por búsqueda (radar, tus versiones, ideas pedidas) que se actualiza ahí mismo.
+- Paginación en el feed y en las sugerencias.
+
+## v3.1 — 2026-12-10
+- Videos sugeridos: repositorio de links que guardas tú (YouTube, Shorts, Instagram, TikTok, Facebook), con nota, vista previa y "Adaptar con Gemini".
+
 ## v3.0.1 — 2026-12-10
 - Feed del radar en Ideas: Shorts, videos y noticias, con reproducción dentro del panel.
 - Solo virales: lo más visto del último mes y un mínimo de vistas a elegir.

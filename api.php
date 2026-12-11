@@ -170,11 +170,24 @@ function radar_turno(array $c): int {
   return $t->getTimestamp();
 }
 function radar_pedir(string $marca): void {
-  $st = db()->prepare("SELECT COUNT(*) c FROM solicitudes WHERE marca_id = ? AND tipo = 'radar' AND estado IN ('pendiente','trabajando')");
+  $st = db()->prepare("SELECT id, estado FROM solicitudes WHERE marca_id = ? AND tipo = 'radar' ORDER BY actualizado DESC");
   $st->execute([$marca]);
-  if ((int)$st->fetch()['c'] > 0) return;
-  db()->prepare("INSERT INTO solicitudes (id, marca_id, pilar, tipo, entrada, estado, creado, actualizado) VALUES (?,?,'', 'radar', '', 'pendiente', ?, ?)")
-    ->execute([uid('s'), $marca, ahora(), ahora()]);
+  $filas = $st->fetchAll();
+  if (!$filas) {
+    db()->prepare("INSERT INTO solicitudes (id, marca_id, pilar, tipo, entrada, estado, creado, actualizado) VALUES (?,?,'', 'radar', '', 'pendiente', ?, ?)")
+      ->execute([uid('s'), $marca, ahora(), ahora()]);
+    return;
+  }
+  foreach (array_slice($filas, 1) as $f) db()->prepare("DELETE FROM solicitudes WHERE id = ?")->execute([$f['id']]);
+  if (!in_array($filas[0]['estado'], ['pendiente', 'trabajando'], true))
+    db()->prepare("UPDATE solicitudes SET estado = 'pendiente', creado = ?, actualizado = ? WHERE id = ?")->execute([ahora(), ahora(), $filas[0]['id']]);
+}
+/** Guarda en una solicitud sin perder lo que ya tenía (lo nuevo manda). */
+function solicitud_mezclar(string $id, array $nuevo): string {
+  $st = db()->prepare("SELECT resultado FROM solicitudes WHERE id = ?"); $st->execute([$id]);
+  $antes = json_decode((string)($st->fetch()['resultado'] ?? ''), true) ?: [];
+  unset($antes['error']);
+  return je(array_merge($antes, $nuevo));
 }
 /** Crea las búsquedas programadas que ya vencieron. Lo dispara el obrero cada vez que pide trabajo. */
 function radar_programar(): void {
@@ -187,6 +200,28 @@ function radar_programar(): void {
     $cambio = true;
   }
   if ($cambio) ajuste_set('radar', $todos);
+}
+
+/** Videos que el usuario guarda a mano. La tabla se crea sola (install.php solo corre una vez). */
+function repo_tabla(): void {
+  $m = is_sqlite() ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+  db()->exec("CREATE TABLE IF NOT EXISTS repositorio (id VARCHAR(40) PRIMARY KEY, marca_id VARCHAR(40) NOT NULL, url VARCHAR(500) NOT NULL, titulo TEXT, canal VARCHAR(160), miniatura TEXT, nota TEXT, creado VARCHAR(20))$m");
+}
+/** Solo redes conocidas; YouTube queda en forma canónica. Devuelve null si el link no sirve. */
+function repo_link(string $u): ?string {
+  $u = trim($u);
+  if (strlen($u) > 480 || !preg_match('~^https?://(?:www\.|m\.)?(youtube\.com|youtu\.be|instagram\.com|tiktok\.com|vm\.tiktok\.com|vt\.tiktok\.com|facebook\.com|fb\.watch)/\S+$~i', $u)) return null;
+  if (preg_match('~(?:youtube\.com/shorts/)([\w-]{6,20})~i', $u, $x)) return "https://www.youtube.com/shorts/{$x[1]}";
+  if (preg_match('~(?:youtu\.be/|youtube\.com/watch\?(?:\S*&)?v=)([\w-]{6,20})~i', $u, $x)) return "https://www.youtube.com/watch?v={$x[1]}";
+  return preg_replace('~^http://~i', 'https://', $u);
+}
+/** Título y miniatura por oEmbed (YouTube y TikTok lo dan sin clave). Si falla, queda el link. */
+function repo_datos(string $url): array {
+  $base = str_contains($url, 'youtube.com/') ? 'https://www.youtube.com/oembed?format=json&url=' : (str_contains($url, 'tiktok.com/') ? 'https://www.tiktok.com/oembed?url=' : '');
+  if (!$base) return [];
+  $ctx = stream_context_create(['http' => ['timeout' => 6, 'header' => "User-Agent: lafabrica\r\n"]]);
+  $j = json_decode((string)@file_get_contents($base . rawurlencode($url), false, $ctx), true);
+  return is_array($j) ? $j : [];
 }
 
 $a = $_GET['a'] ?? '';
@@ -224,7 +259,7 @@ try {
       out([
         'yo' => $u, 'version' => APP_VERSION, 'marcas' => $marcas, 'videos' => $videos, 'solicitudes' => $sol, 'referencias' => $refs,
         'obrero' => ['visto' => $visto, 'conectado' => $visto && (time() - strtotime($visto)) < 90, 'trabajo' => ajuste('obrero_trabajo')],
-        'radar' => ajuste('radar', []) ?: (object)[],
+        'ocultos' => ajuste('ocultos', []) ?: (object)[], 'radar' => ajuste('radar', []) ?: (object)[], 'repo' => (repo_tabla() ?? db()->query("SELECT * FROM repositorio ORDER BY creado DESC LIMIT 200")->fetchAll()),
         'ajustes' => ['modelos' => ajuste('modelos'), 'revision_final' => ajuste('revision_final', true)],
       ]);
     }
@@ -291,6 +326,7 @@ try {
     }
     case 'ideas_pedir': {
       yo(); $b = body(); marca((string)($b['marca_id'] ?? ''));
+      db()->prepare("DELETE FROM solicitudes WHERE marca_id = ? AND tipo = 'ideas' AND estado IN ('lista','error')")->execute([$b['marca_id']]);
       db()->prepare("INSERT INTO solicitudes (id, marca_id, pilar, tipo, entrada, estado, creado, actualizado) VALUES (?,?,?, 'ideas', ?, 'pendiente', ?, ?)")
         ->execute([uid('s'), $b['marca_id'], $b['pilar'] ?? '', trim((string)($b['pista'] ?? '')), ahora(), ahora()]);
       out(['ok' => true]);
@@ -333,10 +369,42 @@ try {
     }
     case 'adaptar': {
       yo(); $b = body(); $m = marca((string)($b['marca_id'] ?? ''));
-      $url = (string)($b['url'] ?? '');
-      if (!preg_match('#^https://www\.youtube\.com/(watch\?v=|shorts/)[\w-]{6,20}$#', $url)) falla('Ese video no se puede adaptar');
+      $url = repo_link((string)($b['url'] ?? ''));
+      if (!$url) falla('Ese video no se puede adaptar');
       db()->prepare("INSERT INTO solicitudes (id, marca_id, pilar, tipo, entrada, estado, creado, actualizado) VALUES (?,?,'', 'adaptar', ?, 'pendiente', ?, ?)")
         ->execute([uid('s'), $m['id'], $url, ahora(), ahora()]);
+      out(['ok' => true]);
+    }
+    case 'repo_agregar': {
+      yo(); $b = body(); $m = marca((string)($b['marca_id'] ?? ''));
+      repo_tabla();
+      preg_match_all('~https?://\S+~', (string)($b['links'] ?? ''), $x);
+      $nuevos = 0; $repetidos = 0; $malos = 0;
+      foreach (array_slice($x[0], 0, 15) as $crudo) {
+        $url = repo_link($crudo);
+        if (!$url) { $malos++; continue; }
+        $st = db()->prepare("SELECT COUNT(*) c FROM repositorio WHERE marca_id = ? AND url = ?"); $st->execute([$m['id'], $url]);
+        if ((int)$st->fetch()['c']) { $repetidos++; continue; }
+        $d = repo_datos($url);
+        db()->prepare("INSERT INTO repositorio (id, marca_id, url, titulo, canal, miniatura, nota, creado) VALUES (?,?,?,?,?,?,?,?)")
+          ->execute([uid('g'), $m['id'], $url, mb_substr((string)($d['title'] ?? ''), 0, 400), mb_substr((string)($d['author_name'] ?? ''), 0, 150),
+                     (string)($d['thumbnail_url'] ?? ''), mb_substr(trim((string)($b['nota'] ?? '')), 0, 500), ahora()]);
+        $nuevos++;
+      }
+      if (!$nuevos && !$repetidos) falla('Pega links de YouTube, Instagram, TikTok o Facebook');
+      out(['ok' => true, 'nuevos' => $nuevos, 'repetidos' => $repetidos, 'malos' => $malos]);
+    }
+    case 'repo_borrar': { yo(); repo_tabla(); db()->prepare("DELETE FROM repositorio WHERE id = ?")->execute([(string)body()['id']]); out(['ok' => true]); }
+    case 'ocultar': {
+      yo(); $b = body(); $m = marca((string)($b['marca_id'] ?? ''));
+      $todos = ajuste('ocultos', []) ?: [];
+      if (!empty($b['restaurar'])) unset($todos[$m['id']]);
+      else {
+        $clave = mb_substr(trim((string)($b['clave'] ?? '')), 0, 500);
+        if ($clave === '') falla('Nada que quitar');
+        $todos[$m['id']] = array_slice(array_values(array_unique(array_merge($todos[$m['id']] ?? [], [$clave]))), -600);
+      }
+      ajuste_set('ocultos', $todos);
       out(['ok' => true]);
     }
     case 'solicitud_borrar': { yo(); db()->prepare("DELETE FROM solicitudes WHERE id = ?")->execute([(string)body()['id']]); out(['ok' => true]); }
@@ -462,7 +530,7 @@ try {
         if ($u->rowCount()) {
           ajuste_set('obrero_trabajo', ['tipo' => 'ideas', 'id' => $s['id']]);
           $h = db()->prepare("SELECT tema FROM videos WHERE marca_id = ? ORDER BY creado DESC LIMIT 80"); $h->execute([$s['marca_id']]);
-          out(['tipo' => in_array($s['tipo'], ['radar', 'adaptar'], true) ? $s['tipo'] : 'ideas', 'radar' => (ajuste('radar', []) ?: [])[$s['marca_id']] ?? null, 'solicitud' => $s, 'marca' => marca($s['marca_id']), 'modelos' => $modelos, 'hechos' => array_column($h->fetchAll(), 'tema')]);
+          out(['tipo' => in_array($s['tipo'], ['radar', 'adaptar'], true) ? $s['tipo'] : 'ideas', 'radar' => (ajuste('radar', []) ?: [])[$s['marca_id']] ?? null, 'ocultos' => (ajuste('ocultos', []) ?: [])[$s['marca_id']] ?? [], 'solicitud' => $s, 'marca' => marca($s['marca_id']), 'modelos' => $modelos, 'hechos' => array_column($h->fetchAll(), 'tema')]);
         }
       }
       $r = db()->query("SELECT * FROM referencias WHERE estado = 'pendiente' ORDER BY creado LIMIT 1")->fetch();
@@ -509,15 +577,14 @@ try {
     }
     case 'obrero_senales': {
       es_obrero(); $b = body();
-      db()->prepare("UPDATE solicitudes SET resultado = ?, actualizado = ? WHERE id = ?")->execute([je(['senales' => $b['senales'] ?? []]), ahora(), (string)$b['id']]);
+      db()->prepare("UPDATE solicitudes SET resultado = ?, actualizado = ? WHERE id = ?")->execute([solicitud_mezclar((string)$b['id'], ['senales' => $b['senales'] ?? []]), ahora(), (string)$b['id']]);
       out(['ok' => true]);
     }
     case 'obrero_ideas': {
       es_obrero(); $b = body();
-      $st = db()->prepare("SELECT resultado FROM solicitudes WHERE id = ?"); $st->execute([(string)$b['id']]);
-      $antes = json_decode((string)($st->fetch()['resultado'] ?? ''), true) ?: [];
+      $res = solicitud_mezclar((string)$b['id'], ['ideas' => $b['ideas'] ?? [], 'resumen' => $b['resumen'] ?? '', 'errores' => $b['errores'] ?? []]);
       db()->prepare("UPDATE solicitudes SET estado = 'lista', resultado = ?, uso = ?, actualizado = ? WHERE id = ?")
-        ->execute([je($antes + ['ideas' => $b['ideas'] ?? [], 'resumen' => $b['resumen'] ?? '', 'errores' => $b['errores'] ?? []]), je($b['uso'] ?? null), ahora(), (string)$b['id']]);
+        ->execute([$res, je($b['uso'] ?? null), ahora(), (string)$b['id']]);
       ajuste_set('obrero_trabajo', null);
       out(['ok' => true]);
     }
@@ -543,7 +610,7 @@ try {
     case 'obrero_error': {
       es_obrero(); $b = body();
       if (($b['tipo'] ?? '') === 'ideas') {
-        db()->prepare("UPDATE solicitudes SET estado = 'error', resultado = ?, actualizado = ? WHERE id = ?")->execute([je(['error' => $b['error'] ?? '']), ahora(), (string)$b['id']]);
+        db()->prepare("UPDATE solicitudes SET estado = 'error', resultado = ?, actualizado = ? WHERE id = ?")->execute([solicitud_mezclar((string)$b['id'], ['error' => $b['error'] ?? '']), ahora(), (string)$b['id']]);
       } else {
         $v = video((string)$b['id']);
         actualizar_video($v['id'], ['estado' => 'error', 'paso' => ($b['etapa'] ?? '') === 'guion' ? 'error_guion' : 'error_render', 'error' => mb_substr((string)($b['error'] ?? ''), 0, 3000)]);
