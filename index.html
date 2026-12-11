@@ -362,15 +362,16 @@ function vIdeas(){
   if(!$("#rLista"))raiz.innerHTML=`<div id="rPanel"></div><div id="rLista"></div>`;
   pintarRadar();
   $("#rLista").innerHTML=S.length?S.map(s=>{const m=marcaDe(s.marca_id),p=s.tipo==="radar"?{emoji:"📡",nombre:"Radar"}:pilarDe(s.marca_id,s.pilar);
-    const cuerpo=s.estado==="lista"?`${s.resultado?.resumen?`<div class="sub" style="margin-top:10px">${esc(s.resultado.resumen)}</div>`:""}<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:12px">${(s.resultado?.ideas||[]).map((i,k)=>`<div class="idea">
+    const cuerpo=s.estado==="lista"?`${s.resultado?.resumen?`<div class="sub" style="margin-top:10px">${esc(s.resultado.resumen)}</div>`:""}<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:12px">${(s.resultado?.ideas||[]).map((i,k)=>`<div class="idea" style="min-width:0;overflow-wrap:anywhere">
       <span class="tag v">${esc(pilarDe(s.marca_id,i.pilar||s.pilar).nombre)}</span>${i.pieza?` <span class="tag">${esc(i.pieza)}</span>`:""}<b style="margin-top:8px">${esc(i.tema)}</b>
-      <div class="sub" style="margin-bottom:10px">“${esc(i.gancho||"")}”<br>${esc(i.por_que||"")}${/^https?:\/\//.test(i.fuente||"")?`<br><a href="${esc(i.fuente)}" target="_blank" rel="noopener noreferrer">Ver la señal ↗</a>`:""}</div>
+      <div class="sub" style="margin-bottom:10px">“${esc(i.gancho||"")}”<br>${esc(sinEnlaces(i.por_que))}${/^https?:\/\//.test(i.fuente||"")?`<br><a href="${esc(i.fuente)}" target="_blank" rel="noopener noreferrer">Ver la señal ↗</a>`:""}</div>
       ${i.usada?`<button class="btn sec peq" onclick="abrir('${i.usada}')">Ver video →</button>`:`<button class="btn peq rojo" onclick="usarIdea('${s.id}',${k})">${i.pieza&&i.pieza!=="video"?"Hacer en video":"Hacer este video"}</button>`}</div>`).join("")}</div>`
-      :s.estado==="error"?`<div class="aviso" style="margin-top:10px">Falló: ${esc(s.resultado?.error||"")}</div>`:`<div class="sub" style="margin-top:8px">${s.estado==="trabajando"?"Claude está pensando…":"En cola"}</div>`;
+      :s.estado==="error"?`<div class="aviso" style="margin-top:10px">Falló: ${esc(s.resultado?.error||"")}</div>`:`<div class="sub" style="margin-top:8px">${s.estado==="trabajando"?(s.tipo==="radar"?"Revisando YouTube, noticias y tendencias… tarda cerca de un minuto":"Claude está pensando…"):"En cola"}</div>`;
     return `<div class="carta" style="margin-bottom:12px"><div class="fila"><span class="mdot" style="background:${m.color}"></span><b>${esc(m.nombre)}</b><span class="sub">· ${p.emoji} ${esc(p.nombre)}${s.entrada?" · “"+esc(s.entrada)+"”":""} · ${hace(s.creado)}</span>
       <button class="btn sec peq ml" onclick="borrarSol('${s.id}')">Quitar</button></div>${cuerpo}</div>`}).join("")
     :`<div class="carta vacio">Aún no hay ideas. En <a href="#" onclick="ir('crear');return false">Crear</a> toca “Generar ideas”.</div>`;
 }
+const sinEnlaces=t=>String(t||"").replace(/\(?\s*https?:\/\/\S+/g,"").trim();
 let radarDe=null;
 const DIAS=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
 function pintarRadar(){
