@@ -1,5 +1,11 @@
 # Versiones
 
+## v3.0.1 — 2026-12-10
+- Feed del radar en Ideas: Shorts, videos y noticias, con reproducción dentro del panel.
+- Solo virales: lo más visto del último mes y un mínimo de vistas a elegir.
+- Términos en inglés y botón "Adaptar con Gemini" para proponer la versión en español.
+- Los enlaces largos ya no se salen de las tarjetas.
+
 ## v3.0 — 2026-12-10 (primera entrega: radar y sugeridor)
 - Radar de nicho en Ideas: términos y canales de YouTube por marca, noticias y tendencias de Colombia.
 - Sugeridor diario o semanal a la hora elegida, o con "Guardar y buscar ahora". Cada idea trae pilar, pieza y enlace a la señal.

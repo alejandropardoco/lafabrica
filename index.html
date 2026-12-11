@@ -359,15 +359,16 @@ async function pedirIdeas(marca){await api("ideas_pedir",{marca_id:marca,pilar:p
 function vIdeas(){
   const S=D.solicitudes.filter(deMarca);
   const raiz=$("#v-ideas");
-  if(!$("#rLista"))raiz.innerHTML=`<div id="rPanel"></div><div id="rLista"></div>`;
+  if(!$("#rLista"))raiz.innerHTML=`<div id="rPanel"></div><div id="rFeed"></div><div id="rLista"></div>`;
   pintarRadar();
-  $("#rLista").innerHTML=S.length?S.map(s=>{const m=marcaDe(s.marca_id),p=s.tipo==="radar"?{emoji:"📡",nombre:"Radar"}:pilarDe(s.marca_id,s.pilar);
+  pintarFeed();
+  $("#rLista").innerHTML=S.length?S.map(s=>{const m=marcaDe(s.marca_id),p=s.tipo==="radar"?{emoji:"📡",nombre:"Sugerencias del radar"}:s.tipo==="adaptar"?{emoji:"👁",nombre:"Tu versión"}:pilarDe(s.marca_id,s.pilar);
     const cuerpo=s.estado==="lista"?`${s.resultado?.resumen?`<div class="sub" style="margin-top:10px">${esc(s.resultado.resumen)}</div>`:""}<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:12px">${(s.resultado?.ideas||[]).map((i,k)=>`<div class="idea" style="min-width:0;overflow-wrap:anywhere">
       <span class="tag v">${esc(pilarDe(s.marca_id,i.pilar||s.pilar).nombre)}</span>${i.pieza?` <span class="tag">${esc(i.pieza)}</span>`:""}<b style="margin-top:8px">${esc(i.tema)}</b>
       <div class="sub" style="margin-bottom:10px">“${esc(i.gancho||"")}”<br>${esc(sinEnlaces(i.por_que))}${/^https?:\/\//.test(i.fuente||"")?`<br><a href="${esc(i.fuente)}" target="_blank" rel="noopener noreferrer">Ver la señal ↗</a>`:""}</div>
       ${i.usada?`<button class="btn sec peq" onclick="abrir('${i.usada}')">Ver video →</button>`:`<button class="btn peq rojo" onclick="usarIdea('${s.id}',${k})">${i.pieza&&i.pieza!=="video"?"Hacer en video":"Hacer este video"}</button>`}</div>`).join("")}</div>`
-      :s.estado==="error"?`<div class="aviso" style="margin-top:10px">Falló: ${esc(s.resultado?.error||"")}</div>`:`<div class="sub" style="margin-top:8px">${s.estado==="trabajando"?(s.tipo==="radar"?"Revisando YouTube, noticias y tendencias… tarda cerca de un minuto":"Claude está pensando…"):"En cola"}</div>`;
-    return `<div class="carta" style="margin-bottom:12px"><div class="fila"><span class="mdot" style="background:${m.color}"></span><b>${esc(m.nombre)}</b><span class="sub">· ${p.emoji} ${esc(p.nombre)}${s.entrada?" · “"+esc(s.entrada)+"”":""} · ${hace(s.creado)}</span>
+      :s.estado==="error"?`<div class="aviso" style="margin-top:10px">Falló: ${esc(s.resultado?.error||"")}</div>`:`<div class="sub" style="margin-top:8px">${s.estado==="trabajando"?(s.tipo==="radar"?"Revisando YouTube, noticias y tendencias… tarda de 2 a 3 minutos":"Claude está pensando…"):"En cola"}</div>`;
+    return `<div class="carta" style="margin-bottom:12px"><div class="fila"><span class="mdot" style="background:${m.color}"></span><b>${esc(m.nombre)}</b><span class="sub">· ${p.emoji} ${esc(p.nombre)}${s.entrada&&s.tipo!=="adaptar"?" · “"+esc(s.entrada)+"”":""} · ${hace(s.creado)}</span>
       <button class="btn sec peq ml" onclick="borrarSol('${s.id}')">Quitar</button></div>${cuerpo}</div>`}).join("")
     :`<div class="carta vacio">Aún no hay ideas. En <a href="#" onclick="ir('crear');return false">Crear</a> toca “Generar ideas”.</div>`;
 }
@@ -379,22 +380,51 @@ function pintarRadar(){
   const caja=$("#rPanel");if(!caja||!id)return;
   if(radarDe===id&&caja.innerHTML)return; // no pisar lo que se está escribiendo
   radarDe=id;const c=D.radar?.[id]||{},m=marcaDe(id),op=(v,t,a)=>`<option value="${v}" ${String(v)===String(a)?"selected":""}>${t}</option>`;
-  caja.innerHTML=`<div class="carta" style="margin-bottom:12px"><h2>📡 Radar · ${esc(m.nombre)}</h2>
+  caja.innerHTML=`<details class="carta" style="margin-bottom:12px" ${(c.terminos||[]).length?"":"open"}><summary style="cursor:pointer;font-weight:800">📡 Configurar radar · ${esc(m.nombre)}</summary>
     <div class="sub" style="margin-bottom:10px">Revisa YouTube, Google Noticias y tendencias de Colombia y propone contenido. Corre en este PC: el obrero debe estar abierto.</div>
     <label class="l">Términos a vigilar (uno por línea)</label><textarea class="i" id="rT" rows="4" placeholder="motos colombia&#10;motogp">${esc((c.terminos||[]).join("\n"))}</textarea>
+    <label class="l">Términos en inglés, para traer al español (opcional)</label><textarea class="i" id="rE" rows="3" placeholder="motorcycle facts&#10;car history">${esc((c.terminos_en||[]).join("\n"))}</textarea>
     <label class="l">Canales de YouTube del nicho (opcional, uno por línea)</label><textarea class="i" id="rC" rows="3" placeholder="https://www.youtube.com/@canal">${esc((c.canales||[]).join("\n"))}</textarea>
+    <label class="l">Solo videos con al menos estas vistas</label><select class="i" id="rM" style="width:auto">${[10000,50000,100000,500000,1000000].map(n=>op(n,n.toLocaleString("es-CO"),c.min_vistas||100000)).join("")}</select>
     <div class="fila" style="gap:8px;margin-top:10px;flex-wrap:wrap">
       <select class="i" id="rF" style="width:auto">${op("diario","Cada día",c.frecuencia)}${op("semanal","Cada semana",c.frecuencia||"semanal")}</select>
       <select class="i" id="rD" style="width:auto">${DIAS.map((d,k)=>op(k+1,d,c.dia||1)).join("")}</select>
       <input class="i" id="rH" type="time" value="${esc(c.hora||"07:00")}" style="width:auto">
       <label class="fila" style="gap:6px"><input type="checkbox" id="rA" ${c.activo?"checked":""}> Programado</label></div>
-    <div class="fila" style="gap:8px;margin-top:10px"><button class="btn sec" onclick="guardarRadar()">Guardar</button><button class="btn rojo" onclick="guardarRadar(true)">Guardar y buscar ahora</button></div></div>`;
+    <div class="fila" style="gap:8px;margin-top:10px"><button class="btn sec" onclick="guardarRadar()">Guardar</button><button class="btn rojo" onclick="guardarRadar(true)">Guardar y buscar ahora</button></div></details>`;
 }
 async function guardarRadar(ya){
-  await api("radar_guardar",{marca_id:radarDe,terminos:$("#rT").value,canales:$("#rC").value,frecuencia:$("#rF").value,dia:$("#rD").value,hora:$("#rH").value,activo:$("#rA").checked});
+  await api("radar_guardar",{marca_id:radarDe,terminos:$("#rT").value,terminos_en:$("#rE").value,canales:$("#rC").value,min_vistas:$("#rM").value,frecuencia:$("#rF").value,dia:$("#rD").value,hora:$("#rH").value,activo:$("#rA").checked});
   if(ya)await api("radar_ahora",{marca_id:radarDe});
-  toast(ya?"Buscando. Las sugerencias aparecen abajo en unos minutos.":"Radar guardado");await cargar();
+  toast(ya?"Buscando. Las sugerencias aparecen abajo en 2 o 3 minutos.":"Radar guardado");await cargar();
 }
+let feedTab="shorts",feedIdioma="",feedClave="";
+function pintarFeed(){
+  const caja=$("#rFeed");if(!caja)return;
+  const s=D.solicitudes.find(x=>x.marca_id===radarDe&&x.tipo==="radar"&&x.resultado?.senales);
+  const clave=s?[s.id,feedTab,feedIdioma].join("|"):"";
+  if(clave===feedClave&&caja.innerHTML)return; // no cortar el video que se está viendo
+  feedClave=clave;if(!s){caja.innerHTML="";return}
+  const F=s.resultado.senales,V=F.videos||[],corto=v=>v.url.includes("/shorts/");
+  const grupos={shorts:V.filter(corto),videos:V.filter(v=>!corto(v)),noticias:F.noticias||[]};
+  let L=grupos[feedTab];if(feedIdioma&&feedTab!=="noticias")L=L.filter(v=>(v.idioma||"es")===feedIdioma);
+  const chip=(a,v,t,f)=>`<button class="chip ${a?"activo":""}" onclick="${f}='${v}';pintarFeed()">${t}</button>`;
+  const num=n=>n>=1e6?(n/1e6).toFixed(1)+" M":n>=1e3?Math.round(n/1e3)+" mil":n||0;
+  const tarjeta=v=>{const id=(v.url.match(/(?:v=|shorts\/)([\w-]{6,20})/)||[])[1];if(!id)return"";
+    return `<div class="idea" style="min-width:0;overflow-wrap:anywhere"><div style="aspect-ratio:${corto(v)?"9/16":"16/9"};background:#000;border-radius:10px;overflow:hidden;cursor:pointer" onclick="verVideo(this,'${id}')">
+      <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"></div>
+      <b style="margin-top:8px;display:block">${esc(v.titulo)}</b>
+      <div class="sub" style="margin-bottom:8px">${esc(v.canal||"#"+v.origen)} · ${num(v.vistas)} vistas${v.veces_lo_normal?" · "+v.veces_lo_normal+"× lo normal":""}${v.idioma==="en"?" · inglés":""}${/^\d{8}$/.test(v.fecha||"")?" · "+v.fecha.slice(6)+"/"+v.fecha.slice(4,6)+"/"+v.fecha.slice(0,4):""}</div>
+      <button class="btn sec peq" onclick="adaptar('${id}',${corto(v)})">Adaptar con Gemini</button></div>`};
+  const nota=n=>/^https?:\/\//.test(n.url)?`<div class="idea" style="min-width:0;overflow-wrap:anywhere"><b>${esc(n.titulo)}</b><div class="sub">${esc(n.medio||"")} · ${esc(String(n.fecha||"").slice(0,16))}</div><a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">Leer ↗</a></div>`:"";
+  caja.innerHTML=`<div class="carta" style="margin-bottom:12px"><div class="fila" style="gap:6px;flex-wrap:wrap"><b>Feed · ${hace(s.creado)}</b>
+    ${["shorts","videos","noticias"].map(t=>chip(feedTab===t,t,t[0].toUpperCase()+t.slice(1)+" "+grupos[t].length,"feedTab")).join("")}
+    <span class="ml"></span>${feedTab==="noticias"?"":chip(!feedIdioma,"","Todo","feedIdioma")+chip(feedIdioma==="es","es","Español","feedIdioma")+chip(feedIdioma==="en","en","Inglés","feedIdioma")}</div>
+    ${(F.tendencias||[]).length?`<div class="sub" style="margin-top:8px">Tendencias hoy: ${F.tendencias.slice(0,8).map(t=>esc(t.termino)).join(" · ")}</div>`:""}
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(${feedTab==="shorts"?170:240}px,1fr));margin-top:12px;align-items:start;max-height:70vh;overflow:auto">${L.map(feedTab==="noticias"?nota:tarjeta).join("")||'<div class="sub">Nada por aquí.</div>'}</div></div>`;
+}
+function verVideo(el,id){el.onclick=null;el.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen style="width:100%;height:100%;border:0"></iframe>`}
+async function adaptar(id,corto){await api("adaptar",{marca_id:radarDe,url:"https://www.youtube.com/"+(corto?"shorts/":"watch?v=")+id});toast("Gemini lo está viendo. Tu versión aparece abajo.");await cargar()}
 async function usarIdea(id,i){await api("idea_usar",{id,i,revisar:1});toast("Video en cola");cargar()}
 async function borrarSol(id){await api("solicitud_borrar",{id});cargar()}
 

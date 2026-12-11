@@ -213,6 +213,12 @@ try {
       foreach ($videos as &$v) { $v['miniatura'] = is_file(dir_video($v['id']) . '/miniatura.jpg'); }
       unset($v);
       $sol = array_map(fn($s) => filas_json($s, ['resultado', 'uso']), db()->query("SELECT * FROM solicitudes ORDER BY creado DESC LIMIT 40")->fetchAll());
+      $conFeed = []; // las señales pesan: solo viaja el feed más reciente de cada marca
+      foreach ($sol as &$s) {
+        if (empty($s['resultado']['senales'])) continue;
+        if (isset($conFeed[$s['marca_id']])) unset($s['resultado']['senales']); else $conFeed[$s['marca_id']] = true;
+      }
+      unset($s);
       $visto = ajuste('obrero_visto');
       $refs = array_map(fn($r) => filas_json($r, ['analisis']), db()->query("SELECT id, marca_id, pilar, tipo, url, archivo, nota, estado, analisis, error, creado FROM referencias ORDER BY creado DESC LIMIT 200")->fetchAll());
       out([
@@ -309,7 +315,7 @@ try {
       $canales = array_values(array_filter($lineas($b['canales'] ?? ''), fn($x) => (bool)preg_match('#^https://(www\.)?youtube\.com/#i', $x)));
       $todos = ajuste('radar', []) ?: [];
       $todos[$m['id']] = [
-        'activo' => !empty($b['activo']), 'terminos' => $lineas($b['terminos'] ?? ''), 'canales' => $canales,
+        'activo' => !empty($b['activo']), 'terminos' => $lineas($b['terminos'] ?? ''), 'terminos_en' => $lineas($b['terminos_en'] ?? ''), 'canales' => $canales, 'min_vistas' => max(1000, min(100000000, (int)($b['min_vistas'] ?? 100000))),
         'frecuencia' => ($b['frecuencia'] ?? '') === 'diario' ? 'diario' : 'semanal',
         'dia' => max(1, min(7, (int)($b['dia'] ?? 1))),
         'hora' => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string)($b['hora'] ?? '')) ? $b['hora'] : '07:00',
@@ -323,6 +329,14 @@ try {
       $todos = ajuste('radar', []) ?: [];
       if (empty($todos[$m['id']]['terminos']) && empty($todos[$m['id']]['canales'])) falla('Primero guarda términos o canales en el radar');
       radar_pedir($m['id']);
+      out(['ok' => true]);
+    }
+    case 'adaptar': {
+      yo(); $b = body(); $m = marca((string)($b['marca_id'] ?? ''));
+      $url = (string)($b['url'] ?? '');
+      if (!preg_match('#^https://www\.youtube\.com/(watch\?v=|shorts/)[\w-]{6,20}$#', $url)) falla('Ese video no se puede adaptar');
+      db()->prepare("INSERT INTO solicitudes (id, marca_id, pilar, tipo, entrada, estado, creado, actualizado) VALUES (?,?,'', 'adaptar', ?, 'pendiente', ?, ?)")
+        ->execute([uid('s'), $m['id'], $url, ahora(), ahora()]);
       out(['ok' => true]);
     }
     case 'solicitud_borrar': { yo(); db()->prepare("DELETE FROM solicitudes WHERE id = ?")->execute([(string)body()['id']]); out(['ok' => true]); }
@@ -448,7 +462,7 @@ try {
         if ($u->rowCount()) {
           ajuste_set('obrero_trabajo', ['tipo' => 'ideas', 'id' => $s['id']]);
           $h = db()->prepare("SELECT tema FROM videos WHERE marca_id = ? ORDER BY creado DESC LIMIT 80"); $h->execute([$s['marca_id']]);
-          out(['tipo' => $s['tipo'] === 'radar' ? 'radar' : 'ideas', 'radar' => (ajuste('radar', []) ?: [])[$s['marca_id']] ?? null, 'solicitud' => $s, 'marca' => marca($s['marca_id']), 'modelos' => $modelos, 'hechos' => array_column($h->fetchAll(), 'tema')]);
+          out(['tipo' => in_array($s['tipo'], ['radar', 'adaptar'], true) ? $s['tipo'] : 'ideas', 'radar' => (ajuste('radar', []) ?: [])[$s['marca_id']] ?? null, 'solicitud' => $s, 'marca' => marca($s['marca_id']), 'modelos' => $modelos, 'hechos' => array_column($h->fetchAll(), 'tema')]);
         }
       }
       $r = db()->query("SELECT * FROM referencias WHERE estado = 'pendiente' ORDER BY creado LIMIT 1")->fetch();
@@ -493,10 +507,17 @@ try {
       ajuste_set('obrero_trabajo', null);
       out(['ok' => true]);
     }
+    case 'obrero_senales': {
+      es_obrero(); $b = body();
+      db()->prepare("UPDATE solicitudes SET resultado = ?, actualizado = ? WHERE id = ?")->execute([je(['senales' => $b['senales'] ?? []]), ahora(), (string)$b['id']]);
+      out(['ok' => true]);
+    }
     case 'obrero_ideas': {
       es_obrero(); $b = body();
+      $st = db()->prepare("SELECT resultado FROM solicitudes WHERE id = ?"); $st->execute([(string)$b['id']]);
+      $antes = json_decode((string)($st->fetch()['resultado'] ?? ''), true) ?: [];
       db()->prepare("UPDATE solicitudes SET estado = 'lista', resultado = ?, uso = ?, actualizado = ? WHERE id = ?")
-        ->execute([je(['ideas' => $b['ideas'] ?? [], 'resumen' => $b['resumen'] ?? '', 'errores' => $b['errores'] ?? []]), je($b['uso'] ?? null), ahora(), (string)$b['id']]);
+        ->execute([je($antes + ['ideas' => $b['ideas'] ?? [], 'resumen' => $b['resumen'] ?? '', 'errores' => $b['errores'] ?? []]), je($b['uso'] ?? null), ahora(), (string)$b['id']]);
       ajuste_set('obrero_trabajo', null);
       out(['ok' => true]);
     }
