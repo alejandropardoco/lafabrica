@@ -1,5 +1,10 @@
 # Versiones
 
+## v3.0 — 2026-12-10 (primera entrega: radar y sugeridor)
+- Radar de nicho en Ideas: términos y canales de YouTube por marca, noticias y tendencias de Colombia.
+- Sugeridor diario o semanal a la hora elegida, o con "Guardar y buscar ahora". Cada idea trae pilar, pieza y enlace a la señal.
+- Pendiente: guionista para grabar, referentes por línea y pieza, carruseles con plantilla, estructura Marca → Línea → Pieza → Receta.
+
 ## v2.2 — 2026-12-02
 - Crear › "Clips de redes": links de TikTok, Instagram o YouTube Shorts, uno por línea, con segundos opcionales (`0:12-0:15`) y una nota de lo que muestra.
 - El obrero los baja con yt-dlp y corta máximo 4 s, SIN el audio original. Si la escena dura más, va en cámara lenta suave y luego congela el último cuadro. Sin segundos, toma el plano más largo sin cortes.
