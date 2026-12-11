@@ -1,5 +1,9 @@
 # Versiones
 
+## v3.3 — 2026-12-10
+- Guionista para grabar (modelo MotorMind): intención, duración, tipo y CTA; guion toma por toma con música y utilería.
+- Calificación de viralidad hecha por una IA distinta a la que escribe. Pedir cambios, copiar, modo grabar y mandar a la fábrica.
+
 ## v3.2 — 2026-12-10
 - "No me interesa" en videos, noticias y sugerencias: sale del feed y no vuelve en las búsquedas. Se puede restaurar.
 - Un solo espacio por búsqueda (radar, tus versiones, ideas pedidas) que se actualiza ahí mismo.

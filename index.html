@@ -215,6 +215,7 @@ function esqueleto(){
       <button data-v="inicio"><span class="ico">◧</span>Producción</button>
       <button data-v="crear"><span class="ico">＋</span>Crear</button>
       <button data-v="ideas"><span class="ico">✦</span>Ideas<span class="n" id="nIdeas" hidden></span></button>
+      <button data-v="guion"><span class="ico">🎬</span>Guionista</button>
       <button data-v="repo"><span class="ico">★</span>Sugeridos</button>
       <button data-v="videos"><span class="ico">▶</span>Videos<span class="n" id="nRev" hidden></span></button>
       <button data-v="marcas"><span class="ico">◎</span>Marcas</button>
@@ -228,7 +229,7 @@ function esqueleto(){
     <div class="marcas" id="marcas"></div>
     <section class="vista" id="v-inicio"></section>
     <section class="vista" id="v-crear"></section>
-    <section class="vista" id="v-ideas"></section><section class="vista" id="v-repo"></section>
+    <section class="vista" id="v-ideas"></section><section class="vista" id="v-repo"></section><section class="vista" id="v-guion"></section>
     <section class="vista" id="v-videos"></section>
     <section class="vista" id="v-marcas"></section>
     <section class="vista" id="v-ajustes"></section>
@@ -238,7 +239,7 @@ function esqueleto(){
   $("#capa").onclick=e=>{if(e.target.id==="capa")cerrar()};
   document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
 }
-const TIT={inicio:"Producción",crear:"Crear video",ideas:"Ideas",repo:"Videos sugeridos",videos:"Videos",marcas:"Marcas",ajustes:"Ajustes"};
+const TIT={inicio:"Producción",crear:"Crear video",ideas:"Ideas",repo:"Videos sugeridos",guion:"Guionista",videos:"Videos",marcas:"Marcas",ajustes:"Ajustes"};
 function ir(v){vista=v;history.replaceState(null,"","#"+v);$("#lat").classList.remove("on");pintar();scrollTo(0,0)}
 async function salir(){await api("logout",{});location.reload()}
 
@@ -263,7 +264,7 @@ function pintar(auto){
     return `<button class="chip ${marcaSel===id?"activo":""}" onclick="marcaSel='${id}';localStorage.marca='${id}';pilarSel=null;pintar()"><span class="dot" style="background:${m.color}"></span>${esc(m.nombre)}</button>`}).join("");
   $("#marcas").style.display=["marcas","ajustes"].includes(vista)?"none":"flex";
   if(auto&&vista==="marcas"&&marcaEdit)pintarRefs();
-  if(!(auto&&formulario))({inicio:vInicio,crear:vCrear,ideas:vIdeas,repo:vRepo,videos:vVideos,marcas:vMarcas,ajustes:vAjustes})[vista]();
+  if(!(auto&&formulario))({inicio:vInicio,crear:vCrear,ideas:vIdeas,repo:vRepo,guion:vGuion,videos:vVideos,marcas:vMarcas,ajustes:vAjustes})[vista]();
   if(abierto&&det){const v=D.videos.find(x=>x.id===abierto);if(v&&(v.estado!==det.estado||v.progreso!==det.progreso||v.version!==det.version))refrescarDetalle()}
 }
 
@@ -375,7 +376,7 @@ function vIdeas(){
   const idea=(s,i,k)=>`<div class="idea" style="min-width:0;overflow-wrap:anywhere">
     <span class="tag v">${esc(pilarDe(id,i.pilar||s.pilar).nombre)}</span>${i.pieza?` <span class="tag">${esc(i.pieza)}</span>`:""}<b style="margin-top:8px;display:block">${esc(i.tema)}</b>
     <div class="sub" style="margin-bottom:10px">“${esc(i.gancho||"")}”<br>${esc(sinEnlaces(i.por_que))}${/^https?:\/\//.test(i.fuente||"")?`<br><a href="${esc(i.fuente)}" target="_blank" rel="noopener noreferrer">Ver la señal ↗</a>`:""}</div>
-    <div class="fila" style="gap:8px;flex-wrap:wrap">${i.usada?`<button class="btn sec peq" onclick="abrir('${i.usada}')">Ver video →</button>`:`<button class="btn peq rojo" onclick="usarIdea('${s.id}',${k})">${i.pieza&&i.pieza!=="video"?"Hacer en video":"Hacer este video"}</button>`}${botonNo(claveIdea(i))}</div></div>`;
+    <div class="fila" style="gap:8px;flex-wrap:wrap">${i.usada?`<button class="btn sec peq" onclick="abrir('${i.usada}')">Ver video →</button>`:`<button class="btn peq rojo" onclick="usarIdea('${s.id}',${k})">${i.pieza&&i.pieza!=="video"?"Hacer en video":"Hacer este video"}</button>`}<button class="btn sec peq" data-t="${esc(i.tema+". "+(i.gancho||""))}" onclick="aGuion(this.dataset.t)">🎬 Para grabar</button>${botonNo(claveIdea(i))}</div></div>`;
   // Un solo espacio por tipo de búsqueda: se actualiza ahí mismo
   const espacio=(k,titulo,sols)=>{
     if(!sols.length)return"";
@@ -497,6 +498,61 @@ async function repoBorrar(id){if(!confirm("¿Quitar este video del repositorio?"
 async function repoAdaptar(gid){const g=(D.repo||[]).find(x=>x.id===gid);if(!g)return;
   const viejo=D.solicitudes.find(s=>s.tipo==="adaptar"&&s.entrada===g.url&&s.estado==="error");if(viejo)await api("solicitud_borrar",{id:viejo.id});
   await api("adaptar",{marca_id:g.marca_id,url:g.url});toast("Gemini lo está viendo");await cargar()}
+/* =================== guionista para grabar =================== */
+const TIPOS_VIDEO=["POV","Vocero a cámara","Unboxing","Demostración","Problema → solución","Antes y después","Comparación","Explicación","Reacción","Tutorial","Detrás de cámaras","Mitos y verdades"];
+let guionClave="",grabando=null;
+function aGuion(t){ir("guion");$("#wTema").value=t;scrollTo(0,0)}
+function vGuion(){
+  const caja=$("#v-guion"),id=repoMarca();
+  if(!$("#wTema"))caja.innerHTML=`<div class="carta" style="margin-bottom:12px"><h2 id="wTit"></h2>
+    <label class="l">¿De qué va el video?</label><textarea class="i" id="wTema" rows="3" placeholder="Ej.: por qué tu moto gasta más gasolina de lo normal"></textarea>
+    <div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px">
+      <label class="l">Intención<select class="i" id="wInt"><option value="comunidad">Comunidad</option><option value="marca">Marca</option><option value="vender">Vender</option></select></label>
+      <label class="l">Duración<select class="i" id="wDur">${[15,30,45,60].map(n=>`<option value="${n}" ${n===30?"selected":""}>${n} s</option>`).join("")}</select></label>
+      <label class="l">Tipo de video<select class="i" id="wTipo"><option value="">El que mejor sirva</option>${TIPOS_VIDEO.map(t=>`<option>${t}</option>`).join("")}</select></label>
+      <label class="l">Lo escribe<select class="i" id="wEsc"><option value="claude">Claude (mejor, usa tu plan)</option><option value="gemini">Gemini (gratis, más flojo)</option></select></label></div>
+    <label class="l">CTA (opcional)</label><input class="i" id="wCta" placeholder="Si lo dejas vacío, lo propone según la intención">
+    <button class="btn rojo" style="margin-top:10px;width:100%" onclick="guionPedir()">Escribir guion</button></div><div id="wLista"></div>`;
+  $("#wTit").textContent="🎬 Guionista para grabar · "+marcaDe(id).nombre;
+  const L=D.solicitudes.filter(s=>s.tipo==="grabar"&&s.marca_id===id),p=cortar(L,"guion"+id,3);
+  const clave=JSON.stringify([id,pag["guion"+id]||0,grabando,p.items.map(s=>[s.id,s.estado,s.actualizado])]);
+  if(clave===guionClave&&$("#wLista").innerHTML)return; // no borrar lo que se está escribiendo
+  guionClave=clave;
+  $("#wLista").innerHTML=p.items.map(tarjetaGuion).join("")+p.pie||`<div class="carta vacio">Aún no hay guiones.</div>`;
+}
+function tarjetaGuion(s){
+  let ped={};try{ped=JSON.parse(s.entrada)}catch(e){}
+  const g=s.resultado?.guion,c=g?.calificacion,ocupado=s.estado==="pendiente"||s.estado==="trabajando",rec=grabando===s.id;
+  const hechas=JSON.parse(localStorage["tomas-"+s.id]||"[]");
+  const toma=(x,k)=>`<div class="idea" style="overflow-wrap:anywhere;margin-top:8px;${rec&&hechas.includes(k)?"opacity:.45":""}">
+    <div class="fila" style="gap:6px"><span class="tag v">${esc(x.parte)}</span><span class="sub">toma ${k+1} · ${esc(x.seg)} · ${esc(x.plano)}</span>${rec?`<button class="btn peq ml ${hechas.includes(k)?"sec":"rojo"}" onclick="tomaHecha('${s.id}',${k})">${hechas.includes(k)?"✓ Grabada":"Marcar grabada"}</button>`:""}</div>
+    <div style="margin-top:6px">👁 ${esc(x.se_ve)}</div>${x.dice?`<div style="margin-top:6px;font-weight:700;${rec?"font-size:20px;line-height:1.35":""}">🗣 “${esc(x.dice)}”</div>`:""}
+    <div class="sub">${x.texto_pantalla?"🔤 "+esc(x.texto_pantalla):""}${x.efecto?" · 🔊 "+esc(x.efecto):""}</div></div>`;
+  return `<div class="carta" style="margin-bottom:12px;overflow-wrap:anywhere"><b>${esc(g?.titulo||ped.tema)}</b>
+    <div class="sub">${esc(ped.intencion)} · ${esc(ped.duracion)} s · ${esc(ped.tipo||"tipo libre")} · ${hace(s.actualizado)}</div>
+    ${ocupado?`<div class="aviso" style="margin-top:10px">⏳ ${g?"Aplicando tus cambios":"Escribiendo y calificando"}… 1 o 2 minutos.</div>`:""}
+    ${s.estado==="error"?`<div class="aviso" style="margin-top:10px">Falló: ${esc(s.resultado?.error||"")}</div>`:""}
+    ${g?`${c?`<details style="margin-top:8px" ${rec?"":"open"}><summary style="cursor:pointer;font-weight:800">Viralidad estimada: ${(c.total/10).toFixed(1)} / 10</summary>
+        ${(c.criterios||[]).map(x=>`<div class="sub">${esc(x.nombre)} ${esc(x.puntos)}/${esc(x.maximo)} · ${esc(x.razon)}</div>`).join("")}<div style="margin-top:6px"><b>Para subirlo:</b> ${esc(c.mejora)}</div></details>`:""}
+      ${(g.partes||[]).map(toma).join("")}
+      <div class="sub" style="margin-top:10px">🎵 ${esc(g.musica)}<br>🧰 ${esc(g.utileria)}<br>📝 ${esc(g.texto_publicar)}</div>
+      <div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:10px">
+        <button class="btn rojo peq" onclick="grabar('${s.id}')">${rec?"Salir del modo grabar":"🎬 Grabar"}</button>
+        <button class="btn sec peq" onclick="guionFabrica('${s.id}')">Mandar a la fábrica</button>
+        <button class="btn sec peq" onclick="guionCopiar('${s.id}')">Copiar</button></div>
+      ${ocupado?"":`<div class="fila" style="gap:8px;margin-top:8px"><input class="i" id="wc-${s.id}" placeholder="¿Qué le cambio?" style="flex:1"><button class="btn sec peq" onclick="guionCambiar('${s.id}')">Cambiar</button></div>`}`:""}
+    <div style="text-align:right;margin-top:8px"><button class="btn sec peq" onclick="guionQuitar('${s.id}')">Quitar</button></div></div>`;
+}
+async function guionPedir(){const tema=$("#wTema").value.trim();if(!tema)return toast("Escribe de qué va el video");
+  await api("guion_pedir",{marca_id:repoMarca(),tema,intencion:$("#wInt").value,duracion:$("#wDur").value,tipo:$("#wTipo").value,cta:$("#wCta").value,escritor:$("#wEsc").value});
+  $("#wTema").value="";pag["guion"+repoMarca()]=0;toast("Escribiendo. Aparece abajo.");await cargar()}
+async function guionCambiar(id){const cambio=$("#wc-"+id).value.trim();if(!cambio)return toast("Escribe qué cambiar");await api("guion_pedir",{marca_id:repoMarca(),id,cambio});await cargar()}
+function grabar(id){grabando=grabando===id?null:id;vGuion()}
+function tomaHecha(id,k){const h=new Set(JSON.parse(localStorage["tomas-"+id]||"[]"));h.has(k)?h.delete(k):h.add(k);localStorage["tomas-"+id]=JSON.stringify([...h]);guionClave="";vGuion()}
+async function guionFabrica(id){await api("guion_a_fabrica",{id});toast("Enviado a producción");await cargar()}
+async function guionQuitar(id){if(!confirm("¿Quitar este guion?"))return;await api("solicitud_borrar",{id});await cargar()}
+function guionCopiar(id){const g=D.solicitudes.find(s=>s.id===id)?.resultado?.guion;if(!g)return;
+  copiar(g.titulo+"\n\n"+(g.partes||[]).map((x,k)=>`${k+1}. ${x.parte} (${x.seg}) ${x.plano}\nSe ve: ${x.se_ve}${x.dice?"\nDice: "+x.dice:""}${x.texto_pantalla?"\nTexto: "+x.texto_pantalla:""}`).join("\n\n")+`\n\nMúsica: ${g.musica}\nUtilería: ${g.utileria}\nPublicar: ${g.texto_publicar}`)}
 async function usarIdea(id,i){await api("idea_usar",{id,i,revisar:1});toast("Video en cola");cargar()}
 async function borrarSol(id){await api("solicitud_borrar",{id});cargar()}
 

@@ -247,7 +247,7 @@ try {
       $videos = array_map(fn($v) => filas_json($v, ['publicar', 'uso']), db()->query("SELECT " . LIGERO . " FROM videos ORDER BY creado DESC LIMIT 400")->fetchAll());
       foreach ($videos as &$v) { $v['miniatura'] = is_file(dir_video($v['id']) . '/miniatura.jpg'); }
       unset($v);
-      $sol = array_map(fn($s) => filas_json($s, ['resultado', 'uso']), db()->query("SELECT * FROM solicitudes ORDER BY creado DESC LIMIT 40")->fetchAll());
+      $sol = array_map(fn($s) => filas_json($s, ['resultado', 'uso']), db()->query("SELECT * FROM solicitudes ORDER BY creado DESC LIMIT 80")->fetchAll());
       $conFeed = []; // las señales pesan: solo viaja el feed más reciente de cada marca
       foreach ($sol as &$s) {
         if (empty($s['resultado']['senales'])) continue;
@@ -407,6 +407,36 @@ try {
       ajuste_set('ocultos', $todos);
       out(['ok' => true]);
     }
+    case 'guion_pedir': {
+      yo(); $b = body(); $m = marca((string)($b['marca_id'] ?? ''));
+      $t = fn($k, $n) => mb_substr(trim((string)($b[$k] ?? '')), 0, $n);
+      $p = ['tema' => $t('tema', 800), 'intencion' => $t('intencion', 20), 'duracion' => max(15, min(90, (int)($b['duracion'] ?? 30))),
+            'tipo' => $t('tipo', 40), 'cta' => $t('cta', 200), 'escritor' => ($b['escritor'] ?? '') === 'claude' ? 'claude' : 'gemini'];
+      if (!empty($b['id'])) { // pedir cambios: se actualiza la misma tarjeta
+        $st = db()->prepare("SELECT entrada, resultado FROM solicitudes WHERE id = ? AND tipo = 'grabar'"); $st->execute([(string)$b['id']]);
+        $s = $st->fetch(); if (!$s) falla('Ese guion no existe', 404);
+        $cambio = $t('cambio', 500); if ($cambio === '') falla('Escribe qué hay que cambiar');
+        $p = array_merge(json_decode($s['entrada'], true) ?: [], ['cambio' => $cambio, 'escritor' => 'claude', 'anterior' => (json_decode((string)$s['resultado'], true) ?: [])['guion'] ?? null]);
+        unset($p['anterior']['calificacion']);
+        db()->prepare("UPDATE solicitudes SET entrada = ?, estado = 'pendiente', actualizado = ? WHERE id = ?")->execute([je($p), ahora(), (string)$b['id']]);
+        out(['ok' => true]);
+      }
+      if ($p['tema'] === '') falla('Escribe de qué va el video');
+      db()->prepare("INSERT INTO solicitudes (id, marca_id, pilar, tipo, entrada, estado, creado, actualizado) VALUES (?,?,'', 'grabar', ?, 'pendiente', ?, ?)")
+        ->execute([uid('s'), $m['id'], je($p), ahora(), ahora()]);
+      out(['ok' => true]);
+    }
+    case 'guion_a_fabrica': {
+      yo(); $b = body();
+      $st = db()->prepare("SELECT * FROM solicitudes WHERE id = ? AND tipo = 'grabar'"); $st->execute([(string)($b['id'] ?? '')]);
+      $s = $st->fetch(); $g = $s ? ((json_decode((string)$s['resultado'], true) ?: [])['guion'] ?? null) : null;
+      if (!$g) falla('Ese guion no existe', 404);
+      $texto = implode("\n", array_map(fn($x) => ($x['parte'] ?? '') . ': ' . ($x['dice'] ?? '') . (empty($x['texto_pantalla']) ? '' : ' [' . $x['texto_pantalla'] . ']'), $g['partes'] ?? []));
+      $id = uid('v');
+      db()->prepare("INSERT INTO videos (id, marca_id, pilar, tema, notas, revisar, estado, paso, progreso, version, log, creado, actualizado) VALUES (?,?,'',?,?,1,'cola_guion','En cola',0,0,'[]',?,?)")
+        ->execute([$id, $s['marca_id'], (string)($g['titulo'] ?? 'Guion para grabar'), "Sigue este guion:\n" . $texto, ahora(), ahora()]);
+      out(['ok' => true, 'id' => $id]);
+    }
     case 'solicitud_borrar': { yo(); db()->prepare("DELETE FROM solicitudes WHERE id = ?")->execute([(string)body()['id']]); out(['ok' => true]); }
     case 'marca_guardar': {
       $u = yo(); if ($u['rol'] !== 'admin') falla('Solo administradores', 403);
@@ -530,7 +560,7 @@ try {
         if ($u->rowCount()) {
           ajuste_set('obrero_trabajo', ['tipo' => 'ideas', 'id' => $s['id']]);
           $h = db()->prepare("SELECT tema FROM videos WHERE marca_id = ? ORDER BY creado DESC LIMIT 80"); $h->execute([$s['marca_id']]);
-          out(['tipo' => in_array($s['tipo'], ['radar', 'adaptar'], true) ? $s['tipo'] : 'ideas', 'radar' => (ajuste('radar', []) ?: [])[$s['marca_id']] ?? null, 'ocultos' => (ajuste('ocultos', []) ?: [])[$s['marca_id']] ?? [], 'solicitud' => $s, 'marca' => marca($s['marca_id']), 'modelos' => $modelos, 'hechos' => array_column($h->fetchAll(), 'tema')]);
+          out(['tipo' => in_array($s['tipo'], ['radar', 'adaptar', 'grabar'], true) ? $s['tipo'] : 'ideas', 'radar' => (ajuste('radar', []) ?: [])[$s['marca_id']] ?? null, 'ocultos' => (ajuste('ocultos', []) ?: [])[$s['marca_id']] ?? [], 'solicitud' => $s, 'marca' => marca($s['marca_id']), 'modelos' => $modelos, 'hechos' => array_column($h->fetchAll(), 'tema')]);
         }
       }
       $r = db()->query("SELECT * FROM referencias WHERE estado = 'pendiente' ORDER BY creado LIMIT 1")->fetch();
@@ -582,7 +612,7 @@ try {
     }
     case 'obrero_ideas': {
       es_obrero(); $b = body();
-      $res = solicitud_mezclar((string)$b['id'], ['ideas' => $b['ideas'] ?? [], 'resumen' => $b['resumen'] ?? '', 'errores' => $b['errores'] ?? []]);
+      $res = solicitud_mezclar((string)$b['id'], ['ideas' => $b['ideas'] ?? [], 'resumen' => $b['resumen'] ?? '', 'errores' => $b['errores'] ?? []] + (isset($b['guion']) ? ['guion' => $b['guion']] : []));
       db()->prepare("UPDATE solicitudes SET estado = 'lista', resultado = ?, uso = ?, actualizado = ? WHERE id = ?")
         ->execute([$res, je($b['uso'] ?? null), ahora(), (string)$b['id']]);
       ajuste_set('obrero_trabajo', null);
