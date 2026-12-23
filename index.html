@@ -169,7 +169,7 @@ textarea.i{min-height:84px;resize:vertical;line-height:1.45}
 </head>
 <body>
 <div id="raiz"></div>
-<script src="laminas.js?v=3.7"></script>
+<script src="laminas.js?v=3.8"></script>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -665,7 +665,7 @@ function vMarcas(){
     <div class="carta" style="display:grid;place-items:center;border-style:dashed;cursor:pointer;min-height:160px" onclick="nuevaMarca()"><div style="text-align:center"><div style="font-size:30px">＋</div><b>Nueva marca</b></div></div></div>`;
 }
 const logoUrl=m=>`api.php?a=archivo&f=logo&m=${m.id}&r=${m.kit.logo_v||0}`;
-function nuevaMarca(){const base=D.marcas[0]?JSON.parse(JSON.stringify(D.marcas[0].kit)):{pilares:[]};delete base.logo;delete base.logo_v;
+function nuevaMarca(){const base=D.marcas[0]?JSON.parse(JSON.stringify(D.marcas[0].kit)):{pilares:[]};delete base.logo;delete base.logo_v;delete base.logos;delete base.graficos;
   marcaEdit={id:"",nombre:"",color:"#CD2A18",kit:{...base,marca_video:"",acento:"#CD2A18",reglas:[],cta:"",hashtags:[],carpeta_drive:"",tono:""}};vMarcas()}
 function editorMarca(){
   const m=marcaEdit,k=m.kit;
@@ -688,8 +688,8 @@ function editorMarca(){
       ${campo("Hashtags (separados por coma, sin #)",`<input class="i" value="${esc((k.hashtags||[]).join(", "))}" oninput="marcaEdit.kit.hashtags=this.value.split(',').map(s=>s.trim().replace(/^#/,'')).filter(Boolean)">`)}
     </div></div>
     ${m.id?`<div class="grid dos" style="margin-top:24px">
-      <div class="carta" style="background:var(--papel)"><h2>Logo</h2>
-        <div class="sub" style="margin-bottom:10px">Sale arriba en cada video, en lugar del nombre. Ideal: PNG con fondo transparente.</div>
+      <div class="carta" style="background:var(--papel)"><h2>Logo principal</h2>
+        <div class="sub" style="margin-bottom:10px">Sale arriba en cada video, en lugar del nombre, y es el respaldo en los carruseles. Ideal: PNG con fondo transparente.</div>
         <div class="fila">${k.logo?`<img src="${logoUrl(m)}" style="height:70px;max-width:220px;object-fit:contain;background:#191919;border-radius:12px;padding:8px">`:`<div class="sub">Sin logo (sale el nombre de la marca).</div>`}</div>
         <div class="fila" style="margin-top:10px"><input class="i" type="file" id="mLogo" accept="image/png,image/jpeg,image/webp" style="flex:1"><button class="btn peq" onclick="subirLogo()">Subir</button>
         ${k.logo?`<button class="btn sec peq" onclick="quitarLogo()">Quitar</button>`:""}</div></div>
@@ -701,6 +701,7 @@ function editorMarca(){
         <input class="i" id="rNota" style="margin-top:6px" placeholder="¿Qué te gusta de este video? (ritmo, gancho, textos…)">
         <button class="btn rojo" style="margin-top:8px;width:100%" id="bRef" onclick="agregarRef()">Agregar referencia</button></div>
     </div>
+    <div id="elemMarca"></div>
     <div id="refsLista" style="margin-top:14px"></div>`:`<div class="aviso" style="margin-top:20px">Guarda la marca primero para poder subir el logo y las referencias.</div>`}
     <h2 style="margin-top:24px">Pilares</h2>
     ${(k.pilares||[]).map((p,i)=>`<div class="esc"><div class="fila">
@@ -716,7 +717,7 @@ function editorMarca(){
     <button class="btn sec" onclick="marcaEdit.kit.pilares.push({id:'p'+Date.now().toString(36),nombre:'Nuevo pilar',emoji:'•',descripcion:'',palabras:[80,130],estructura:[{parte:'HOOK',instruccion:''},{parte:'CTA',instruccion:''}],ganchos:[],visual:'fotos'});editorMarca()">＋ Pilar</button>
     ${m.id?`<button class="btn sec" style="margin-left:8px;color:#a31d0e" onclick="archivarMarca()">Archivar marca</button>`:""}
   </div>`;
-  pintarRefs();
+  pintarRefs();pintarElems();
 }
 function pintarRefs(){
   const c=$("#refsLista");if(!c||!marcaEdit)return;
@@ -785,7 +786,8 @@ async function arrancar(){
   setInterval(()=>{if(!document.hidden)cargar(true).catch(()=>{})},4000);
 }
 </script>
-<script src="carruseles.js?v=3.7"></script>
+<script src="carruseles.js?v=3.8"></script>
+<script src="marca.js?v=3.8"></script>
 <script>arrancar();</script>
 </body>
 </html>

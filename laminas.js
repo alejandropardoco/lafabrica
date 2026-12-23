@@ -31,12 +31,13 @@ const BASE={
   bloque:{pos:"abajo",alinea:"izq",margen:90,caja:"ninguna"},
   detalle:"linea",
   cabecera:true,
-  pie:{logo:true,paginador:"numero"}
+  pie:{logo:true,logo_id:"",logo_tam:64,logo_pos:"abajo_izq",paginador:"numero"}
 };
 const OPC={
   modo:["fondo","arriba","abajo","tarjeta","tarjeta_abajo","ninguna"],tono:["bn","color"],velo:["abajo","arriba","completo","ninguno"],
   pos:["arriba","centro","abajo"],alinea:["izq","centro"],caja:["ninguna","fondo","acento","clara"],
-  detalle:["linea","barra","ninguno"],paginador:["numero","puntos","flecha","ninguno"],color:["texto","acento","suave"]
+  detalle:["linea","barra","ninguno"],paginador:["numero","puntos","flecha","ninguno"],color:["texto","acento","suave"],
+  logo_pos:["abajo_izq","abajo_centro","abajo_der","arriba_izq","arriba_centro","arriba_der"]
 };
 const TIPOS={
   portada:["titulo","cuerpo"],texto:["ante","titulo","cuerpo"],numero:["numero","titulo","cuerpo"],
@@ -65,7 +66,7 @@ function limpiar(e){
     velo:{tipo:op(s.velo.tipo,O.velo,"abajo"),fuerza:num(s.velo.fuerza,0,100,80)},
     bloque:{pos:op(s.bloque.pos,O.pos,"abajo"),alinea:op(s.bloque.alinea,O.alinea,"izq"),margen:num(s.bloque.margen,40,160,90),caja:op(s.bloque.caja,O.caja,"ninguna")},
     detalle:op(s.detalle,O.detalle,"linea"),cabecera:s.cabecera!==false,
-    pie:{logo:s.pie.logo!==false,paginador:op(s.pie.paginador,O.paginador,"numero")}
+    pie:{logo:s.pie.logo!==false,logo_id:/^[a-z0-9]{1,40}$/i.test(s.pie.logo_id||"")?s.pie.logo_id:"",logo_tam:num(s.pie.logo_tam,40,180,64),logo_pos:op(s.pie.logo_pos,O.logo_pos,"abajo_izq"),paginador:op(s.pie.paginador,O.paginador,"numero")}
   };
 }
 const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16},${n>>8&255},${n&255},${(+a).toFixed(3)})`};
@@ -96,9 +97,34 @@ const CSS=`
 .lam .lg img{height:64px;max-width:300px;object-fit:contain;display:block}
 .lam .pg{font-size:20px;letter-spacing:.3em;font-stretch:125%;text-transform:uppercase;opacity:.75;font-weight:500}
 .lam .pts{display:flex;gap:10px}.lam .pts i{width:11px;height:11px;border-radius:50%;background:currentColor;opacity:.35}.lam .pts i.s{opacity:1;background:var(--acento)}
+.lam .el{position:absolute;pointer-events:none;max-width:none}
+.lam .el.suelto{pointer-events:auto}
 .lam .vs{position:absolute;left:50%;transform:translate(-50%,-50%);background:var(--fondo);border-radius:99px;white-space:nowrap;font-family:var(--ft),sans-serif;font-weight:900}
 `;
+/* Entre las versiones del logo escoge la que se pidió o la primera que se lea sobre este fondo (el texto claro delata un fondo oscuro). */
+function version(m,e){
+  const L=m&&Array.isArray(m.logos)?m.logos:[],pide=claro(e.texto)?"oscuro":"claro",vivos=L.filter(x=>!x.quitado);
+  return L.find(x=>e.pie.logo_id&&x.id===e.pie.logo_id)||vivos.find(x=>x.fondo===pide)||vivos.find(x=>x.fondo==="cualquiera")||(m&&(m.id==="cultura-octano"||m.logo)?null:vivos[0]);
+}
 function logo(m,e){
+  const v=version(m,e),t=e.pie.logo_tam,z=t/64;
+  if(v)return`<div class="lg"><img src="${esc(v.url)}" alt="" style="height:${t}px;max-width:${Math.round(t*7)}px"></div>`;
+  const h=logoBase(m,e);
+  return z===1?h:`<div style="zoom:${z.toFixed(3)}">${h}</div>`;
+}
+/* Elementos gráficos de la marca. fondo: cubre la lámina detrás del texto; marco: encima, de borde a borde; adorno: suelto. */
+function elementos(l,ctx,capa){
+  const G=(ctx.marca&&ctx.marca.graficos)||{};
+  return(Array.isArray(l.elementos)?l.elementos:[]).map((x,k)=>{
+    const g=x&&G[x.id];if(!g)return"";
+    const uso=op(g.uso,["fondo","marco","adorno"],"adorno"),donde=uso==="fondo"||(uso==="adorno"&&x.tras)?"tras":"frente";
+    if(donde!==capa)return"";
+    const o=num(x.op,5,100,100)/100;
+    if(uso!=="adorno")return`<img class="el" src="${esc(g.url)}" alt="" draggable="false" style="inset:0;width:100%;height:100%;object-fit:${uso==="fondo"?"cover":"fill"};opacity:${o}">`;
+    return`<img class="el suelto" data-el="${k}" src="${esc(g.url)}" alt="" draggable="false" style="left:${num(x.x,-20,120,50)}%;top:${num(x.y,-20,120,50)}%;width:${num(x.w,3,200,30)}%;opacity:${o};transform:translate(-50%,-50%) rotate(${num(x.giro,-180,180,0)}deg)">`;
+  }).join("");
+}
+function logoBase(m,e){
   if(m&&m.id==="cultura-octano"){
     const r=(x,y,w,h,q,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="none" stroke="${c}" stroke-width="11"/>`;
     return`<div class="lg"><svg viewBox="16 0 88 100" width="54" height="61"><g transform="translate(29 0) skewX(-16)">${r(30,8,44,38,19,e.acento)}${r(20,46,56,46,23,e.texto)}</g></svg>
@@ -111,7 +137,7 @@ function foto(url,enc,e,estilo){
   const x=num(enc&&enc.x,0,100,50),y=num(enc&&enc.y,0,100,50),z=num(enc&&enc.z,1,4,1);
   return`<div class="marco" style="${estilo}">${url?`<img src="${esc(url)}" alt="" draggable="false" style="object-position:${x}% ${y}%;transform-origin:${x}% ${y}%;transform:scale(${z});filter:${e.foto.tono==="bn"?"grayscale(1) contrast(1.05) ":""}brightness(${e.foto.brillo/100})">`:`<div class="hueco">Falta la foto</div>`}</div>`;
 }
-/* ctx: {formato, estilo (de la plantilla), marca:{id,nombre,logo}, serie, total, url:archivo=>ruta} */
+/* ctx: {formato, estilo (de la plantilla), marca:{id,nombre,logo,logos:[{id,url,fondo}],graficos:{id:{url,uso}}}, serie, total, url:archivo=>ruta} */
 function html(l,i,ctx){
   const [W,H]=FORMATOS[ctx.formato]||FORMATOS["4:5"], e=limpiar(mezclar(ctx.estilo||{},l.estilo||{}));
   const tipo=TIPOS[l.tipo]?l.tipo:"texto", total=ctx.total||1, u=f=>f?ctx.url(f):"";
@@ -122,11 +148,15 @@ function html(l,i,ctx){
   const cue=(t,x="")=>t?`<div class="c" style="font-size:calc(var(--k)*${e.cuerpo.tam}px);font-weight:${e.cuerpo.peso};color:${col(e.cuerpo.color)};margin-top:calc(var(--k)*20px);${x}">${esc(t)}</div>`:"";
   const ante=(t,x="")=>t?`<div class="an" style="${x}">${esc(t)}</div>`:"";
   const cab=e.cabecera&&ctx.serie&&!doble(tipo);
-  const pie=e.pie.logo||e.pie.paginador!=="ninguno";
+  const P=e.pie.logo_pos.split("_"),arr=e.pie.logo&&P[0]==="arriba",LT=e.pie.logo_tam,crece=e.pie.logo&&!arr?Math.max(0,LT-64):0;
+  const pie=(e.pie.logo&&!arr)||e.pie.paginador!=="ninguno";
+  const baja=arr?LT+30:0; // lo que se corre hacia abajo todo lo que iba arriba
+  const logoArr=arr?`<div class="pie" style="left:${M}px;right:${M}px;top:${70+arribaSeg}px;height:${LT}px;justify-content:${{izq:"flex-start",centro:"center",der:"flex-end"}[P[1]]}">${logo(ctx.marca,e)}</div>`:"";
+  const tras=elementos(l,ctx,"tras"),frente=elementos(l,ctx,"frente");
   const n=i+1;
   const pag={numero:n===1&&total>1?"Desliza":total>1?`${n} / ${total}`:"",flecha:n<total?"→":""}[e.pie.paginador];
-  const pieHTML=pie?`<div class="pie" style="left:${M}px;right:${M}px;bottom:${70+abajoSeg}px;height:64px">${e.pie.logo?logo(ctx.marca,e):"<span></span>"}${e.pie.paginador==="puntos"&&total>1?`<div class="pts">${Array.from({length:total},(_,k)=>`<i class="${k===i?"s":""}"></i>`).join("")}</div>`:`<div class="pg" style="${e.pie.paginador==="flecha"?"font-size:52px;letter-spacing:0;opacity:1;color:var(--acento)":""}">${esc(pag||"")}</div>`}</div>`:"";
-  const zs=(cab?140:80)+arribaSeg, zi=(pie?165:80)+abajoSeg;
+  const pieHTML=pie?`<div class="pie" style="left:${M}px;right:${M}px;bottom:${70+abajoSeg}px;height:${64+crece}px${{centro:";justify-content:center",der:";flex-direction:row-reverse"}[e.pie.logo&&!arr?P[1]:""]||""}">${e.pie.logo&&!arr?logo(ctx.marca,e):"<span></span>"}${e.pie.logo&&!arr&&P[1]==="centro"?`<span style="position:absolute;right:0">`:""}${e.pie.paginador==="puntos"&&total>1?`<div class="pts">${Array.from({length:total},(_,k)=>`<i class="${k===i?"s":""}"></i>`).join("")}</div>`:`<div class="pg" style="${e.pie.paginador==="flecha"?"font-size:52px;letter-spacing:0;opacity:1;color:var(--acento)":""}">${esc(pag||"")}</div>`}${e.pie.logo&&!arr&&P[1]==="centro"?"</span>":""}</div>`:"";
+  const zs=(cab?140:80)+arribaSeg+baja, zi=(pie?165:80)+abajoSeg+crece;
   const F=e.fondo, f=e.velo.fuerza/100;
 
   if(doble(tipo)){
@@ -135,10 +165,10 @@ function html(l,i,ctx){
     const zona=(top,bottom,c,al="flex-end")=>`<div class="zona sombra" style="left:${M}px;right:${M}px;top:${top}px;bottom:${bottom}px;justify-content:${al}"><div class="bl">${c}</div></div>`;
     const pill=tipo==="duelo"?"VS":l.ante;
     return`<div class="lam" style="${est}">${foto(u(l.foto),l.enc,e,`left:0;right:0;top:0;height:${med}px`)}${foto(u(l.foto2),l.enc2,e,`left:0;right:0;top:${med}px;bottom:0`)}
-      <div class="velo" style="background:${velo}"></div><div class="de" style="position:absolute;left:0;right:0;top:${med-3}px;height:6px"></div>
-      ${tipo==="duelo"?zona(90+arribaSeg,med+190,tit(l.titulo,1,"text-align:center"),"flex-start")+zona(med-200,med+44,tit(l.a,.75))+zona(med+260,zi+10,tit(l.b,.75,"text-align:right"))
-        :zona(120,med+54,ante(l.nombre_a,"margin-bottom:14px")+tit(l.a,.8))+zona(med+110,zi+10,ante(l.nombre_b,"margin-bottom:14px")+tit(l.b,.8))}
-      ${pill?`<div class="vs" style="top:${med}px;font-size:${tipo==="duelo"?54:30}px;padding:${tipo==="duelo"?"14px 34px":"14px 34px"};font-stretch:${T.ancho}%;font-style:${T.cursiva?"italic":"normal"};text-transform:uppercase">${esc(pill)}</div>`:""}${pieHTML}</div>`;
+      <div class="velo" style="background:${velo}"></div><div class="de" style="position:absolute;left:0;right:0;top:${med-3}px;height:6px"></div>${tras}
+      ${tipo==="duelo"?zona(90+arribaSeg+baja,med+190,tit(l.titulo,1,"text-align:center"),"flex-start")+zona(med-200,med+44,tit(l.a,.75))+zona(med+260,zi+10,tit(l.b,.75,"text-align:right"))
+        :zona(120+baja,med+54,ante(l.nombre_a,"margin-bottom:14px")+tit(l.a,.8))+zona(med+110,zi+10,ante(l.nombre_b,"margin-bottom:14px")+tit(l.b,.8))}
+      ${pill?`<div class="vs" style="top:${med}px;font-size:${tipo==="duelo"?54:30}px;padding:${tipo==="duelo"?"14px 34px":"14px 34px"};font-stretch:${T.ancho}%;font-style:${T.cursiva?"italic":"normal"};text-transform:uppercase">${esc(pill)}</div>`:""}${pieHTML}${logoArr}${frente}</div>`;
   }
 
   const modo=e.foto.modo, alto=Math.round(H*e.foto.alto/100);
@@ -154,7 +184,7 @@ function html(l,i,ctx){
     const libre=pie?zi-20:0; // la foto llega hasta el pie, sin taparlo
     fz=foto(u(l.foto),l.enc,e,`left:0;right:0;bottom:${libre}px;height:${alto}px;border-radius:${e.foto.radio}px ${e.foto.radio}px 0 0`);bottom=libre+alto+45;
   }else if(modo==="tarjeta"){
-    const t0=cab?140+arribaSeg:M;
+    const t0=cab||arr?(cab?140:70)+arribaSeg+baja:M;
     fz=foto(u(l.foto),l.enc,e,`left:${M}px;right:${M}px;top:${t0}px;height:${alto}px;border-radius:${e.foto.radio}px`);top=t0+alto+45;
   }else if(modo==="tarjeta_abajo"){
     const b0=pie?zi-10:M;
@@ -174,9 +204,9 @@ function html(l,i,ctx){
     caja=`background:${bg};color:${tx};--texto:${tx};--suave:${rgba(tx,.65)};--borde:${rgba(tx,.22)};${e.bloque.caja==="acento"?`--acento:${tx};`:""}border-radius:${e.foto.radio}px;`}
   const jus={arriba:"flex-start",centro:"center",abajo:"flex-end"}[e.bloque.pos];
   const sombra=sobreFoto&&!cajaCl&&!claro(e.fondo)?" sombra":"";
-  return`<div class="lam" style="${est}">${fz}${vz}
+  return`<div class="lam" style="${est}">${fz}${vz}${tras}
     <div class="zona${sombra}" style="left:${M}px;right:${M}px;top:${top}px;bottom:${bottom}px;justify-content:${jus}"><div class="bl${cajaCl}" style="text-align:${centro?"center":"left"};${caja}">${c}</div></div>
-    ${cab?`<div class="cab${sobreFoto&&!claro(e.fondo)?" sombra":""}" style="left:${M}px;right:${M}px;top:${80+arribaSeg}px;text-align:${centro?"center":"left"};${modo==="arriba"?`color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.8)`:""}">${esc(ctx.serie)}</div>`:""}${pieHTML}</div>`;
+    ${cab?`<div class="cab${sobreFoto&&!claro(e.fondo)?" sombra":""}" style="left:${M}px;right:${M}px;top:${80+arribaSeg+baja}px;text-align:${centro?"center":"left"};${modo==="arriba"?`color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.8)`:""}">${esc(ctx.serie)}</div>`:""}${pieHTML}${logoArr}${frente}</div>`;
 }
 /* Achica cada bloque hasta que quepa. Devuelve la escala más baja que hizo falta (1 = nada; <.62 = sobra texto). */
 function ajustar(nodo){

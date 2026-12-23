@@ -1,5 +1,12 @@
 # Versiones
 
+## v3.8 — 2026-12-23
+- Marcas: variaciones del logo (para fondo oscuro, claro o cualquiera) y elementos gráficos (fondo, marco o adorno). PNG, JPG, WEBP o SVG.
+- La lámina usa sola el logo que se lee sobre su fondo. En el editor se cambia la versión, el tamaño y la posición.
+- Elementos en láminas de tipos y carruseles: arrastrar, tamaño, giro, transparencia y delante o detrás del texto. Los del tipo salen en sus carruseles nuevos.
+- Al estudiar un referente, la fábrica propone elementos de la marca donde encajen. Necesita el obrero 3.8.
+- Arreglado: pasar de Carruseles a Crear video dejaba esa pantalla sin abrir (desde la v3.5).
+
 ## v3.7 — 2026-12-23
 - Los tipos se crean por partes: captura de portada, capturas de internas (hasta 8 diseños) y captura de cierre (opcional). Cada parte copia solo su captura.
 - Se escoge cuántas internas lleva el carrusel o se deja que decida la fábrica. Quien escribe elige el diseño de cada interna.

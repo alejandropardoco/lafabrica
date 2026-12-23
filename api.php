@@ -461,10 +461,11 @@ try {
       $kit = $b['kit'] ?? []; if (!is_array($kit)) falla('Kit inválido');
       if (!empty($b['id'])) {
         $actual = marca((string)$b['id']);
-        foreach (['logo', 'logo_v'] as $k) { if (isset($actual['kit'][$k])) $kit[$k] = $actual['kit'][$k]; else unset($kit[$k]); }
+        foreach (['logo', 'logo_v', 'logos', 'graficos'] as $k) { if (isset($actual['kit'][$k])) $kit[$k] = $actual['kit'][$k]; else unset($kit[$k]); }
         db()->prepare("UPDATE marcas SET nombre = ?, color = ?, kit = ? WHERE id = ?")->execute([$nombre, $b['color'] ?? '#CD2A18', je($kit), $b['id']]);
         out(['ok' => true, 'id' => $b['id']]);
       }
+      unset($kit['logo'], $kit['logo_v'], $kit['logos'], $kit['graficos']); // una marca nueva no hereda los de otra
       $id = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT', $nombre) ?: $nombre)), '-') ?: uid('m');
       $orden = (int)db()->query("SELECT COUNT(*) c FROM marcas")->fetch()['c'];
       db()->prepare("INSERT INTO marcas (id, nombre, color, kit, orden, activo, creado) VALUES (?,?,?,?,?,1,?)")->execute([$id, $nombre, $b['color'] ?? '#CD2A18', je($kit), $orden, ahora()]);

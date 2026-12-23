@@ -5,6 +5,7 @@ declare(strict_types=1);
 const TIPOS_MAX = 10; // tipos de contenido por marca y por formato (carrusel, reel, historia)
 const CAR_EDITABLE = ['revision', 'listo', 'publicado', 'error'];
 const PARTES_MAX = ['portada' => 1, 'interna' => 8, 'cierre' => 1]; // capturas por parte de un tipo
+const ELEM_CLASES = ['logos' => ['campo' => 'fondo', 'ops' => ['oscuro', 'claro', 'cualquiera'], 'max' => 12], 'graficos' => ['campo' => 'uso', 'ops' => ['fondo', 'marco', 'adorno'], 'max' => 40]];
 const CAR_CAMPOS = ['parte', 'tipo', 'nombre', 'guia', 'ante', 'numero', 'titulo', 'cuerpo', 'a', 'b', 'nombre_a', 'nombre_b', 'foto', 'foto2', 'buscar', 'buscar2', 'credito', 'credito2'];
 
 function car_tablas(): void {
@@ -92,6 +93,12 @@ function laminas_limpias($ls): array {
     if (!empty($l['filas']) && is_array($l['filas'])) $n['filas'] = array_map(fn($f) => [mb_substr((string)($f[0] ?? ''), 0, 80), mb_substr((string)($f[1] ?? ''), 0, 200)], array_slice(array_values(array_filter($l['filas'], 'is_array')), 0, 6));
     foreach (['enc', 'enc2'] as $k) if (!empty($l[$k]) && is_array($l[$k])) $n[$k] = array_map('floatval', array_intersect_key($l[$k], ['x' => 1, 'y' => 1, 'z' => 1]));
     if (!empty($l['estilo']) && is_array($l['estilo'])) $n['estilo'] = $l['estilo'];
+    if (!empty($l['elementos']) && is_array($l['elementos'])) foreach (array_slice(array_values(array_filter($l['elementos'], 'is_array')), 0, 12) as $e) {
+      if (!preg_match('/^e[0-9a-f]{4,30}$/', (string)($e['id'] ?? ''))) continue;
+      $x = ['id' => $e['id']] + (empty($e['tras']) ? [] : ['tras' => true]);
+      foreach (['x', 'y', 'w', 'giro', 'op'] as $k) if (isset($e[$k]) && is_numeric($e[$k])) $x[$k] = round((float)$e[$k], 2);
+      $n['elementos'][] = $x;
+    }
     $n['tipo'] = $n['tipo'] ?? 'texto';
     $out[] = $n;
   }
@@ -164,6 +171,37 @@ function fotos_buscar(string $q): array {
   return $out;
 }
 
+/** Logos y elementos gráficos de una marca. Lo quitado se esconde pero sigue sirviendo a lo que ya lo usa. */
+function elem_kit(string $marca, callable $f): array {
+  $k = marca($marca)['kit'] ?: []; $k = $f($k);
+  db()->prepare("UPDATE marcas SET kit = ? WHERE id = ?")->execute([je($k), $marca]);
+  return ['ok' => true, 'logos' => $k['logos'] ?? [], 'graficos' => $k['graficos'] ?? []];
+}
+function elem_accion(string $a, array $b): void {
+  if ((yo()['rol'] ?? '') !== 'admin') falla('Solo administradores', 403);
+  $m = marca((string)($b['marca'] ?? '')); $cl = (string)($b['clase'] ?? ''); $def = ELEM_CLASES[$cl] ?? null; if (!$def) falla('Clase desconocida');
+  $campo = $def['campo']; $op = fn($v) => in_array($v, $def['ops'], true) ? $v : end($def['ops']);
+  if ($a === 'car_elem_subir') {
+    if (count(array_filter($m['kit'][$cl] ?? [], fn($e) => empty($e['quitado']))) >= $def['max']) falla("Máximo {$def['max']}. Quita alguno que no uses.");
+    $t = $_FILES['archivo']['tmp_name'] ?? ''; $i = $t && $_FILES['archivo']['error'] === UPLOAD_ERR_OK ? @getimagesize($t) : false;
+    $ext = [IMAGETYPE_PNG => 'png', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_WEBP => 'webp'][$i[2] ?? 0] ?? null;
+    if (!$ext) falla('Sube un PNG, JPG, WEBP o SVG'); if (filesize($t) > 15 * 1024 * 1024 || $i[0] > 8000 || $i[1] > 8000) falla('Esa imagen es muy grande. Máximo 15 MB y 8000 píxeles.');
+    $id = uid('e'); move_uploaded_file($t, dir_marca($m['id']) . "/$id.$ext");
+    $n = ['id' => $id, 'archivo' => "$id.$ext", 'nombre' => mb_substr(trim((string)($b['nombre'] ?? '')) ?: 'Sin nombre', 0, 60), $campo => $op($b[$campo] ?? ''), 'w' => $i[0], 'h' => $i[1]] + (empty($b['alfa']) ? [] : ['alfa' => true]);
+    out(elem_kit($m['id'], function ($k) use ($cl, $n) { $k[$cl][] = $n; return $k; }) + ['id' => $id]);
+  }
+  $id = (string)($b['elem'] ?? '');
+  out(elem_kit($m['id'], function ($k) use ($cl, $id, $a, $b, $campo, $op) {
+    $L = array_values($k[$cl] ?? []); $i = array_search($id, array_column($L, 'id'), true); if ($i === false) falla('Ese elemento ya no existe', 404);
+    if ($a === 'car_elem_quitar') $L[$i]['quitado'] = true;
+    else {
+      if (isset($b['nombre'])) $L[$i]['nombre'] = mb_substr(trim((string)$b['nombre']) ?: 'Sin nombre', 0, 60);
+      if (isset($b[$campo])) $L[$i][$campo] = $op($b[$campo]);
+      if (!empty($b['primero'])) { $x = array_splice($L, $i, 1); array_unshift($L, $x[0]); }
+    }
+    $k[$cl] = $L; return $k;
+  }));
+}
 /** Lo que viaja en cada "estado" (liviano). */
 function car_estado(): array {
   car_tablas();
@@ -212,6 +250,12 @@ function car_api(string $a): void {
   $editableP = function (string $id): array { $p = plantilla($id); if (in_array($p['estado'], ['pendiente', 'analizando'], true)) falla('La fábrica está trabajando en esta plantilla. Espera a que termine.', 409); return $p; };
 
   switch ($a) {
+    // ---------------- logos y elementos de la marca ----------------
+    case 'car_elem_subir': case 'car_elem_editar': case 'car_elem_quitar': elem_accion($a, $b);
+    case 'car_elem': case 'obrero_car_elem': {
+      $m = marca((string)($_GET['m'] ?? '')); $n = (string)($_GET['n'] ?? '');
+      if (!preg_match('/^e[0-9a-f]+\.(png|jpg|webp)$/', $n)) falla('Archivo no válido'); servir(dir_marca($m['id']) . "/$n");
+    }
     // ---------------- plantillas ----------------
     case 'plant_crear': {
       $m = marca((string)($b['marca_id'] ?? '')); $nombre = mb_substr(trim((string)($b['nombre'] ?? '')), 0, 120);
