@@ -1,5 +1,13 @@
 # Versiones
 
+## v3.5 — 2026-12-23
+- Productor de carruseles: tema + tipo → textos investigados y fotos → vista previa → ajustes → PNG finales en Drive (`<marca>/CARRUSELES`) y descarga desde el panel.
+- Tipos de carrusel (hasta 10 por marca), cada uno con sus referentes: de las capturas se saca el diseño y la forma de contar. Se aprueban antes de usarse.
+- Editor con vista previa al instante: texto, foto (subir, buscar, encuadrar), tamaños, posición, colores, orden de láminas y ajustes escritos. Se guarda solo.
+- Fotos con licencia comercial de Openverse (Flickr y Wikimedia) y Wikimedia Commons, con crédito en el copy.
+- `laminas.js` dibuja la vista previa y también el PNG final. Tablas nuevas: `plantillas` y `piezas` (se crean solas).
+- Necesita el obrero 3.5: reiniciarlo después de publicar.
+
 ## v3.4 — 2026-12-11
 - "💾 Guardar" en videos, noticias y sugerencias: queda como idea para después, sin gastar IA.
 - "Sugeridos" ahora es "Guardados": links pegados e ideas guardadas, con "Para grabar", "Adaptar con Gemini" y paginación.

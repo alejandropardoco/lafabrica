@@ -3,6 +3,7 @@
 declare(strict_types=1);
 header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noai, noimageai');
 require __DIR__ . '/app/db.php';
+require __DIR__ . '/app/carruseles.php';
 
 session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 30, 'httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
 session_name('lafabrica');
@@ -226,6 +227,7 @@ function repo_datos(string $url): array {
 
 $a = $_GET['a'] ?? '';
 try {
+  car_api($a);
   switch ($a) {
     // ---------------- sesión ----------------
     case 'login': {
@@ -256,7 +258,7 @@ try {
       unset($s);
       $visto = ajuste('obrero_visto');
       $refs = array_map(fn($r) => filas_json($r, ['analisis']), db()->query("SELECT id, marca_id, pilar, tipo, url, archivo, nota, estado, analisis, error, creado FROM referencias ORDER BY creado DESC LIMIT 200")->fetchAll());
-      out([
+      out(car_estado() + [
         'yo' => $u, 'version' => APP_VERSION, 'marcas' => $marcas, 'videos' => $videos, 'solicitudes' => $sol, 'referencias' => $refs,
         'obrero' => ['visto' => $visto, 'conectado' => $visto && (time() - strtotime($visto)) < 90, 'trabajo' => ajuste('obrero_trabajo')],
         'ocultos' => ajuste('ocultos', []) ?: (object)[], 'radar' => ajuste('radar', []) ?: (object)[], 'repo' => (repo_tabla() ?? db()->query("SELECT * FROM repositorio ORDER BY creado DESC LIMIT 200")->fetchAll()),
@@ -561,6 +563,7 @@ try {
       db()->exec("UPDATE videos SET estado = 'cola_render', paso = 'En cola para render' WHERE estado = 'renderizando'");
       db()->exec("UPDATE solicitudes SET estado = 'pendiente' WHERE estado = 'trabajando'");
       db()->exec("UPDATE referencias SET estado = 'pendiente' WHERE estado = 'analizando'");
+      car_reiniciar();
       ajuste_set('obrero_trabajo', null);
       out(['ok' => true, 'version' => APP_VERSION]);
     }
@@ -585,6 +588,8 @@ try {
           out(['tipo' => 'referencia', 'referencia' => $r, 'marca' => marca($r['marca_id']), 'modelos' => $modelos]);
         }
       }
+      // Solo un obrero que sepa hacer carruseles los recibe (el viejo los dejaría colgados).
+      if (!empty($_GET['carruseles']) && ($c = car_siguiente($modelos))) out($c);
       foreach ([['cola_guion', 'escribiendo', 'guion'], ['cola_render', 'renderizando', 'render']] as [$de, $a3, $tipo]) {
         $v = db()->query("SELECT id FROM videos WHERE estado = '$de' ORDER BY actualizado LIMIT 1")->fetch();
         if (!$v) continue;

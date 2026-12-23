@@ -169,6 +169,7 @@ textarea.i{min-height:84px;resize:vertical;line-height:1.45}
 </head>
 <body>
 <div id="raiz"></div>
+<script src="laminas.js?v=3.5"></script>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -213,7 +214,9 @@ function esqueleto(){
     <div class="logo" id="logo">la fábrica<i>.</i></div>
     <nav class="nav" id="nav">
       <button data-v="inicio"><span class="ico">◧</span>Producción</button>
-      <button data-v="crear"><span class="ico">＋</span>Crear</button>
+      <button data-v="carruseles"><span class="ico">▤</span>Carruseles<span class="n" id="nCar" hidden></span></button>
+      <button data-v="plantillas"><span class="ico">▦</span>Tipos<span class="n" id="nPla" hidden></span></button>
+      <button data-v="crear"><span class="ico">＋</span>Crear video</button>
       <button data-v="ideas"><span class="ico">✦</span>Ideas<span class="n" id="nIdeas" hidden></span></button>
       <button data-v="guion"><span class="ico">🎬</span>Guionista</button>
       <button data-v="repo"><span class="ico">★</span>Guardados</button>
@@ -229,6 +232,7 @@ function esqueleto(){
     <div class="marcas" id="marcas"></div>
     <section class="vista" id="v-inicio"></section>
     <section class="vista" id="v-crear"></section>
+    <section class="vista" id="v-carruseles"></section><section class="vista" id="v-plantillas"></section>
     <section class="vista" id="v-ideas"></section><section class="vista" id="v-repo"></section><section class="vista" id="v-guion"></section>
     <section class="vista" id="v-videos"></section>
     <section class="vista" id="v-marcas"></section>
@@ -239,8 +243,8 @@ function esqueleto(){
   $("#capa").onclick=e=>{if(e.target.id==="capa")cerrar()};
   document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
 }
-const TIT={inicio:"Producción",crear:"Crear video",ideas:"Ideas",repo:"Ideas guardadas",guion:"Guionista",videos:"Videos",marcas:"Marcas",ajustes:"Ajustes"};
-function ir(v){vista=v;history.replaceState(null,"","#"+v);$("#lat").classList.remove("on");pintar();scrollTo(0,0)}
+const TIT={inicio:"Producción",carruseles:"Carruseles",plantillas:"Tipos y referentes",crear:"Crear video",ideas:"Ideas",repo:"Ideas guardadas",guion:"Guionista",videos:"Videos",marcas:"Marcas",ajustes:"Ajustes"};
+function ir(v){if(typeof E!=="undefined"&&E){edGuardar();E=null;carFirma=""}carFirma="";vista=v;history.replaceState(null,"","#"+v);$("#lat").classList.remove("on");pintar();scrollTo(0,0)}
 async function salir(){await api("logout",{});location.reload()}
 
 async function cargar(auto){D=await api("estado");pintar(auto)}
@@ -260,11 +264,13 @@ function pintar(auto){
   $("#logo").classList.toggle("vivo",!!(o.conectado&&t));
   const rev=D.videos.filter(v=>v.estado==="revision").length, ideas=D.solicitudes.filter(s=>s.estado==="lista"&&(s.resultado?.ideas||[]).some(i=>!i.usada)).length;
   $("#nRev").hidden=!rev;$("#nRev").textContent=rev;$("#nIdeas").hidden=!ideas;$("#nIdeas").textContent=ideas;
+  const nC=D.carruseles.filter(c=>c.estado==="revision").length,nP=D.plantillas.filter(p=>p.estado==="borrador").length;
+  $("#nCar").hidden=!nC;$("#nCar").textContent=nC;$("#nPla").hidden=!nP;$("#nPla").textContent=nP;
   $("#marcas").innerHTML=["todas",...D.marcas.map(m=>m.id)].map(id=>{const m=id==="todas"?{nombre:"Todas",color:"var(--tinta)"}:marcaDe(id);
     return `<button class="chip ${marcaSel===id?"activo":""}" onclick="marcaSel='${id}';localStorage.marca='${id}';pilarSel=null;pintar()"><span class="dot" style="background:${m.color}"></span>${esc(m.nombre)}</button>`}).join("");
   $("#marcas").style.display=["marcas","ajustes"].includes(vista)?"none":"flex";
   if(auto&&vista==="marcas"&&marcaEdit)pintarRefs();
-  if(!(auto&&formulario))({inicio:vInicio,crear:vCrear,ideas:vIdeas,repo:vRepo,guion:vGuion,videos:vVideos,marcas:vMarcas,ajustes:vAjustes})[vista]();
+  if(!(auto&&formulario))({carruseles:()=>vCarruseles(auto),plantillas:()=>vPlantillas(auto),inicio:vInicio,crear:vCrear,ideas:vIdeas,repo:vRepo,guion:vGuion,videos:vVideos,marcas:vMarcas,ajustes:vAjustes})[vista]();
   if(abierto&&det){const v=D.videos.find(x=>x.id===abierto);if(v&&(v.estado!==det.estado||v.progreso!==det.progreso||v.version!==det.version))refrescarDetalle()}
 }
 
@@ -778,7 +784,8 @@ async function arrancar(){
   esqueleto();await cargar();
   setInterval(()=>{if(!document.hidden)cargar(true).catch(()=>{})},4000);
 }
-arrancar();
 </script>
+<script src="carruseles.js?v=3.5"></script>
+<script>arrancar();</script>
 </body>
 </html>
