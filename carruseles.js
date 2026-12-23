@@ -5,6 +5,9 @@ const CEST={cola_textos:"En cola",escribiendo:"Escribiendo",revision:"Para revis
 const CCLASE={cola_textos:"cola_guion",cola_ajuste:"cola_guion",cola_final:"cola_guion",pendiente:"cola_guion",escribiendo:"escribiendo",ajustando:"escribiendo",exportando:"escribiendo",analizando:"escribiendo",borrador:"revision",aprobada:"listo"};
 const OCUPADO=["cola_textos","escribiendo","cola_ajuste","ajustando","cola_final","exportando","pendiente","analizando"];
 const cEstado=e=>`<span class="estado e-${CCLASE[e]||e}">${CEST[e]||e}</span>`;
+const anchoMini=()=>Math.min(178,Math.floor((innerWidth-42)/2-22));   // en celular van dos por fila
+let carLink=false;   // con link o sin link
+const nomCar=c=>c.tema||"Desde "+(c.link||"un link").replace(/^https?:\/\/(www\.)?/i,"").split("/")[0];
 let E=null, carPlant=null, carFirma="", carFotos=null;   // E = lo que está abierto en el editor
 
 document.head.insertAdjacentHTML("beforeend",`<style>${L.CSS}
@@ -59,30 +62,38 @@ function vCarruseles(auto){
   carFirma=f;
   const P=D.plantillas.filter(p=>deMarca(p)&&p.estado==="aprobada"&&p.pieza==="carrusel");
   if(!P.some(p=>p.id===carPlant))carPlant=P[0]?.id||null;
-  const antes={t:$("#cTema")?.value||"",n:$("#cNotas")?.value||""};
-  if(auto&&(antes.t||antes.n||$("#cFotos")?.files.length))return pintarCarLista(); // no borrar lo que se está escribiendo
+  const antes={t:$("#cTema")?.value||"",n:$("#cNotas")?.value||"",l:$("#cLink")?.value||""};
+  if(auto&&(antes.t||antes.n||antes.l||$("#cFotos")?.files.length))return pintarCarLista(); // no borrar lo que se está escribiendo
   $("#v-carruseles").innerHTML=`<div class="carta"><h2>Nuevo carrusel</h2>
-    ${P.length?`<label class="l" for="cTema">Tema</label><textarea class="i" id="cTema" placeholder="Ej.: Por qué la RX 115 sigue costando lo que cuesta"></textarea>
+    ${P.length?`<div class="seg" role="group" aria-label="De dónde sale la información"><button type="button" id="cSin" onclick="modoLink(false)">Sin link</button><button type="button" id="cCon" onclick="modoLink(true)">Con link</button></div>
+    <div id="cLinkCaja"><label class="l" for="cLink">Link</label><input class="i" id="cLink" type="url" inputmode="url" placeholder="Pega una noticia, la página de una moto o un video de YouTube"><div class="sub" style="margin-top:6px">La información y las fotos salen de ahí. Instagram, TikTok y Facebook casi siempre bloquean la lectura.</div></div>
+    <label class="l" for="cTema" id="cTemaL"></label><textarea class="i" id="cTema"></textarea>
     <label class="l">Tipo de carrusel</label><div class="tira" id="cPl">${P.map(p=>`<button type="button" class="${p.id===carPlant?"sel":""}" aria-pressed="${p.id===carPlant}" onclick="elegirPl('${p.id}',this)">${mini(conMuestra(p.spec.laminas[0],0),0,ctxDe({id:p.id,...p.spec},p.marca_id,p.spec.laminas.length),132)}<div style="width:132px;font-size:12.5px;font-weight:700;margin-top:6px">${esc(p.nombre)}</div><div class="sub" style="font-size:11.5px">${p.spec.laminas.length} láminas</div></button>`).join("")}</div>
     <div class="grid dos"><div><label class="l" for="cNotas">Notas (opcional)</label><textarea class="i" id="cNotas" placeholder="Datos, enfoque u opinión que debe llevar"></textarea></div>
-    <div><label class="l" for="cFotos">Tus fotos (opcional)</label><input class="i" type="file" id="cFotos" accept="image/jpeg,image/png,image/webp" multiple><div class="sub" style="margin-top:6px">Se usan primero. Las que falten se buscan en bancos con licencia libre (Flickr y Wikimedia).</div></div></div>
+    <div><label class="l" for="cFotos">Tus fotos (opcional)</label><input class="i" type="file" id="cFotos" accept="image/jpeg,image/png,image/webp" multiple><div class="sub" style="margin-top:6px" id="cFotosN"></div></div></div>
     <button class="btn rojo" style="margin-top:14px" id="cCrear" onclick="crearCar()">Crear vista previa</button>`
     :`<div class="vacio">Aún no hay tipos de carrusel aprobados. <a href="#" onclick="ir('plantillas');return false">Crea el primero con un referente</a>.</div>`}</div>
     <div id="cLista" style="margin-top:18px"></div>`;
-  pintarCarLista();ajustarTodo($("#v-carruseles"));
+  if(P.length)modoLink(carLink);pintarCarLista();ajustarTodo($("#v-carruseles"));
+}
+function modoLink(v){
+  carLink=v;$("#cSin").className=v?"":"on";$("#cCon").className=v?"on":"";$("#cSin").setAttribute("aria-pressed",!v);$("#cCon").setAttribute("aria-pressed",v);
+  $("#cLinkCaja").style.display=v?"":"none";$("#cTemaL").textContent=v?"Enfoque (opcional)":"Tema";
+  $("#cTema").placeholder=v?"Ej.: céntrate en el precio y en si vale la pena":"Ej.: Por qué la RX 115 sigue costando lo que cuesta";
+  $("#cFotosN").textContent=v?"Se usan primero, junto con las del link. Si falta alguna, se busca en bancos con licencia libre.":"Se usan primero. Las que falten se buscan en bancos con licencia libre (Flickr y Wikimedia).";
 }
 function pintarCarLista(){
   const C=D.carruseles.filter(c=>deMarca(c)),g=[["En revisión",["revision","error"]],["En proceso",OCUPADO],["Listos",["listo"]],["Publicados",["publicado"]]];
   $("#cLista").innerHTML=g.map(([t,es])=>{const x=C.filter(c=>es.includes(c.estado));return x.length?`<h2 style="margin:20px 0 10px">${t}</h2><div class="cgrid">${x.map(c=>`<div class="carta cc" role="button" tabindex="0" onclick="abrirCar('${c.id}')" onkeydown="if(event.key==='Enter')abrirCar('${c.id}')">
-    ${c.portada?mini(["cola_textos","escribiendo"].includes(c.estado)?conMuestra(c.portada,0):c.portada,0,ctxDe(c,c.marca_id,c.total),178):""}<h3>${esc(c.tema)}</h3><div class="fila">${cEstado(c.estado)}<span class="sub">${hace(c.actualizado)}</span></div>${OCUPADO.includes(c.estado)?`<div class="sub" style="margin-top:5px">${esc(c.paso||"")}</div>`:""}</div>`).join("")}</div>`:""}).join("")||`<div class="vacio">Todavía no hay carruseles.</div>`;
+    ${c.portada?mini(["cola_textos","escribiendo"].includes(c.estado)?conMuestra(c.portada,0):c.portada,0,ctxDe(c,c.marca_id,c.total),anchoMini()):""}<h3>${esc(nomCar(c))}</h3><div class="fila">${cEstado(c.estado)}<span class="sub">${hace(c.actualizado)}</span></div>${OCUPADO.includes(c.estado)?`<div class="sub" style="margin-top:5px">${esc(c.paso||"")}</div>`:""}</div>`).join("")}</div>`:""}).join("")||`<div class="vacio">Todavía no hay carruseles.</div>`;
   ajustarTodo($("#cLista"));
 }
 function elegirPl(id,b){carPlant=id;document.querySelectorAll("#cPl button").forEach(x=>{x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",x===b)})}
 async function crearCar(){
-  const t=$("#cTema").value.trim();if(!t)return toast("Escribe el tema");
-  const f=new FormData();f.append("plantilla_id",carPlant);f.append("tema",t);f.append("notas",$("#cNotas").value);[...$("#cFotos").files].forEach(x=>f.append("fotos[]",x));
+  const t=$("#cTema").value.trim(),k=carLink?$("#cLink").value.trim():"";if(carLink&&!k)return toast("Pega el link");if(!carLink&&!t)return toast("Escribe el tema");
+  const f=new FormData();f.append("plantilla_id",carPlant);f.append("tema",t);f.append("link",k);f.append("notas",$("#cNotas").value);[...$("#cFotos").files].forEach(x=>f.append("fotos[]",x));
   const b=$("#cCrear");b.disabled=true;b.textContent="Subiendo…";
-  try{await api("car_crear",f);toast(D.obrero.conectado?"En camino: te aviso cuando esté para revisar":"En cola: prende el obrero en tu PC");$("#cTema").value=$("#cNotas").value="";$("#cFotos").value="";D=await api("estado");carFirma="";vCarruseles()}
+  try{await api("car_crear",f);toast(D.obrero.conectado?"En camino: te aviso cuando esté para revisar":"En cola: prende el obrero en tu PC");$("#cTema").value=$("#cNotas").value=$("#cLink").value="";$("#cFotos").value="";D=await api("estado");carFirma="";vCarruseles()}
   finally{b.disabled=false;b.textContent="Crear vista previa"}
 }
 
@@ -99,7 +110,7 @@ function vPlantillas(auto){
       <label class="l" for="pNota">¿Qué te gusta y cómo debe contar?</label><textarea class="i" id="pNota" placeholder="Ej.: la foto grande con el texto abajo; humor de taller, frases cortas y remate en la última"></textarea></div></div>
     <button class="btn rojo" style="margin-top:14px" id="pCrear" onclick="crearPlant()">Crear tipo</button></div>
     <div class="cgrid" style="margin-top:18px">${P.map(p=>`<div class="carta cc" role="button" tabindex="0" onclick="abrirPlant('${p.id}')" onkeydown="if(event.key==='Enter')abrirPlant('${p.id}')">
-      ${p.spec?.laminas?.length?mini(conMuestra(p.spec.laminas[0],0),0,ctxDe({id:p.id,...p.spec},p.marca_id,p.spec.laminas.length),178):p.refs?.[0]?`<img src="${urlCar(p.id,p.refs[0].archivo)}" alt="Referente" style="width:178px;max-width:100%;border-radius:10px;opacity:.6">`:""}
+      ${p.spec?.laminas?.length?mini(conMuestra(p.spec.laminas[0],0),0,ctxDe({id:p.id,...p.spec},p.marca_id,p.spec.laminas.length),anchoMini()):p.refs?.[0]?`<img src="${urlCar(p.id,p.refs[0].archivo)}" alt="Referente" style="width:178px;max-width:100%;border-radius:10px;opacity:.6">`:""}
       <h3>${esc(p.nombre)}</h3><div class="fila">${cEstado(p.estado)}<span class="sub">v${p.version}${p.spec?` · ${p.spec.laminas.length} láminas`:""}</span></div></div>`).join("")}</div>`;
   ajustarTodo($("#v-plantillas"));
 }
@@ -113,7 +124,7 @@ async function crearPlant(){
 
 /* ---------- Editor (el mismo para carruseles y plantillas) ---------- */
 async function abrirCar(id){const c=(await api("car_get&id="+id)).carrusel;
-  E={modo:"car",id,marca:c.marca_id,estado:c.estado,paso:c.paso,error:c.error,nombre:c.tema,formato:c.formato,serie:c.serie||"",estilo:c.estilo||{},laminas:c.laminas||[],copy:c.copy_texto||"",fuentes:c.fuentes||[],fotos:c.fotos||[],finales:+c.finales,version:c.version,drive:c.drive,i:0,alc:"una"};
+  E={modo:"car",id,marca:c.marca_id,estado:c.estado,paso:c.paso,error:c.error,nombre:nomCar(c),link:c.link||"",formato:c.formato,serie:c.serie||"",estilo:c.estilo||{},laminas:c.laminas||[],copy:c.copy_texto||"",fuentes:c.fuentes||[],fotos:c.fotos||[],finales:+c.finales,version:c.version,drive:c.drive,i:0,alc:"una"};
   if(Array.isArray(E.estilo))E.estilo={};carFotos=null;edPintar();scrollTo(0,0)}
 function abrirPlant(id){const p=JSON.parse(JSON.stringify(D.plantillas.find(x=>x.id===id))),s=p.spec||{};
   E={modo:"plant",id,marca:p.marca_id,estado:p.estado,error:p.error,nombre:p.nombre,formato:s.formato||"4:5",serie:s.serie||"",enfoque:s.enfoque||"",estilo:Array.isArray(s.estilo)?{}:s.estilo||{},laminas:s.laminas||[],refs:p.refs||[],analisis:p.analisis||{},version:p.version,i:0,alc:"todas"};
@@ -140,6 +151,8 @@ function edPintar(){
     ${E.estado==="error"?`<div class="aviso" style="margin-bottom:14px"><b>No se pudo terminar.</b> ${esc(E.error||"")}<div style="margin-top:8px"><button class="btn peq" onclick="edReintentar()">Reintentar</button></div></div>`:""}
     ${ocup?`<div class="aviso" id="edEspera" style="margin-bottom:14px"><b>La fábrica está trabajando.</b> <span id="edPaso">${esc(E.paso||"Estudiando los referentes")}</span>${D.obrero.conectado?"":" · El obrero está apagado: préndelo en tu PC."}</div>`:""}
     ${car&&["listo","publicado"].includes(E.estado)&&E.finales?`<div class="carta" style="margin-bottom:14px"><h2>Versión final lista</h2><div class="sub" style="margin-bottom:10px;overflow-wrap:anywhere">${esc(E.drive||"")}</div><div class="fila"><button class="btn peq" onclick="edBajar()">Descargar las ${E.finales}</button>${Array.from({length:E.finales},(_,k)=>`<a class="btn sec peq" style="color:inherit" href="${urlFinal(k+1)}" download>${k+1}</a>`).join("")}</div></div>`:""}
+    ${car&&E.link?`<div class="sub" style="margin:-6px 0 14px;overflow-wrap:anywhere">Desde: ${/^https?:\/\//i.test(E.link)?`<a href="${esc(E.link)}" target="_blank" rel="noopener">${esc(E.link)}</a>`:esc(E.link)}</div>`:""}
+    ${car&&!ocup&&edDelLink()?`<div class="aviso" style="margin-bottom:14px">${edDelLink()===1?"1 foto viene":edDelLink()+" fotos vienen"} del link. Tienen dueño: antes de publicar, confirma que las puedas usar.<div style="margin-top:8px"><button class="btn sec peq" onclick="edLibres()">Cambiarlas por fotos de licencia libre</button></div></div>`:""}
     ${E.laminas.length?`<div class="ced"><div><div id="edGran" class="cgran"></div><div class="sub" style="margin:8px 0">${car?"Arrastra la foto para encuadrarla.":"Las fotos y los textos son de ejemplo."}</div><div class="tira" id="edTira"></div>
       ${ocup?"":`<div class="fila"><button class="btn sec peq" onclick="edMover(-1)" aria-label="Mover lámina a la izquierda">←</button><button class="btn sec peq" onclick="edMover(1)" aria-label="Mover lámina a la derecha">→</button><button class="btn sec peq" onclick="edDuplicarLam()">Duplicar lámina</button><button class="btn sec peq" onclick="edQuitarLam()">Quitar lámina</button></div>`}</div>
     <div class="carta" id="edPanel"></div></div>`:""}
@@ -147,6 +160,7 @@ function edPintar(){
       ${E.analisis.resumen?`<p style="font-size:14px;margin:12px 0 0">${esc(E.analisis.resumen)}</p>`:""}${(E.analisis.no_se_pudo||[]).length?`<p style="font-size:14px"><b>Lo que esta versión no puede imitar:</b> ${E.analisis.no_se_pudo.map(esc).join(" · ")}</p>`:""}</div>`:""}`;
   if(E.laminas.length){edGran();edTira();ocup?$("#edPanel").remove():edPanel();edArrastre()}
 }
+const edDelLink=()=>{const d=new Set((E.fotos||[]).filter(f=>f.link).map(f=>f.archivo));return new Set(E.laminas.flatMap(l=>[l.foto,l.foto2]).filter(a=>d.has(a))).size};
 const edCtx=()=>ctxDe(E,E.marca,E.laminas.length);
 function edGran(){const g=$("#edGran"),w=Math.min(440,g.parentElement.clientWidth);g.innerHTML=mini(edVer(edLam(),E.i),E.i,edCtx(),w);ajustarTodo(g)}
 function edTira(){const t=$("#edTira"),x=t.scrollLeft;t.innerHTML=E.laminas.map((l,i)=>`<button type="button" class="${i===E.i?"sel":""}" aria-label="Lámina ${i+1}" onclick="edIr(${i})">${mini(edVer(l,i),i,edCtx(),104)}</button>`).join("");t.scrollLeft=x;ajustarTodo(t)}
@@ -187,7 +201,7 @@ function edPanel(){
   const fotoCtl=(f,enc,bus,cred,t)=>{const x=l[enc]||{};return`${t?`<label class="l">${t}</label>`:""}<div class="fila"><label class="btn sec peq">Subir foto<input type="file" hidden accept="image/jpeg,image/png,image/webp" onchange="edSubir(this,'${f}')"></label>${l[f]?`<button class="btn sec peq" onclick="edQuitarFoto('${f}')">Quitar</button>`:""}</div>
     <div class="fila" style="margin-top:8px;flex-wrap:nowrap"><input class="i" style="min-width:0" id="q_${f}" aria-label="Buscar foto con licencia libre" value="${esc(l[bus]||"")}" placeholder="Ej.: Yamaha RX 115" onkeydown="if(event.key==='Enter')edBuscar('${f}')"><button class="btn peq" onclick="edBuscar('${f}')">Buscar</button></div><div id="r_${f}"></div>
     ${l[f]?`${[["x","Horizontal",0,100,1,50],["y","Vertical",0,100,1,50],["z","Zoom",1,4,.05,1]].map(([k,n,a,b,p,d])=>`<div class="ctl"><label>${n}</label><input type="range" aria-label="${n}" id="${enc}_${k}" min="${a}" max="${b}" step="${p}" value="${x[k]??d}" oninput="edEnc('${enc}','${k}',+this.value)"></div>`).join("")}${l[cred]?`<div class="sub">Crédito: ${esc(l[cred])}</div>`:""}`:""}`};
-  const otras=E.fotos?.length?`<label class="l">Fotos ya cargadas</label><div class="bank" style="max-height:190px">${E.fotos.map((f,i)=>`<button type="button" aria-label="Usar foto ${i+1}" onclick="edPoner(${i})"><img loading="lazy" src="${urlCar(E.id,f.archivo)}" alt=""></button>`).join("")}</div>`:"";
+  const otras=E.fotos?.length?`<label class="l">Fotos ya cargadas</label><div class="bank" style="max-height:190px">${E.fotos.map((f,i)=>`<button type="button" aria-label="Usar foto ${i+1}" title="${esc(f.credito||f.original||"")}" onclick="edPoner(${i})"><img loading="lazy" src="${urlCar(E.id,f.archivo)}" alt="">${f.link?"Del link":""}</button>`).join("")}</div>`:"";
   $("#edPanel").innerHTML=(car?"":sec("enf","Cómo cuenta este tipo",`<textarea class="i" aria-label="Forma de contar" style="min-height:130px" oninput="E.enfoque=this.value;edSucio()">${esc(E.enfoque)}</textarea><div class="sub" style="margin-top:6px">Tono, gancho y remate. La fábrica lo sigue en cada carrusel de este tipo.</div>`))+`<div class="fila"><h2 style="margin:0">Lámina ${E.i+1} de ${E.laminas.length}</h2><select class="i ml" style="width:auto" aria-label="Tipo de lámina" onchange="edLam().tipo=this.value;edCambio(true);edPanel()">${Object.keys(L.TIPOS).map(t=>`<option value="${t}" ${t===l.tipo?"selected":""}>${L.NOMBRES[t]}</option>`).join("")}</select></div>
     ${sec("txt","Texto",L.TIPOS[l.tipo].map(k=>k==="filas"?filas():campo(k)).join("")+(car?"":`<label class="l" for="edGuia">Qué debe decir esta lámina (guía para la fábrica)</label><textarea class="i" id="edGuia" style="min-height:58px" oninput="edLam().guia=this.value;edSucio()">${esc(l.guia)}</textarea>`))}
     ${car?sec("foto","Foto",fotoCtl("foto","enc","buscar","credito",dob?"Foto de arriba":"")+(dob?fotoCtl("foto2","enc2","buscar2","credito2","Foto de abajo"):"")+otras):""}
@@ -234,6 +248,7 @@ function edArrastre(){
 
 /* acciones */
 async function edIrA(a,d,estado,msg){await edGuardar();await api(a,{id:E.id,...d});E.estado=estado;E.paso="En cola";toast(msg);D=await api("estado");edPintar();scrollTo(0,0)}
+async function edLibres(){if(confirm("¿Cambiar todas las fotos del link? Las del link quedan guardadas por si quieres volver a ponerlas."))await edIrA("car_fotos_libres",{},"cola_ajuste","Buscando fotos libres")}
 async function edPedir(){const t=$("#edPide").value.trim();if(!t)return toast("Escribe qué hay que cambiar");await edIrA(E.modo==="car"?"car_pedir":"plant_pedir",{feedback:t},E.modo==="car"?"cola_ajuste":"pendiente","Ajuste en cola")}
 async function edFinal(){
   const sin=E.laminas.map((l,i)=>{const m=L.limpiar(L.mezclar(E.estilo,l.estilo||{})).foto.modo;return (L.doble(l.tipo)?!l.foto||!l.foto2:m!=="ninguna"&&!l.foto)?i+1:0}).filter(Boolean);

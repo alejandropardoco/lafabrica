@@ -10,6 +10,11 @@ function car_tablas(): void {
   $m = is_sqlite() ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
   db()->exec("CREATE TABLE IF NOT EXISTS plantillas (id VARCHAR(40) PRIMARY KEY, marca_id VARCHAR(40) NOT NULL, pieza VARCHAR(20) NOT NULL DEFAULT 'carrusel', nombre VARCHAR(160) NOT NULL, nota TEXT, estado VARCHAR(20) NOT NULL, spec MEDIUMTEXT, refs MEDIUMTEXT, analisis MEDIUMTEXT, feedback TEXT, version INT NOT NULL DEFAULT 1, uso MEDIUMTEXT, error TEXT, creado VARCHAR(20), actualizado VARCHAR(20))$m");
   db()->exec("CREATE TABLE IF NOT EXISTS piezas (id VARCHAR(40) PRIMARY KEY, marca_id VARCHAR(40) NOT NULL, pieza VARCHAR(20) NOT NULL DEFAULT 'carrusel', plantilla_id VARCHAR(40), tema TEXT NOT NULL, notas TEXT, serie VARCHAR(80), formato VARCHAR(10), estilo MEDIUMTEXT, laminas MEDIUMTEXT, copy_texto MEDIUMTEXT, fuentes MEDIUMTEXT, fotos MEDIUMTEXT, estado VARCHAR(20) NOT NULL, paso VARCHAR(160), feedback TEXT, version INT NOT NULL DEFAULT 0, finales INT NOT NULL DEFAULT 0, drive VARCHAR(255), uso MEDIUMTEXT, error TEXT, creado VARCHAR(20), actualizado VARCHAR(20))$m");
+  if (!ajuste('car_link')) { // v3.6: carruseles desde un link
+    try { db()->query("SELECT link FROM piezas LIMIT 1"); }
+    catch (Throwable $e) { db()->exec("ALTER TABLE piezas ADD COLUMN link TEXT"); }
+    ajuste_set('car_link', true);
+  }
   if (!ajuste('car_semillas')) {
     $hay = db()->query("SELECT COUNT(*) c FROM marcas WHERE id = 'cultura-octano'")->fetch();
     if ((int)$hay['c']) foreach (car_semillas() as $s)
@@ -158,7 +163,7 @@ function fotos_buscar(string $q): array {
 function car_estado(): array {
   car_tablas();
   $p = array_map(fn($r) => filas_json($r, ['spec', 'refs', 'analisis']), db()->query("SELECT id, marca_id, pieza, nombre, nota, estado, spec, refs, analisis, version, error, creado, actualizado FROM plantillas ORDER BY creado DESC LIMIT 100")->fetchAll());
-  $c = db()->query("SELECT id, marca_id, pieza, plantilla_id, tema, formato, serie, estilo, laminas, estado, paso, version, error, creado, actualizado FROM piezas ORDER BY creado DESC LIMIT 60")->fetchAll();
+  $c = db()->query("SELECT id, marca_id, pieza, plantilla_id, tema, link, formato, serie, estilo, laminas, estado, paso, version, error, creado, actualizado FROM piezas ORDER BY creado DESC LIMIT 60")->fetchAll();
   foreach ($c as &$x) { $x = filas_json($x, ['estilo', 'laminas']); $x['total'] = count($x['laminas'] ?: []); $x['portada'] = $x['laminas'][0] ?? null; unset($x['laminas']); }
   return ['plantillas' => $p, 'carruseles' => $c];
 }
@@ -236,11 +241,16 @@ function car_api(string $a): void {
     // ---------------- carruseles ----------------
     case 'car_crear': {
       $p = plantilla((string)($b['plantilla_id'] ?? '')); if ($p['estado'] !== 'aprobada') falla('Primero aprueba esa plantilla');
-      $tema = mb_substr(trim((string)($b['tema'] ?? '')), 0, 1000); if (!$tema) falla('Escribe el tema del carrusel');
+      $tema = mb_substr(trim((string)($b['tema'] ?? '')), 0, 1000);
+      $link = trim((string)($b['link'] ?? ''));
+      if ($link !== '') {
+        if (!preg_match('~^https?://~i', $link)) $link = "https://$link";
+        if (strlen($link) > 2000 || !filter_var(preg_replace('/[^\x21-\x7e]/', '_', $link), FILTER_VALIDATE_URL) || !str_contains((string)parse_url($link, PHP_URL_HOST), '.')) falla('Ese link no está completo. Cópialo desde la barra del navegador.');
+      } elseif (!$tema) falla('Escribe el tema del carrusel');
       $id = uid('c'); $fotos = car_imagenes('fotos', dir_car($id));
       $lam = array_map(fn($l) => array_diff_key($l, ['foto' => 1, 'foto2' => 1, 'credito' => 1, 'credito2' => 1]), laminas_limpias($p['spec']['laminas']));
-      db()->prepare("INSERT INTO piezas (id, marca_id, plantilla_id, tema, notas, serie, formato, estilo, laminas, fotos, estado, paso, creado, actualizado) VALUES (?,?,?,?,?,?,?,?,?,?, 'cola_textos', 'En cola', ?, ?)")
-        ->execute([$id, $p['marca_id'], $p['id'], $tema, mb_substr(trim((string)($b['notas'] ?? '')), 0, 3000), $p['spec']['serie'] ?? '', $p['spec']['formato'], je($p['spec']['estilo'] ?: (object)[]), je($lam), je($fotos), ahora(), ahora()]);
+      db()->prepare("INSERT INTO piezas (id, marca_id, plantilla_id, tema, link, notas, serie, formato, estilo, laminas, fotos, estado, paso, creado, actualizado) VALUES (?,?,?,?,?,?,?,?,?,?,?, 'cola_textos', 'En cola', ?, ?)")
+        ->execute([$id, $p['marca_id'], $p['id'], $tema, $link ?: null, mb_substr(trim((string)($b['notas'] ?? '')), 0, 12000), $p['spec']['serie'] ?? '', $p['spec']['formato'], je($p['spec']['estilo'] ?: (object)[]), je($lam), je($fotos), ahora(), ahora()]);
       out(['ok' => true, 'id' => $id]);
     }
     case 'car_get': out(['carrusel' => pieza($id)]);
@@ -276,6 +286,12 @@ function car_api(string $a): void {
       $editable($id); $t = mb_substr(trim((string)($b['feedback'] ?? '')), 0, 2000); if (!$t) falla('Escribe qué hay que cambiar');
       car_actualizar('piezas', $id, ['estado' => 'cola_ajuste', 'feedback' => $t, 'paso' => 'En cola (ajuste)', 'error' => null]); out(['ok' => true]);
     }
+    case 'car_fotos_libres': { // cambia las fotos que vinieron del link por otras con licencia libre
+      $c = $editable($id); $del = array_column(array_filter($c['fotos'] ?: [], fn($f) => !empty($f['link'])), 'archivo'); $l = $c['laminas']; $n = 0;
+      foreach ($l as &$x) foreach ([['foto', 'credito', 'enc'], ['foto2', 'credito2', 'enc2']] as [$f, $cr, $en]) if (in_array($x[$f] ?? '', $del, true)) { unset($x[$f], $x[$cr], $x[$en]); $n++; }
+      unset($x); if (!$n) falla('Ninguna lámina usa fotos del link');
+      car_actualizar('piezas', $id, ['laminas' => $l, 'estado' => 'cola_ajuste', 'feedback' => '__fotos_libres__', 'paso' => 'En cola (fotos)', 'error' => null]); out(['ok' => true]);
+    }
     case 'car_final': { $editable($id); car_actualizar('piezas', $id, ['estado' => 'cola_final', 'paso' => 'En cola para la versión final', 'error' => null]); out(['ok' => true]); }
     case 'car_reintentar': {
       $c = $editable($id); $a2 = ['textos' => 'cola_textos', 'ajuste' => 'cola_ajuste', 'final' => 'cola_final'][$c['paso']] ?? 'cola_textos';
@@ -297,6 +313,10 @@ function car_api(string $a): void {
       $c = pieza($id); $l = laminas_limpias($b['laminas'] ?? null); if (!$l) falla('Llegó sin láminas');
       car_actualizar('piezas', $id, ['laminas' => $l, 'copy_texto' => (string)($b['copy_texto'] ?? $c['copy_texto']), 'fuentes' => $b['fuentes'] ?? $c['fuentes'], 'feedback' => null, 'error' => null,
         'uso' => sumar_uso($c['uso'], $b['uso'] ?? null, 'textos'), 'estado' => 'revision', 'paso' => 'Esperando tu revisión']);
+      $mas = [];
+      if ($c['tema'] === '' && !empty($b['tema'])) $mas['tema'] = mb_substr(trim((string)$b['tema']), 0, 200);
+      if (!empty($b['fotos']) && is_array($b['fotos'])) $mas['fotos'] = array_merge($c['fotos'] ?: [], array_map(fn($f) => ['archivo' => basename((string)($f['archivo'] ?? '')), 'original' => mb_substr((string)($f['original'] ?? ''), 0, 160), 'credito' => mb_substr((string)($f['credito'] ?? ''), 0, 300), 'link' => true], array_slice(array_values(array_filter($b['fotos'], 'is_array')), 0, 20)));
+      if ($mas) car_actualizar('piezas', $id, $mas);
       ajuste_set('obrero_trabajo', null); out(['ok' => true]);
     }
     case 'obrero_car_final': {

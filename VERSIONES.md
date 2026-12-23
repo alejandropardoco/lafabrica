@@ -1,5 +1,10 @@
 # Versiones
 
+## v3.6 — 2026-12-23
+- Carruseles con link o sin link. Con link, la fábrica lee la página o el video y saca de ahí la información y las fotos; el enfoque es opcional.
+- Las fotos del link van marcadas, con crédito, y un botón las cambia por fotos de licencia libre. Las que no se usan quedan en el editor.
+- Columna nueva `link` en `piezas` (se crea sola). Necesita el obrero 3.6.
+
 ## v3.5 — 2026-12-23
 - Productor de carruseles: tema + tipo → textos investigados y fotos → vista previa → ajustes → PNG finales en Drive (`<marca>/CARRUSELES`) y descarga desde el panel.
 - Tipos de carrusel (hasta 10 por marca), cada uno con sus referentes: de las capturas se saca el diseño y la forma de contar. Se aprueban antes de usarse.
