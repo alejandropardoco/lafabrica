@@ -1,5 +1,11 @@
 # Versiones
 
+## v3.7 — 2026-12-23
+- Los tipos se crean por partes: captura de portada, capturas de internas (hasta 8 diseños) y captura de cierre (opcional). Cada parte copia solo su captura.
+- Se escoge cuántas internas lleva el carrusel o se deja que decida la fábrica. Quien escribe elige el diseño de cada interna.
+- Desde el editor del tipo se cambia una parte o se agregan internas sin rehacer lo demás. Los ajustes de diseño se aplican a una lámina, a las internas o a todas.
+- Los tipos y carruseles anteriores siguen igual. Necesita el obrero 3.7.
+
 ## v3.6 — 2026-12-23
 - Carruseles con link o sin link. Con link, la fábrica lee la página o el video y saca de ahí la información y las fotos; el enfoque es opcional.
 - Las fotos del link van marcadas, con crédito, y un botón las cambia por fotos de licencia libre. Las que no se usan quedan en el editor.

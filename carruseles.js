@@ -32,6 +32,11 @@ document.head.insertAdjacentHTML("beforeend",`<style>${L.CSS}
 .bank{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:10px;max-height:330px;overflow:auto}
 .bank button{all:unset;cursor:pointer;font-size:11px;color:var(--suave);line-height:1.3;overflow:hidden}
 .bank img{width:100%;height:84px;object-fit:cover;border-radius:8px;display:block;background:#8882}
+.partes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.parte{border:1.5px dashed var(--linea);border-radius:12px;padding:14px;min-width:0}.parte .sub{margin:4px 0 10px}
+.parte .mst{display:flex;gap:6px;overflow-x:auto}.parte .mst img{height:120px;border-radius:7px;flex:none;margin-bottom:10px}
+.parte label{position:relative}.parte input[type=file]{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.parte label:focus-within{outline:2px solid var(--azul)}
+@media (max-width:760px){.partes{grid-template-columns:minmax(0,1fr)}}
 .carta details{border-top:1px solid var(--linea);padding:12px 0}.carta details:first-of-type{border-top:0}
 .carta summary{cursor:pointer;font-weight:700}
 .refsg{display:flex;gap:8px;overflow-x:auto}.refsg img{height:210px;border-radius:9px;flex:none}
@@ -68,7 +73,7 @@ function vCarruseles(auto){
     ${P.length?`<div class="seg" role="group" aria-label="De dónde sale la información"><button type="button" id="cSin" onclick="modoLink(false)">Sin link</button><button type="button" id="cCon" onclick="modoLink(true)">Con link</button></div>
     <div id="cLinkCaja"><label class="l" for="cLink">Link</label><input class="i" id="cLink" type="url" inputmode="url" placeholder="Pega una noticia, la página de una moto o un video de YouTube"><div class="sub" style="margin-top:6px">La información y las fotos salen de ahí. Instagram, TikTok y Facebook casi siempre bloquean la lectura.</div></div>
     <label class="l" for="cTema" id="cTemaL"></label><textarea class="i" id="cTema"></textarea>
-    <label class="l">Tipo de carrusel</label><div class="tira" id="cPl">${P.map(p=>`<button type="button" class="${p.id===carPlant?"sel":""}" aria-pressed="${p.id===carPlant}" onclick="elegirPl('${p.id}',this)">${mini(conMuestra(p.spec.laminas[0],0),0,ctxDe({id:p.id,...p.spec},p.marca_id,p.spec.laminas.length),132)}<div style="width:132px;font-size:12.5px;font-weight:700;margin-top:6px">${esc(p.nombre)}</div><div class="sub" style="font-size:11.5px">${p.spec.laminas.length} láminas</div></button>`).join("")}</div>
+    <label class="l">Tipo de carrusel</label><div class="tira" id="cPl">${P.map(p=>`<button type="button" class="${p.id===carPlant?"sel":""}" aria-pressed="${p.id===carPlant}" onclick="elegirPl('${p.id}',this)">${mini(conMuestra(p.spec.laminas[0],0),0,ctxDe({id:p.id,...p.spec},p.marca_id,p.spec.laminas.length),132)}<div style="width:132px;font-size:12.5px;font-weight:700;margin-top:6px">${esc(p.nombre)}</div><div class="sub" style="font-size:11.5px">${cuantasDe(p.spec)}</div></button>`).join("")}</div>
     <div class="grid dos"><div><label class="l" for="cNotas">Notas (opcional)</label><textarea class="i" id="cNotas" placeholder="Datos, enfoque u opinión que debe llevar"></textarea></div>
     <div><label class="l" for="cFotos">Tus fotos (opcional)</label><input class="i" type="file" id="cFotos" accept="image/jpeg,image/png,image/webp" multiple><div class="sub" style="margin-top:6px" id="cFotosN"></div></div></div>
     <button class="btn rojo" style="margin-top:14px" id="cCrear" onclick="crearCar()">Crear vista previa</button>`
@@ -98,27 +103,32 @@ async function crearCar(){
 }
 
 /* ---------- Plantillas: lista y creación ---------- */
+const cuantasDe=s=>s.partes?(s.internas?`${s.internas+1+(s.laminas.some(l=>l.parte==="cierre")?1:0)} láminas`:"láminas según el tema"):`${s.laminas.length} láminas`;
+const opCuantas=v=>`<option value="0">Que decida la fábrica</option>`+[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${n===v?"selected":""}>${n}</option>`).join("");
+const parteCaja=(k,t,d,varias)=>`<div class="parte"><b>${t}</b><div class="sub">${d}</div><div class="mst" id="m_${k}"></div><label class="btn sec peq">${varias?"Subir capturas":"Subir captura"}<input type="file" id="p_${k}" accept="image/jpeg,image/png,image/webp" ${varias?"multiple":""} onchange="parteVer('${k}')"></label></div>`;
+function parteVer(k){$("#m_"+k).innerHTML=[...$("#p_"+k).files].map(f=>{const u=URL.createObjectURL(f);return`<img src="${u}" alt="${esc(f.name)}" onload="window.URL.revokeObjectURL(this.src)">`}).join("")}
 function vPlantillas(auto){
   if(E&&E.modo==="plant")return edSeguir(auto);
-  const f=firma();if(auto&&(f===carFirma||$("#pNom")?.value||$("#pNota")?.value||$("#pRefs")?.files.length))return;carFirma=f;
+  const f=firma();if(auto&&(f===carFirma||$("#pNom")?.value||$("#pNota")?.value||["portada","internas","cierre"].some(k=>$("#p_"+k)?.files.length)))return;carFirma=f;
   const P=D.plantillas.filter(deMarca),m=marcaSel==="todas"?(D.marcas[0]||{}).id:marcaSel;
   $("#v-plantillas").innerHTML=`<div class="carta"><h2>Nuevo tipo de carrusel</h2>
-    <div class="sub">Sube las capturas de un carrusel que te guste, en orden. La fábrica aprende el diseño y la forma de contar, y los aplica con los colores, la letra y el logo de tu marca. Hasta 10 tipos por marca.</div>
+    <div class="sub">Sube por separado la portada, las internas y el cierre. Cada parte copia solo su captura, con los colores, la letra y el logo de tu marca. Pueden ser de cuentas distintas. Hasta 10 tipos por marca.</div>
     <div class="grid dos"><div><label class="l" for="pNom">Nombre</label><input class="i" id="pNom" placeholder="Ej.: Historia, Comedia, Duelo">
       <label class="l" for="pMarca">Marca</label><select class="i" id="pMarca">${D.marcas.map(x=>`<option value="${x.id}" ${x.id===m?"selected":""}>${esc(x.nombre)}</option>`).join("")}</select></div>
-    <div><label class="l" for="pRefs">Capturas (hasta 12)</label><input class="i" type="file" id="pRefs" accept="image/jpeg,image/png,image/webp" multiple>
+    <div><label class="l" for="pCuantas">¿Cuántas internas lleva cada carrusel?</label><select class="i" id="pCuantas">${opCuantas(0)}</select>
       <label class="l" for="pNota">¿Qué te gusta y cómo debe contar?</label><textarea class="i" id="pNota" placeholder="Ej.: la foto grande con el texto abajo; humor de taller, frases cortas y remate en la última"></textarea></div></div>
+    <div class="partes">${parteCaja("portada","Portada","La primera lámina. 1 captura.")}${parteCaja("internas","Internas","Las del medio. Cada captura es un diseño distinto (hasta 8).",true)}${parteCaja("cierre","Cierre (opcional)","La última. Si no la subes, usa el diseño de las internas.")}</div>
     <button class="btn rojo" style="margin-top:14px" id="pCrear" onclick="crearPlant()">Crear tipo</button></div>
     <div class="cgrid" style="margin-top:18px">${P.map(p=>`<div class="carta cc" role="button" tabindex="0" onclick="abrirPlant('${p.id}')" onkeydown="if(event.key==='Enter')abrirPlant('${p.id}')">
       ${p.spec?.laminas?.length?mini(conMuestra(p.spec.laminas[0],0),0,ctxDe({id:p.id,...p.spec},p.marca_id,p.spec.laminas.length),anchoMini()):p.refs?.[0]?`<img src="${urlCar(p.id,p.refs[0].archivo)}" alt="Referente" style="width:178px;max-width:100%;border-radius:10px;opacity:.6">`:""}
-      <h3>${esc(p.nombre)}</h3><div class="fila">${cEstado(p.estado)}<span class="sub">v${p.version}${p.spec?` · ${p.spec.laminas.length} láminas`:""}</span></div></div>`).join("")}</div>`;
+      <h3>${esc(p.nombre)}</h3><div class="fila">${cEstado(p.estado)}<span class="sub">v${p.version}${p.spec?.laminas?.length?` · ${cuantasDe(p.spec)}`:""}</span></div></div>`).join("")}</div>`;
   ajustarTodo($("#v-plantillas"));
 }
 async function crearPlant(){
-  if(!$("#pNom").value.trim())return toast("Ponle un nombre");if(!$("#pRefs").files.length)return toast("Sube al menos una captura");
-  const f=new FormData();f.append("marca_id",$("#pMarca").value);f.append("nombre",$("#pNom").value);f.append("nota",$("#pNota").value);[...$("#pRefs").files].slice(0,12).forEach(x=>f.append("refs[]",x));
+  if(!$("#pNom").value.trim())return toast("Ponle un nombre");if(!$("#p_portada").files.length)return toast("Falta la captura de la portada");if(!$("#p_internas").files.length)return toast("Falta al menos una captura de las internas");if($("#p_internas").files.length>8)return toast("Máximo 8 capturas de internas");
+  const f=new FormData();f.append("marca_id",$("#pMarca").value);f.append("nombre",$("#pNom").value);f.append("nota",$("#pNota").value);f.append("cuantas",$("#pCuantas").value);["portada","internas","cierre"].forEach(k=>[...$("#p_"+k).files].forEach(x=>f.append(k+"[]",x)));
   const b=$("#pCrear");b.disabled=true;b.textContent="Subiendo…";
-  try{await api("plant_crear",f);toast("La fábrica está estudiando el referente");$("#pNom").value=$("#pNota").value="";$("#pRefs").value="";D=await api("estado");carFirma="";vPlantillas()}
+  try{await api("plant_crear",f);toast("La fábrica está estudiando el referente");$("#pNom").value=$("#pNota").value="";["portada","internas","cierre"].forEach(k=>$("#p_"+k).value="");D=await api("estado");carFirma="";vPlantillas()}
   finally{b.disabled=false;b.textContent="Crear tipo"}
 }
 
@@ -127,10 +137,14 @@ async function abrirCar(id){const c=(await api("car_get&id="+id)).carrusel;
   E={modo:"car",id,marca:c.marca_id,estado:c.estado,paso:c.paso,error:c.error,nombre:nomCar(c),link:c.link||"",formato:c.formato,serie:c.serie||"",estilo:c.estilo||{},laminas:c.laminas||[],copy:c.copy_texto||"",fuentes:c.fuentes||[],fotos:c.fotos||[],finales:+c.finales,version:c.version,drive:c.drive,i:0,alc:"una"};
   if(Array.isArray(E.estilo))E.estilo={};carFotos=null;edPintar();scrollTo(0,0)}
 function abrirPlant(id){const p=JSON.parse(JSON.stringify(D.plantillas.find(x=>x.id===id))),s=p.spec||{};
-  E={modo:"plant",id,marca:p.marca_id,estado:p.estado,error:p.error,nombre:p.nombre,formato:s.formato||"4:5",serie:s.serie||"",enfoque:s.enfoque||"",estilo:Array.isArray(s.estilo)?{}:s.estilo||{},laminas:s.laminas||[],refs:p.refs||[],analisis:p.analisis||{},version:p.version,i:0,alc:"todas"};
+  E={modo:"plant",id,marca:p.marca_id,estado:p.estado,error:p.error,nombre:p.nombre,formato:s.formato||"4:5",serie:s.serie||"",enfoque:s.enfoque||"",estilo:Array.isArray(s.estilo)?{}:s.estilo||{},laminas:s.laminas||[],refs:p.refs||[],analisis:p.analisis||{},version:p.version,partes:!!s.partes,internas:+s.internas||0,i:0,alc:s.partes?"una":"todas"};
   edPintar();scrollTo(0,0)}
 async function edCerrar(){await edGuardar();E=null;carFirma="";D=await api("estado");pintar()}
 const edCaja=()=>$(E.modo==="car"?"#v-carruseles":"#v-plantillas");
+/* portada, interna o cierre. En un tipo por partes lo dice la lámina; en un carrusel, el puesto. */
+const edParte=(i=E.i)=>{const l=E.laminas[i]||{},n=E.laminas.length;return E.modo==="plant"&&E.partes?l.parte||"interna":i===0?"portada":i===n-1&&(l.parte==="cierre"||l.tipo==="pregunta")?"cierre":"interna"};
+const edInternas=()=>E.laminas.filter((_,i)=>edParte(i)==="interna");
+const edTitulo=()=>{const p=edParte(),x=edInternas();return p==="portada"?"Portada":p==="cierre"?"Cierre":`Interna ${x.indexOf(edLam())+1} de ${x.length}`};
 const edLam=()=>E.laminas[E.i]||E.laminas[0];
 const edVer=(l,i)=>E.modo==="plant"||["cola_textos","escribiendo"].includes(E.estado)?conMuestra(l,i):l;
 /* Con el editor abierto solo se refresca si la fábrica terminó (o empezó) algo. */
@@ -153,18 +167,27 @@ function edPintar(){
     ${car&&["listo","publicado"].includes(E.estado)&&E.finales?`<div class="carta" style="margin-bottom:14px"><h2>Versión final lista</h2><div class="sub" style="margin-bottom:10px;overflow-wrap:anywhere">${esc(E.drive||"")}</div><div class="fila"><button class="btn peq" onclick="edBajar()">Descargar las ${E.finales}</button>${Array.from({length:E.finales},(_,k)=>`<a class="btn sec peq" style="color:inherit" href="${urlFinal(k+1)}" download>${k+1}</a>`).join("")}</div></div>`:""}
     ${car&&E.link?`<div class="sub" style="margin:-6px 0 14px;overflow-wrap:anywhere">Desde: ${/^https?:\/\//i.test(E.link)?`<a href="${esc(E.link)}" target="_blank" rel="noopener">${esc(E.link)}</a>`:esc(E.link)}</div>`:""}
     ${car&&!ocup&&edDelLink()?`<div class="aviso" style="margin-bottom:14px">${edDelLink()===1?"1 foto viene":edDelLink()+" fotos vienen"} del link. Tienen dueño: antes de publicar, confirma que las puedas usar.<div style="margin-top:8px"><button class="btn sec peq" onclick="edLibres()">Cambiarlas por fotos de licencia libre</button></div></div>`:""}
-    ${E.laminas.length?`<div class="ced"><div><div id="edGran" class="cgran"></div><div class="sub" style="margin:8px 0">${car?"Arrastra la foto para encuadrarla.":"Las fotos y los textos son de ejemplo."}</div><div class="tira" id="edTira"></div>
+    ${E.laminas.length?`<div class="ced"><div><div id="edGran" class="cgran"></div><div class="sub" style="margin:8px 0">${car?"Arrastra la foto para encuadrarla.":E.partes?"Estos son los diseños del tipo, no un carrusel armado. Las fotos y los textos son de ejemplo.":"Las fotos y los textos son de ejemplo."}</div><div class="tira" id="edTira"></div>
       ${ocup?"":`<div class="fila"><button class="btn sec peq" onclick="edMover(-1)" aria-label="Mover lámina a la izquierda">←</button><button class="btn sec peq" onclick="edMover(1)" aria-label="Mover lámina a la derecha">→</button><button class="btn sec peq" onclick="edDuplicarLam()">Duplicar lámina</button><button class="btn sec peq" onclick="edQuitarLam()">Quitar lámina</button></div>`}</div>
     <div class="carta" id="edPanel"></div></div>`:""}
-    ${!car&&E.refs.length?`<div class="carta" style="margin-top:14px"><h2>Referente</h2><div class="refsg">${E.refs.map(r=>`<img src="${urlCar(E.id,r.archivo)}" alt="Captura del referente">`).join("")}</div>
+    ${!car&&E.laminas.length&&!ocup?`<div class="carta" style="margin-top:14px"><h2>Capturas por parte</h2><div class="sub">Cambia una parte y la fábrica rehace solo esa. Después apruebas el tipo otra vez.${E.partes?"":" Si subes internas, este tipo deja de tener láminas fijas y la fábrica escoge entre esos diseños."}</div>
+      <div class="partes">${[["portada","Portada"],["interna","Internas"],["cierre","Cierre"]].map(([k,t])=>{const r=E.refs.filter(x=>x.parte===k);return`<div class="parte"><b>${t}</b><div class="sub">${r.length?"":k==="cierre"&&E.partes?"Usa el diseño de las internas.":"Sin captura propia."}</div><div class="mst">${r.map(x=>`<img src="${urlCar(E.id,x.archivo)}" alt="Captura de ${t.toLowerCase()}">`).join("")}</div><div class="fila">${edBotRef(k,r.length?(k==="interna"?"Cambiar todas":"Cambiar"):"Subir",0)}${k==="interna"&&E.partes?edBotRef(k,"Agregar diseño",1):""}</div></div>`}).join("")}</div>
+      ${E.partes?`<label class="l" for="edCuantas">¿Cuántas internas lleva cada carrusel?</label><select class="i" id="edCuantas" style="max-width:260px" onchange="E.internas=+this.value;edSucio()">${opCuantas(E.internas)}</select>`:""}</div>`:""}
+    ${!car&&E.refs.length?`<div class="carta" style="margin-top:14px"><h2>${E.partes?"Lo que aprendió":"Referente"}</h2><div class="refsg">${(E.partes?[]:E.refs.filter(r=>!r.parte)).map(r=>`<img src="${urlCar(E.id,r.archivo)}" alt="Captura del referente">`).join("")}</div>
       ${E.analisis.resumen?`<p style="font-size:14px;margin:12px 0 0">${esc(E.analisis.resumen)}</p>`:""}${(E.analisis.no_se_pudo||[]).length?`<p style="font-size:14px"><b>Lo que esta versión no puede imitar:</b> ${E.analisis.no_se_pudo.map(esc).join(" · ")}</p>`:""}</div>`:""}`;
   if(E.laminas.length){edGran();edTira();ocup?$("#edPanel").remove():edPanel();edArrastre()}
 }
 const edDelLink=()=>{const d=new Set((E.fotos||[]).filter(f=>f.link).map(f=>f.archivo));return new Set(E.laminas.flatMap(l=>[l.foto,l.foto2]).filter(a=>d.has(a))).size};
+const edBotRef=(k,t,mas)=>`<label class="btn sec peq">${t}<input type="file" aria-label="${t}: ${k}" accept="image/jpeg,image/png,image/webp" ${k==="interna"?"multiple":""} onchange="edRefs(this,'${k}',${mas})"></label>`;
+async function edRefs(inp,parte,mas){
+  const a=[...inp.files];if(!a.length)return;if(a.length>8)return toast("Máximo 8 capturas");
+  if(parte==="interna"&&!mas&&!confirm("¿Cambiar todas las internas por los diseños de estas capturas?")){inp.value="";return}
+  const f=new FormData();f.append("id",E.id);f.append("parte",parte);if(mas)f.append("agregar",1);a.forEach(x=>f.append("capturas[]",x));
+  toast("Subiendo…");await edGuardar();await api("plant_refs",f);D=await api("estado");abrirPlant(E.id);toast("La fábrica está estudiando esa parte")}
 const edCtx=()=>ctxDe(E,E.marca,E.laminas.length);
 function edGran(){const g=$("#edGran"),w=Math.min(440,g.parentElement.clientWidth);g.innerHTML=mini(edVer(edLam(),E.i),E.i,edCtx(),w);ajustarTodo(g)}
 function edTira(){const t=$("#edTira"),x=t.scrollLeft;t.innerHTML=E.laminas.map((l,i)=>`<button type="button" class="${i===E.i?"sel":""}" aria-label="Lámina ${i+1}" onclick="edIr(${i})">${mini(edVer(l,i),i,edCtx(),104)}</button>`).join("");t.scrollLeft=x;ajustarTodo(t)}
-function edIr(i){E.i=i;carFotos=null;edGran();edTira();if($("#edPanel"))edPanel()}
+function edIr(i){E.i=i;if(E.alc==="internas"&&edParte()!=="interna")E.alc="una";carFotos=null;edGran();edTira();if($("#edPanel"))edPanel()}
 let edT1;
 function edCambio(todo){edGran();clearTimeout(edT1);edT1=setTimeout(()=>E&&edTira(),todo?0:250);edSucio()}
 
@@ -173,7 +196,7 @@ let edT2=null,edEnv=Promise.resolve();
 function edSucio(){if($("#edGuardado"))$("#edGuardado").textContent="Guardando…";clearTimeout(edT2);edT2=setTimeout(edGuardar,900)}
 function edGuardar(){
   if(!E||edT2===null)return edEnv;clearTimeout(edT2);edT2=null;const x=E;
-  const d=x.modo==="car"?["car_guardar",{id:x.id,laminas:x.laminas,serie:x.serie,copy_texto:x.copy}]:["plant_guardar",{id:x.id,nombre:x.nombre,spec:{formato:x.formato,serie:x.serie,enfoque:x.enfoque,estilo:x.estilo,laminas:x.laminas}}];
+  const d=x.modo==="car"?["car_guardar",{id:x.id,laminas:x.laminas,serie:x.serie,copy_texto:x.copy}]:["plant_guardar",{id:x.id,nombre:x.nombre,spec:{formato:x.formato,serie:x.serie,enfoque:x.enfoque,estilo:x.estilo,laminas:x.laminas,partes:x.partes,internas:x.internas}}];
   edEnv=edEnv.catch(()=>{}).then(()=>api(d[0],d[1])).then(()=>{if(E===x){if($("#edGuardado")&&edT2===null)$("#edGuardado").textContent="Guardado ✓";if(x.modo==="car"&&x.estado!=="revision"){x.estado="revision";edPintar()}}},e=>{if($("#edGuardado"))$("#edGuardado").textContent="No se guardó";throw e});
   return edEnv;
 }
@@ -184,7 +207,7 @@ const leer=(o,r)=>r.split(".").reduce((x,k)=>x?.[k],o);
 function poner(o,r,v){const k=r.split(".");let x=o;k.slice(0,-1).forEach(p=>{if(!x[p]||typeof x[p]!=="object"||Array.isArray(x[p]))x[p]={};x=x[p]});if(v===undefined)delete x[k.at(-1)];else x[k.at(-1)]=v}
 function edEst(r,v){
   const una=E.alc==="una",pon=l=>{if(!l.estilo||Array.isArray(l.estilo))l.estilo={};poner(l.estilo,r,v)};
-  if(una)pon(edLam());else if(E.modo==="plant"){poner(E.estilo,r,v);E.laminas.forEach(l=>l.estilo&&leer(l.estilo,r)!==undefined&&poner(l.estilo,r,undefined))}else E.laminas.forEach(pon);
+  if(una)pon(edLam());else if(E.alc==="internas")edInternas().forEach(pon);else if(E.modo==="plant"){poner(E.estilo,r,v);E.laminas.forEach(l=>l.estilo&&leer(l.estilo,r)!==undefined&&poner(l.estilo,r,undefined))}else E.laminas.forEach(pon);
   edCambio();
 }
 const edAhora=()=>L.limpiar(L.mezclar(E.estilo,edLam().estilo||{}));
@@ -202,10 +225,10 @@ function edPanel(){
     <div class="fila" style="margin-top:8px;flex-wrap:nowrap"><input class="i" style="min-width:0" id="q_${f}" aria-label="Buscar foto con licencia libre" value="${esc(l[bus]||"")}" placeholder="Ej.: Yamaha RX 115" onkeydown="if(event.key==='Enter')edBuscar('${f}')"><button class="btn peq" onclick="edBuscar('${f}')">Buscar</button></div><div id="r_${f}"></div>
     ${l[f]?`${[["x","Horizontal",0,100,1,50],["y","Vertical",0,100,1,50],["z","Zoom",1,4,.05,1]].map(([k,n,a,b,p,d])=>`<div class="ctl"><label>${n}</label><input type="range" aria-label="${n}" id="${enc}_${k}" min="${a}" max="${b}" step="${p}" value="${x[k]??d}" oninput="edEnc('${enc}','${k}',+this.value)"></div>`).join("")}${l[cred]?`<div class="sub">Crédito: ${esc(l[cred])}</div>`:""}`:""}`};
   const otras=E.fotos?.length?`<label class="l">Fotos ya cargadas</label><div class="bank" style="max-height:190px">${E.fotos.map((f,i)=>`<button type="button" aria-label="Usar foto ${i+1}" title="${esc(f.credito||f.original||"")}" onclick="edPoner(${i})"><img loading="lazy" src="${urlCar(E.id,f.archivo)}" alt="">${f.link?"Del link":""}</button>`).join("")}</div>`:"";
-  $("#edPanel").innerHTML=(car?"":sec("enf","Cómo cuenta este tipo",`<textarea class="i" aria-label="Forma de contar" style="min-height:130px" oninput="E.enfoque=this.value;edSucio()">${esc(E.enfoque)}</textarea><div class="sub" style="margin-top:6px">Tono, gancho y remate. La fábrica lo sigue en cada carrusel de este tipo.</div>`))+`<div class="fila"><h2 style="margin:0">Lámina ${E.i+1} de ${E.laminas.length}</h2><select class="i ml" style="width:auto" aria-label="Tipo de lámina" onchange="edLam().tipo=this.value;edCambio(true);edPanel()">${Object.keys(L.TIPOS).map(t=>`<option value="${t}" ${t===l.tipo?"selected":""}>${L.NOMBRES[t]}</option>`).join("")}</select></div>
+  $("#edPanel").innerHTML=(car?"":sec("enf","Cómo cuenta este tipo",`<textarea class="i" aria-label="Forma de contar" style="min-height:130px" oninput="E.enfoque=this.value;edSucio()">${esc(E.enfoque)}</textarea><div class="sub" style="margin-top:6px">Tono, gancho y remate. La fábrica lo sigue en cada carrusel de este tipo.</div>`))+`<div class="fila"><h2 style="margin:0">${edTitulo()}</h2><select class="i ml" style="width:auto" aria-label="Tipo de lámina" onchange="edLam().tipo=this.value;edCambio(true);edPanel()">${Object.keys(L.TIPOS).map(t=>`<option value="${t}" ${t===l.tipo?"selected":""}>${L.NOMBRES[t]}</option>`).join("")}</select></div>
     ${sec("txt","Texto",L.TIPOS[l.tipo].map(k=>k==="filas"?filas():campo(k)).join("")+(car?"":`<label class="l" for="edGuia">Qué debe decir esta lámina (guía para la fábrica)</label><textarea class="i" id="edGuia" style="min-height:58px" oninput="edLam().guia=this.value;edSucio()">${esc(l.guia)}</textarea>`))}
     ${car?sec("foto","Foto",fotoCtl("foto","enc","buscar","credito",dob?"Foto de arriba":"")+(dob?fotoCtl("foto2","enc2","buscar2","credito2","Foto de abajo"):"")+otras):""}
-    ${sec("dis","Diseño",`<div class="ctl"><span>Aplicar a</span><div class="seg"><button type="button" class="${E.alc==="una"?"on":""}" onclick="E.alc='una';edPanel()">Solo esta lámina</button><button type="button" class="${E.alc==="todas"?"on":""}" onclick="E.alc='todas';edPanel()">Todas</button></div></div>
+    ${sec("dis","Diseño",`<div class="ctl"><span>Aplicar a</span><div class="seg"><button type="button" class="${E.alc==="una"?"on":""}" onclick="E.alc='una';edPanel()">Solo esta lámina</button>${edParte()==="interna"&&edInternas().length>1?`<button type="button" class="${E.alc==="internas"?"on":""}" onclick="E.alc='internas';edPanel()">Todas las internas</button>`:""}<button type="button" class="${E.alc==="todas"?"on":""}" onclick="E.alc='todas';edPanel()">Todas</button></div></div>
       ${cR("titulo.tam","Tamaño del título",28,200,2)}${cR("cuerpo.tam","Tamaño del texto",20,64,1)}${["numero","veredicto"].includes(l.tipo)?cR("cifra.tam","Tamaño de la cifra",60,420,4):""}
       ${dob?"":cS("bloque.pos","Texto",[["arriba","Arriba"],["centro","Centro"],["abajo","Abajo"]])+cS("bloque.alinea","Alineación",[["izq","Izquierda"],["centro","Centrada"]])+cS("bloque.caja","Caja del texto",[["ninguna","Sin caja"],["fondo","Oscura"],["clara","Blanca"],["acento","Acento"]])+cS("foto.modo","Foto",[["fondo","Completa"],["arriba","Arriba"],["abajo","Abajo"],["tarjeta","Enmarcada arriba"],["tarjeta_abajo","Enmarcada abajo"],["ninguna","Sin foto"]])}
       ${!dob&&!["fondo","ninguna"].includes(e.foto.modo)?cR("foto.alto","Alto de la foto",25,75):""}${cS("foto.tono","Color de la foto",[["bn","Blanco y negro"],["color","A color"]])}${cR("foto.brillo","Brillo de la foto",30,130)}
@@ -222,9 +245,10 @@ function edTxt(k,v){edLam()[k]=v;edCambio()}
 function edFila(i,j,v){edLam().filas[i][j]=v;edCambio()}
 function edEnc(enc,k,v){const l=edLam();l[enc]={x:50,y:50,z:1,...l[enc],[k]:v};edCambio()}
 const edCopy=()=>{const c=[...new Set(E.laminas.flatMap(l=>[l.foto&&l.credito,l.foto2&&l.credito2]).filter(Boolean))];return E.copy+(c.length?"\n\nFotos:\n"+c.map(x=>"- "+x).join("\n"):"")};
-function edMover(d){const j=E.i+d;if(j<0||j>=E.laminas.length)return;[E.laminas[E.i],E.laminas[j]]=[E.laminas[j],E.laminas[E.i]];E.i=j;edCambio(true);edPanel()}
-function edDuplicarLam(){if(E.laminas.length>=20)return toast("Máximo 20 láminas");E.laminas.splice(E.i+1,0,JSON.parse(JSON.stringify(edLam())));E.i++;edCambio(true);edPanel()}
-function edQuitarLam(){if(E.laminas.length<2)return toast("Debe quedar al menos una");if(!confirm("¿Quitar esta lámina?"))return;E.laminas.splice(E.i,1);E.i=Math.min(E.i,E.laminas.length-1);edCambio(true);edPanel()}
+function edMover(d){const j=E.i+d;if(j<0||j>=E.laminas.length)return;if(edFijo()&&(edParte()!=="interna"||edParte(j)!=="interna"))return toast("La portada y el cierre no cambian de puesto");[E.laminas[E.i],E.laminas[j]]=[E.laminas[j],E.laminas[E.i]];E.i=j;edCambio(true);edPanel()}
+const edFijo=()=>E.modo==="plant"&&E.partes;
+function edDuplicarLam(){if(edFijo()&&edParte()!=="interna")return toast("Solo se duplican las internas");if(edFijo()&&edInternas().length>=8)return toast("Máximo 8 diseños de internas");if(E.laminas.length>=20)return toast("Máximo 20 láminas");{const c=JSON.parse(JSON.stringify(edLam()));if(c.parte)c.parte="interna";E.laminas.splice(E.i+1,0,c)}E.i++;edCambio(true);edPanel()}
+function edQuitarLam(){if(edFijo()&&(edParte()==="portada"||(edParte()==="interna"&&edInternas().length<2)))return toast("Un tipo necesita portada y al menos una interna");if(E.laminas.length<2)return toast("Debe quedar al menos una");if(!confirm("¿Quitar esta lámina?"))return;E.laminas.splice(E.i,1);E.i=Math.min(E.i,E.laminas.length-1);edCambio(true);edPanel()}
 
 /* fotos */
 const EN={foto:["enc","credito","buscar"],foto2:["enc2","credito2","buscar2"]};

@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 const TIPOS_MAX = 10; // tipos de contenido por marca y por formato (carrusel, reel, historia)
 const CAR_EDITABLE = ['revision', 'listo', 'publicado', 'error'];
-const CAR_CAMPOS = ['tipo', 'nombre', 'guia', 'ante', 'numero', 'titulo', 'cuerpo', 'a', 'b', 'nombre_a', 'nombre_b', 'foto', 'foto2', 'buscar', 'buscar2', 'credito', 'credito2'];
+const PARTES_MAX = ['portada' => 1, 'interna' => 8, 'cierre' => 1]; // capturas por parte de un tipo
+const CAR_CAMPOS = ['parte', 'tipo', 'nombre', 'guia', 'ante', 'numero', 'titulo', 'cuerpo', 'a', 'b', 'nombre_a', 'nombre_b', 'foto', 'foto2', 'buscar', 'buscar2', 'credito', 'credito2'];
 
 function car_tablas(): void {
   $m = is_sqlite() ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
@@ -99,7 +100,11 @@ function laminas_limpias($ls): array {
 function spec_limpia($s): array {
   $s = is_array($s) ? $s : [];
   return ['formato' => in_array($s['formato'] ?? '', ['4:5', '3:4', '1:1', '9:16'], true) ? $s['formato'] : '4:5', 'serie' => mb_substr((string)($s['serie'] ?? ''), 0, 60), 'enfoque' => mb_substr((string)($s['enfoque'] ?? ''), 0, 2500),
-          'estilo' => !empty($s['estilo']) && is_array($s['estilo']) ? $s['estilo'] : (object)[], 'laminas' => laminas_limpias($s['laminas'] ?? [])];
+          'estilo' => !empty($s['estilo']) && is_array($s['estilo']) ? $s['estilo'] : (object)[], 'laminas' => laminas_limpias($s['laminas'] ?? []), 'partes' => !empty($s['partes']), 'internas' => max(0, min(12, (int)($s['internas'] ?? 0)))];
+}
+/** Capturas de una parte del referente (portada, interna o cierre), marcadas para que el obrero las estudie. */
+function car_refs(string $campo, string $parte, string $dir, bool $agrega = false): array {
+  return array_map(fn($r) => $r + ['parte' => $parte, 'nuevo' => true] + ($agrega ? ['agrega' => true] : []), car_imagenes($campo, $dir, PARTES_MAX[$parte]));
 }
 /** Guarda imágenes subidas comprobando que de verdad lo sean. */
 function car_imagenes(string $campo, string $dir, int $max = 12): array {
@@ -184,7 +189,8 @@ function car_siguiente(array $modelos): ?array {
     if (!$c || !$tomar('piezas', $c['id'], $de, $a)) continue;
     $c = pieza($c['id']); ajuste_set('obrero_trabajo', ['tipo' => $tipo, 'id' => $c['id']]);
     $pl = db()->prepare("SELECT nombre, spec FROM plantillas WHERE id = ?"); $pl->execute([$c['plantilla_id']]); $pl = $pl->fetch() ?: [];
-    return ['tipo' => $tipo, 'pieza' => $c, 'enfoque' => ['nombre' => $pl['nombre'] ?? '', 'texto' => json_decode($pl['spec'] ?? '{}', true)['enfoque'] ?? ''], 'marca' => marca($c['marca_id']), 'modelos' => $modelos];
+    $sp = json_decode($pl['spec'] ?? '{}', true) ?: [];
+    return ['tipo' => $tipo, 'pieza' => $c, 'enfoque' => ['nombre' => $pl['nombre'] ?? '', 'texto' => $sp['enfoque'] ?? '', 'partes' => !empty($sp['partes']), 'internas' => (int)($sp['internas'] ?? 0)], 'marca' => marca($c['marca_id']), 'modelos' => $modelos];
   }
   return null;
 }
@@ -211,11 +217,23 @@ function car_api(string $a): void {
       $m = marca((string)($b['marca_id'] ?? '')); $nombre = mb_substr(trim((string)($b['nombre'] ?? '')), 0, 120);
       if (!$nombre) falla('Ponle un nombre al tipo de carrusel');
       tipos_cupo($m['id']);
-      $id = uid('t'); $refs = car_imagenes('refs', dir_car($id));
-      if (!$refs) { borrar_dir(dir_car($id)); falla('Sube al menos una captura del referente (JPG, PNG o WEBP)'); }
-      db()->prepare("INSERT INTO plantillas (id, marca_id, nombre, nota, estado, refs, creado, actualizado) VALUES (?,?,?,?, 'pendiente', ?, ?, ?)")
-        ->execute([$id, $m['id'], $nombre, mb_substr(trim((string)($b['nota'] ?? '')), 0, 2000), je($refs), ahora(), ahora()]);
+      $id = uid('t'); $d = dir_car($id); $po = car_refs('portada', 'portada', $d); $in = car_refs('internas', 'interna', $d); $ci = car_refs('cierre', 'cierre', $d);
+      if (!$po || !$in) { borrar_dir($d); falla(!$po ? 'Falta la captura de la portada (JPG, PNG o WEBP)' : 'Falta al menos una captura de las internas (JPG, PNG o WEBP)'); }
+      db()->prepare("INSERT INTO plantillas (id, marca_id, nombre, nota, estado, spec, refs, creado, actualizado) VALUES (?,?,?,?, 'pendiente', ?, ?, ?, ?)")
+        ->execute([$id, $m['id'], $nombre, mb_substr(trim((string)($b['nota'] ?? '')), 0, 2000), je(spec_limpia(['partes' => true, 'internas' => $b['cuantas'] ?? 0])), je([...$po, ...$in, ...$ci]), ahora(), ahora()]);
       out(['ok' => true, 'id' => $id]);
+    }
+    case 'plant_refs': { // cambia la captura de una parte (o agrega diseños de internas) sin tocar las demás
+      $p = $editableP($id); $parte = (string)($b['parte'] ?? ''); if (!isset(PARTES_MAX[$parte])) falla('Parte desconocida');
+      if (empty($p['spec']['laminas'])) falla('Este tipo todavía no tiene diseño. Créalo de nuevo con su portada y sus internas.');
+      $agrega = $parte === 'interna' && !empty($b['agregar']) && !empty($p['spec']['partes']);
+      $hay = count(array_filter($p['spec']['laminas'], fn($l) => ($l['parte'] ?? '') === 'interna'));
+      if ($agrega && $hay >= PARTES_MAX['interna']) falla('Ya tiene ' . PARTES_MAX['interna'] . ' diseños de internas. Quita uno primero.');
+      $n = car_refs('capturas', $parte, dir_car($id), $agrega); if (!$n) falla('Sube una captura JPG, PNG o WEBP');
+      if ($agrega) $n = array_slice($n, 0, PARTES_MAX['interna'] - $hay);
+      $quedan = [];
+      foreach ($p['refs'] ?: [] as $r) if (($r['parte'] ?? '') !== $parte || $agrega) $quedan[] = $r; else @unlink(dir_car($id) . '/' . basename((string)$r['archivo']));
+      car_actualizar('plantillas', $id, ['refs' => [...$quedan, ...$n], 'estado' => 'pendiente', 'feedback' => null, 'error' => null]); out(['ok' => true]);
     }
     case 'plant_guardar': {
       $p = $editableP($id); $spec = spec_limpia($b['spec'] ?? null);
@@ -230,7 +248,7 @@ function car_api(string $a): void {
     }
     case 'plant_reintentar': { $editableP($id); car_actualizar('plantillas', $id, ['estado' => 'pendiente', 'error' => null]); out(['ok' => true]); }
     case 'plant_duplicar': {
-      $p = plantilla($id); if (empty($p['spec'])) falla('Todavía no hay nada para duplicar'); tipos_cupo($p['marca_id']); $n = uid('t');
+      $p = $editableP($id); if (empty($p['spec']['laminas'])) falla('Todavía no hay nada para duplicar'); tipos_cupo($p['marca_id']); $n = uid('t');
       foreach (glob(dir_car($id) . '/*') as $f) if (is_file($f)) copy($f, dir_car($n) . '/' . basename($f));
       db()->prepare("INSERT INTO plantillas (id, marca_id, nombre, nota, estado, spec, refs, creado, actualizado) VALUES (?,?,?,?, 'borrador', ?, ?, ?, ?)")
         ->execute([$n, $p['marca_id'], mb_substr($p['nombre'], 0, 110) . ' (copia)', $p['nota'], je(spec_limpia($p['spec'])), je($p['refs'] ?: []), ahora(), ahora()]);
@@ -335,7 +353,7 @@ function car_api(string $a): void {
       $p = plantilla($id);
       if (!empty($b['error'])) car_actualizar('plantillas', $id, ['estado' => 'error', 'error' => mb_substr((string)$b['error'], 0, 2000)]);
       else { $s = spec_limpia($b['spec'] ?? null); if (!$s['laminas']) falla('Llegó sin láminas');
-        car_actualizar('plantillas', $id, ['estado' => 'borrador', 'spec' => $s, 'analisis' => $b['analisis'] ?? null, 'feedback' => null, 'error' => null, 'version' => (int)$p['version'] + ($p['spec'] ? 1 : 0), 'uso' => sumar_uso($p['uso'], $b['uso'] ?? null, 'plantilla')]); }
+        car_actualizar('plantillas', $id, ['estado' => 'borrador', 'spec' => $s, 'analisis' => $b['analisis'] ?? null, 'refs' => array_map(fn($r) => array_diff_key($r, ['nuevo' => 1, 'agrega' => 1]), $p['refs'] ?: []), 'feedback' => null, 'error' => null, 'version' => (int)$p['version'] + (!empty($p['spec']['laminas']) ? 1 : 0), 'uso' => sumar_uso($p['uso'], $b['uso'] ?? null, 'plantilla')]); }
       ajuste_set('obrero_trabajo', null); out(['ok' => true]);
     }
   }
