@@ -205,8 +205,8 @@ function elem_accion(string $a, array $b): void {
 /** Lo que viaja en cada "estado" (liviano). */
 function car_estado(): array {
   car_tablas();
-  $p = array_map(fn($r) => filas_json($r, ['spec', 'refs', 'analisis']), db()->query("SELECT id, marca_id, pilar, pieza, nombre, nota, estado, spec, refs, analisis, version, error, creado, actualizado FROM plantillas ORDER BY creado DESC LIMIT 300")->fetchAll());
-  $c = db()->query("SELECT id, marca_id, pilar, pieza, plantilla_id, tema, link, formato, serie, estilo, laminas, estado, paso, version, error, creado, actualizado FROM piezas ORDER BY creado DESC LIMIT 60")->fetchAll();
+  $p = array_map(fn($r) => filas_json($r, ['spec', 'refs', 'analisis']), db()->query("SELECT id, marca_id, pilar, pieza, nombre, nota, estado, spec, refs, analisis, version, error, creado, actualizado FROM plantillas WHERE " . sql_marcas() . " ORDER BY creado DESC LIMIT 300")->fetchAll());
+  $c = db()->query("SELECT id, marca_id, pilar, pieza, plantilla_id, tema, link, formato, serie, estilo, laminas, estado, paso, version, error, creado, actualizado FROM piezas WHERE " . sql_marcas() . " ORDER BY creado DESC LIMIT 60")->fetchAll();
   foreach ($c as &$x) { $x = filas_json($x, ['estilo', 'laminas']); $x['total'] = count($x['laminas'] ?: []); $x['portada'] = $x['laminas'][0] ?? null; unset($x['laminas']); }
   return ['plantillas' => $p, 'carruseles' => $c];
 }

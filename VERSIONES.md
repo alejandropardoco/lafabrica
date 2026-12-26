@@ -1,5 +1,10 @@
 # Versiones
 
+## v3.12.0 — 2026-12-26
+- Usuarios en Ajustes: cada uno con su nivel (Solo ver, Revisor, Editor o Administrador) y las marcas que puede ver. Los usuarios que ya existían siguen como administradores.
+- El permiso se comprueba en el servidor en cada pedido (`app/permisos.php`). Una acción nueva que no se anote ahí queda solo para administradores.
+- Cambiar la contraseña de alguien cierra sus sesiones abiertas. Nadie se puede quitar ni bajar de nivel a sí mismo.
+
 ## v3.11.2 — 2026-12-26
 - Cultura Octano: sale el diseño Póster de Bandera a cuadros, que sigue con Noticia y Colección. Copia en `ajustes.respaldo_poster_co`.
 

@@ -5,6 +5,7 @@ header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noai, noimageai')
 require __DIR__ . '/app/db.php';
 require __DIR__ . '/app/carruseles.php';
 require __DIR__ . '/app/perfiles.php';
+require __DIR__ . '/app/permisos.php';
 
 session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 30, 'httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
 session_name('lafabrica');
@@ -30,11 +31,13 @@ function body(): array {
   return $b;
 }
 function yo(): array {
+  static $yo = null; if ($yo) return $yo;
   if (empty($_SESSION['uid'])) falla('Sesión cerrada', 401);
-  $st = db()->prepare("SELECT id, nombre, usuario, rol FROM usuarios WHERE id = ?"); $st->execute([$_SESSION['uid']]);
-  $u = $st->fetch();
-  if (!$u) { session_destroy(); falla('Sesión cerrada', 401); }
-  return $u;
+  $st = db()->prepare("SELECT id, nombre, usuario, rol, marcas, pass_hash FROM usuarios WHERE id = ?"); $st->execute([$_SESSION['uid']]);
+  $u = $st->fetch(); $_SESSION['clave'] ??= $u ? sha1($u['pass_hash']) : '';
+  if (!$u || $_SESSION['clave'] !== sha1($u['pass_hash'])) { session_destroy(); falla('Sesión cerrada', 401); } // si le cambian la contraseña, sale de todos lados
+  unset($u['pass_hash']); $u = filas_json($u, ['marcas']); $u['marcas'] = $u['marcas'] ?: []; $u['nivel'] = nivel($u);
+  return $yo = $u;
 }
 function es_obrero(): void {
   $t = $_SERVER['HTTP_X_OBRERO'] ?? '';
@@ -231,6 +234,8 @@ function repo_datos(string $url): array {
 $a = $_GET['a'] ?? '';
 try {
   if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); perfiles_co_ficha(); perfiles_co_logos(); perfiles_co_formatos(); perfiles_montajes(); perfiles_co_cartas(); perfiles_co_sin_poster(); }
+  permiso_revisar($a);
+  usuarios_api($a);
   car_api($a);
   switch ($a) {
     // ---------------- sesión ----------------
@@ -240,7 +245,7 @@ try {
       $u = $st->fetch();
       if (!$u || !password_verify((string)($b['pass'] ?? ''), $u['pass_hash'])) { sleep(1); falla('Usuario o contraseña incorrectos', 401); }
       session_regenerate_id(true);
-      $_SESSION['uid'] = $u['id'];
+      $_SESSION['uid'] = $u['id']; $_SESSION['clave'] = sha1($u['pass_hash']);
       out(['ok' => true]);
     }
     case 'logout': session_destroy(); out(['ok' => true]);
@@ -249,11 +254,11 @@ try {
     // ---------------- panel ----------------
     case 'estado': {
       $u = yo();
-      $marcas = array_map(fn($m) => filas_json($m, ['kit']), db()->query("SELECT * FROM marcas WHERE activo = 1 ORDER BY orden, nombre")->fetchAll());
-      $videos = array_map(fn($v) => filas_json($v, ['publicar', 'uso']), db()->query("SELECT " . LIGERO . " FROM videos ORDER BY creado DESC LIMIT 400")->fetchAll());
+      $marcas = array_map(fn($m) => filas_json($m, ['kit']), db()->query("SELECT * FROM marcas WHERE activo = 1 AND " . sql_marcas('id') . " ORDER BY orden, nombre")->fetchAll());
+      $videos = array_map(fn($v) => filas_json($v, ['publicar', 'uso']), db()->query("SELECT " . LIGERO . " FROM videos WHERE " . sql_marcas() . " ORDER BY creado DESC LIMIT 400")->fetchAll());
       foreach ($videos as &$v) { $v['miniatura'] = is_file(dir_video($v['id']) . '/miniatura.jpg'); }
       unset($v);
-      $sol = array_map(fn($s) => filas_json($s, ['resultado', 'uso']), db()->query("SELECT * FROM solicitudes ORDER BY creado DESC LIMIT 80")->fetchAll());
+      $sol = array_map(fn($s) => filas_json($s, ['resultado', 'uso']), db()->query("SELECT * FROM solicitudes WHERE " . sql_marcas() . " ORDER BY creado DESC LIMIT 80")->fetchAll());
       $conFeed = []; // las señales pesan: solo viaja el feed más reciente de cada marca
       foreach ($sol as &$s) {
         if (empty($s['resultado']['senales'])) continue;
@@ -261,11 +266,12 @@ try {
       }
       unset($s);
       $visto = ajuste('obrero_visto');
-      $refs = array_map(fn($r) => filas_json($r, ['analisis']), db()->query("SELECT id, marca_id, pilar, tipo, url, archivo, nota, estado, analisis, error, creado FROM referencias ORDER BY creado DESC LIMIT 200")->fetchAll());
-      out(car_estado() + [
+      $refs = array_map(fn($r) => filas_json($r, ['analisis']), db()->query("SELECT id, marca_id, pilar, tipo, url, archivo, nota, estado, analisis, error, creado FROM referencias WHERE " . sql_marcas() . " ORDER BY creado DESC LIMIT 200")->fetchAll());
+      $mias = fn($x) => array_filter($x ?: [], fn($k) => puede_marca($u, (string)$k), ARRAY_FILTER_USE_KEY) ?: (object)[];
+      out(car_estado() + ($u['nivel'] === 4 ? ['usuarios' => usuarios_lista()] : []) + [
         'yo' => $u, 'version' => APP_VERSION, 'marcas' => $marcas, 'videos' => $videos, 'solicitudes' => $sol, 'referencias' => $refs,
-        'obrero' => ['visto' => $visto, 'conectado' => $visto && (time() - strtotime($visto)) < 90, 'trabajo' => ajuste('obrero_trabajo')],
-        'ocultos' => ajuste('ocultos', []) ?: (object)[], 'radar' => ajuste('radar', []) ?: (object)[], 'repo' => (repo_tabla() ?? db()->query("SELECT * FROM repositorio ORDER BY creado DESC LIMIT 200")->fetchAll()),
+        'obrero' => ['visto' => $visto, 'conectado' => $visto && (time() - strtotime($visto)) < 90, 'trabajo' => $u['nivel'] === 4 ? ajuste('obrero_trabajo') : (bool)ajuste('obrero_trabajo')],
+        'ocultos' => $mias(ajuste('ocultos', [])), 'radar' => $mias(ajuste('radar', [])), 'repo' => (repo_tabla() ?? db()->query("SELECT * FROM repositorio WHERE " . sql_marcas() . " ORDER BY creado DESC LIMIT 200")->fetchAll()),
         'ajustes' => ['modelos' => ajuste('modelos'), 'revision_final' => ajuste('revision_final', true)],
       ]);
     }
@@ -299,8 +305,9 @@ try {
     case 'video_aprobar': {
       yo(); $b = body(); $v = video((string)$b['id']);
       $c = ['estado' => 'cola_render', 'paso' => 'En cola para render', 'progreso' => 0, 'error' => null];
-      if (!empty($b['guion'])) $c['guion'] = $b['guion'];
-      if (!empty($b['publicar'])) $c['publicar'] = $b['publicar'];
+      $edita = yo()['nivel'] >= 3; // el revisor aprueba, pero no cambia el texto
+      if ($edita && !empty($b['guion'])) $c['guion'] = $b['guion'];
+      if ($edita && !empty($b['publicar'])) $c['publicar'] = $b['publicar'];
       actualizar_video($v['id'], $c);
       out(['ok' => true]);
     }
@@ -549,7 +556,8 @@ try {
       if (strlen((string)($b['nueva'] ?? '')) < 8) falla('Mínimo 8 caracteres');
       $st = db()->prepare("SELECT pass_hash FROM usuarios WHERE id = ?"); $st->execute([$u['id']]);
       if (!password_verify((string)($b['actual'] ?? ''), $st->fetch()['pass_hash'])) falla('La contraseña actual no es correcta');
-      db()->prepare("UPDATE usuarios SET pass_hash = ? WHERE id = ?")->execute([password_hash((string)$b['nueva'], PASSWORD_DEFAULT), $u['id']]);
+      db()->prepare("UPDATE usuarios SET pass_hash = ? WHERE id = ?")->execute([$h = password_hash((string)$b['nueva'], PASSWORD_DEFAULT), $u['id']]);
+      $_SESSION['clave'] = sha1($h);
       out(['ok' => true]);
     }
     case 'archivo': {

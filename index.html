@@ -39,6 +39,7 @@ a{color:var(--rojo)}
   background:color-mix(in srgb, var(--papel) 85%, transparent);backdrop-filter:blur(6px);z-index:30}
 .lateral .logo{margin:2px 10px 26px}
 .nav button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;font-weight:600;color:var(--suave)}
+.nav button[hidden]{display:none}
 .nav button:hover{background:color-mix(in srgb, var(--tinta) 5%, transparent);color:var(--tinta)}
 .nav button.activo{background:var(--tinta);color:var(--papel)}
 .nav .n{margin-left:auto;font-size:12px;font-weight:800;background:var(--rojo);color:#fff;border-radius:99px;padding:1px 8px}
@@ -177,7 +178,7 @@ textarea.i{min-height:84px;resize:vertical;line-height:1.45}
 </head>
 <body>
 <div id="raiz"></div>
-<script src="laminas.js?v=3.11.2"></script>
+<script src="laminas.js?v=3.12.0"></script>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -254,13 +255,17 @@ async function ir(v){if(typeof E!=="undefined"&&E){try{await edGuardar()}catch(e
 async function salir(){await api("logout",{});location.reload()}
 
 async function cargar(auto){D=await api("estado");pintar(auto)}
+/* Lo que cada nivel puede: 1 ver, 2 revisar, 3 editar, 4 administrar. El servidor lo vuelve a comprobar. */
+const puede=n=>(D?.yo?.nivel||0)>=n;
+const entra=v=>puede({crear:3,ideas:3,repo:3,marcas:4,plantillas:4}[v]||1);
 const deMarca=x=>marcaSel==="todas"||x.marca_id===marcaSel;
 
 function pintar(auto){
   if(!D)return;
+  document.body.dataset.nivel=D.yo.nivel;if(!entra(vista))vista="inicio";if(marcaSel!=="todas"&&!D.marcas.some(m=>m.id===marcaSel))marcaSel="todas";
   const formulario=["crear","marcas","ajustes"].includes(vista),menu=PADRE[vista]||vista;
   document.querySelectorAll(".vista").forEach(s=>s.classList.toggle("on",s.id==="v-"+vista));
-  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("activo",b.dataset.v===menu));
+  document.querySelectorAll("#nav button").forEach(b=>{b.classList.toggle("activo",b.dataset.v===menu);b.hidden=!entra(b.dataset.v)});
   $("#tit").textContent=TIT[vista];
   $("#ver").textContent="Versión "+D.version;
   const o=D.obrero, t=o.trabajo;
@@ -285,14 +290,14 @@ function pintar(auto){
 function porAtender(f){
   const v=D.videos.filter(x=>f(x)&&["revision","listo","error"].includes(x.estado)).map(x=>({...x,t:titulo(x),q:"Reel",a:`abrir('${x.id}')`,e:`<span class="estado e-${x.estado}">${ESTADOS[x.estado]}</span>`}));
   const c=D.carruseles.filter(x=>f(x)&&["revision","listo","error"].includes(x.estado)).map(x=>({...x,t:nomCar(x),q:"Carrusel",a:`abrirCar('${x.id}')`,e:cEstado(x.estado)}));
-  const p=D.plantillas.filter(x=>f(x)&&["borrador","error"].includes(x.estado)).map(x=>({...x,estado:x.estado==="borrador"?"revision":x.estado,t:x.nombre,q:"Tipo de carrusel",a:`abrirPlant('${x.id}')`,e:cEstado(x.estado)}));
+  const p=D.plantillas.filter(x=>puede(4)&&f(x)&&["borrador","error"].includes(x.estado)).map(x=>({...x,estado:x.estado==="borrador"?"revision":x.estado,t:x.nombre,q:"Tipo de carrusel",a:`abrirPlant('${x.id}')`,e:cEstado(x.estado)}));
   const o={error:0,revision:1,listo:2};return[...v,...c,...p].sort((a,b)=>o[a.estado]-o[b.estado]||String(b.actualizado||b.creado).localeCompare(String(a.actualizado||a.creado)));
 }
 function vInicio(){
   const A=porAtender(deMarca),semana=Date.now()-7*864e5,P=[...D.videos,...D.carruseles].filter(deMarca);
   const curso=[...D.videos.filter(v=>["escribiendo","renderizando","cola_guion","cola_render"].includes(v.estado)).map(v=>({...v,t:titulo(v),a:`abrir('${v.id}')`,e:`<span class="estado e-${v.estado}">${ESTADOS[v.estado]}</span>`})),
     ...D.carruseles.filter(c=>OCUPADO.includes(c.estado)).map(c=>({...c,t:nomCar(c),a:`abrirCar('${c.id}')`,e:cEstado(c.estado)})),
-    ...D.plantillas.filter(c=>OCUPADO.includes(c.estado)).map(c=>({...c,t:c.nombre,paso:"Tipo de carrusel",a:`abrirPlant('${c.id}')`,e:cEstado(c.estado)}))].filter(deMarca);
+    ...D.plantillas.filter(c=>puede(4)&&OCUPADO.includes(c.estado)).map(c=>({...c,t:c.nombre,paso:"Tipo de carrusel",a:`abrirPlant('${c.id}')`,e:cEstado(c.estado)}))].filter(deMarca);
   const pub=P.filter(x=>x.estado==="publicado"&&new Date(String(x.publicado_el||x.actualizado).replace(" ","T"))>semana).length;
   const kpi=(n,t,r)=>`<div class="carta kpi ${r?"rojo":""}"><div class="n">${n}</div><div class="l">${t}</div></div>`;
   const fila=(x,m)=>`<div class="it" role="button" tabindex="0" onclick="${x.a}" onkeydown="if(event.key==='Enter')this.click()"><span class="mdot" style="background:${marcaDe(x.marca_id).color}"></span><div style="flex:1;min-width:0"><div class="t">${esc(x.t)}</div><div class="sub">${m}</div></div>${x.e}</div>`;
@@ -520,9 +525,9 @@ function pintarDetalle(){
     if(!g){cuerpo=`<div class="vacio">${v.estado==="error"?"Falló antes de tener guion.":"Claude está investigando y escribiendo… (paso: "+esc(v.paso||"")+")"}</div>`}
     else{
       if(!edit)edit=JSON.parse(JSON.stringify({guion:g,publicar:v.publicar||{}}));
-      const E=edit.guion, puedeEditar=["revision","listo","publicado","error"].includes(v.estado);
+      const E=edit.guion, puedeEditar=puede(3)&&["revision","listo","publicado","error"].includes(v.estado);
       const pal=E.escenas.reduce((a,e)=>a+(e.voz||"").split(/\s+/).filter(Boolean).length,0);
-      cuerpo=`${v.estado==="revision"?`<div class="aviso" style="margin-bottom:12px"><b>Revisa y aprueba.</b> Puedes editar el texto aquí mismo, o pedir cambios y Claude lo reescribe.</div>`:""}
+      cuerpo=`${v.estado==="revision"?`<div class="aviso" style="margin-bottom:12px">${puede(3)?"<b>Revisa y aprueba.</b> Puedes editar el texto aquí mismo, o pedir cambios y Claude lo reescribe.":puede(2)?"<b>Revisa y aprueba,</b> o pide cambios y Claude lo reescribe.":"Este guion está en revisión."}</div>`:""}
       ${v.estado==="error"&&v.error?`<div class="aviso" style="margin-bottom:12px"><b>No se pudo armar:</b> ${esc(v.error)}</div>`:""}
       ${v.feedback?`<div class="aviso" style="margin-bottom:12px">Correcciones pedidas: ${esc(v.feedback)}</div>`:""}
       <div class="fila sub" style="margin-bottom:10px">${E.montaje?nomMontaje(E.montaje)+" · ":""}${pal?`${pal} palabras · ≈ ${Math.round(pal/2.6)} s de voz · ${E.escenas.length} escenas`:"sin voz"}</div>
@@ -582,7 +587,11 @@ async function borrarVideo(){if(!confirm("¿Borrar este video del panel? (El arc
 let codigo=null;
 function vAjustes(){
   const mo=D.ajustes.modelos||{};const sel=(k)=>`<select class="i" onchange="guardarModelo('${k}',this.value)">${[["haiku","Haiku · rápido y barato"],["sonnet","Sonnet · equilibrado"],["opus","Opus · el mejor, gasta más"]].map(([v,t])=>`<option value="${v}" ${mo[k]===v?"selected":""}>${t}</option>`).join("")}</select>`;
-  $("#v-ajustes").innerHTML=`<div class="grid dos">
+  const propio=`<div class="carta"><h2>Apariencia</h2><label class="sw"><input type="checkbox" ${document.documentElement.dataset.tema==="oscuro"?"checked":""} onchange="tema(this.checked)"><i></i>Modo oscuro</label></div>
+    <div class="carta"><h2>Contraseña</h2><input class="i" id="pA" type="password" placeholder="Actual"><input class="i" id="pN" type="password" placeholder="Nueva (8+)" style="margin-top:8px">
+      <button class="btn sec" style="margin-top:8px" onclick="api('pass',{actual:$('#pA').value,nueva:$('#pN').value}).then(()=>toast('Contraseña cambiada'))">Cambiar</button></div>`;
+  if(!puede(4)){$("#v-ajustes").innerHTML=`<div class="grid dos">${propio}</div>`;return}
+  $("#v-ajustes").innerHTML=`<div class="carta" id="usCaja" style="margin-bottom:14px"></div><div class="grid dos">
   <div class="carta"><h2>Claude (tu plan Pro)</h2><div class="sub">Modelo más barato = rinden más videos por semana.</div>
     <label class="l">Para ideas</label>${sel("ideas")}<label class="l">Para investigar y escribir guiones</label>${sel("guion")}<label class="l">Para la revisión final del video</label>${sel("revision")}
     <label class="sw" style="margin-top:16px"><input type="checkbox" ${D.ajustes.revision_final?"checked":""} onchange="api('ajustes',{revision_final:this.checked}).then(cargar)"><i></i>Revisión final: Claude mira el video terminado</label></div>
@@ -590,10 +599,9 @@ function vAjustes(){
     <div class="carta"><h2>Obrero (tu PC)</h2><div class="sub" style="margin-bottom:10px">${D.obrero.conectado?"Conectado ✔":"Desconectado"}${D.obrero.visto?" · último contacto "+hace(D.obrero.visto):""}</div>
       ${codigo?`<label class="l">Dirección</label><div class="cp"><pre>${esc(codigo.url)}</pre></div><label class="l">Código</label><div class="cp"><pre>${esc(codigo.codigo)}</pre><button class="btn peq" onclick="copiar('${codigo.codigo}')">Copiar</button></div>
       <button class="btn sec peq" onclick="verCodigo(true)">Generar código nuevo</button>`:`<button class="btn sec" onclick="verCodigo(false)">Ver código de conexión</button>`}</div>
-    <div class="carta"><h2>Apariencia</h2><label class="sw"><input type="checkbox" ${document.documentElement.dataset.tema==="oscuro"?"checked":""} onchange="tema(this.checked)"><i></i>Modo oscuro</label></div>
-    <div class="carta"><h2>Contraseña</h2><input class="i" id="pA" type="password" placeholder="Actual"><input class="i" id="pN" type="password" placeholder="Nueva (8+)" style="margin-top:8px">
-      <button class="btn sec" style="margin-top:8px" onclick="api('pass',{actual:$('#pA').value,nueva:$('#pN').value}).then(()=>toast('Contraseña cambiada'))">Cambiar</button></div>
+    ${propio}
   </div></div>`;
+  pintarUsuarios();
 }
 async function guardarModelo(k,v){const mo={...(D.ajustes.modelos||{}),[k]:v};await api("ajustes",{modelos:mo});toast("Guardado");cargar()}
 async function verCodigo(nuevo){if(nuevo&&!confirm("El obrero actual dejará de funcionar hasta que le pongas el código nuevo. ¿Seguir?"))return;codigo=await api("obrero_codigo",{nuevo});vAjustes()}
@@ -607,10 +615,11 @@ async function arrancar(){
   setInterval(()=>{if(!document.hidden)cargar(true).catch(()=>{})},4000);
 }
 </script>
-<script src="carruseles.js?v=3.11.2"></script>
-<script src="marca.js?v=3.11.2"></script>
-<script src="perfiles.js?v=3.11.2"></script>
-<script src="crear.js?v=3.11.2"></script>
+<script src="carruseles.js?v=3.12.0"></script>
+<script src="marca.js?v=3.12.0"></script>
+<script src="perfiles.js?v=3.12.0"></script>
+<script src="crear.js?v=3.12.0"></script>
+<script src="usuarios.js?v=3.12.0"></script>
 <script>arrancar();</script>
 </body>
 </html>
