@@ -1,5 +1,8 @@
 # Versiones
 
+## v3.9.1 — 2026-12-25
+- El símbolo de cada marca sale junto a su nombre en los botones de marca (Crear, Inicio, Ideas y Piezas). Van en `iconos/`; una marca nueva usa su logo principal.
+
 ## v3.9 — 2026-12-25
 - Todo cuelga de Marca → Pilar → Formato (carrusel, reel, historia). Lo que se deja vacío se hereda de arriba.
 - Menú de 6: Inicio, Crear, Ideas, Piezas, Marcas y Ajustes. Crear reúne carrusel, reel y guion para grabar; Piezas reúne todo lo hecho, con filtro por pilar.
