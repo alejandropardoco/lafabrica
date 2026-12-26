@@ -1,0 +1,196 @@
+[
+ {
+  "id": "lo-nuevo",
+  "nombre": "Lo nuevo",
+  "descripcion": "Lanzamientos, precios, motos que llegan a Colombia y eventos de marca.",
+  "para_que": "Que nos sigan para enterarse primero.",
+  "regla": "Más noticia, más wow; el dato fuerte va en la portada.",
+  "ganchos": [
+   "Llegó a Colombia la SRT 450 RX: 44 hp y este es su precio"
+  ],
+  "montajes": [
+   "titular"
+  ],
+  "modo": "fabrica",
+  "notas": {
+   "reel": "Reel corto de «llegó».",
+   "carrusel": "Carrusel con ficha: hp, cilindraje y precio."
+  }
+ },
+ {
+  "id": "la-prueba",
+  "nombre": "La prueba",
+  "descripcion": "Reseñas de motos y equipo, más el detrás de cámara de cada prueba.",
+  "para_que": "Credibilidad; aquí SoyMotero demuestra que sabe.",
+  "regla": "Lo bueno y lo que se puede mejorar, siempre con respeto por la marca.",
+  "ganchos": [
+   "3 cosas que nadie te dice de la ATR 200 híbrida",
+   "Así se prepara una prueba de SoyMotero"
+  ],
+  "montajes": [],
+  "modo": "grabar",
+  "notas": {
+   "reel": "Con vocero y la moto detenida, o prueba en pista cerrada. Solo impresiones reales de una prueba hecha.",
+   "carrusel": ""
+  }
+ },
+ {
+  "id": "cual-me-compro",
+  "nombre": "¿Cuál me compro?",
+  "descripcion": "Recomendamos UNA sola moto o producto para un perfil o necesidad concreta.",
+  "para_que": "Que lo guarden y se lo manden a quien está por comprar.",
+  "regla": "Primero el perfil y después la moto; el que se identifica comenta «¡soy yo!».",
+  "ganchos": [
+   "¿Haces domicilios y tienes 8 millones? Esta es tu moto"
+  ],
+  "montajes": [
+   "narrado"
+  ],
+  "modo": "fabrica",
+  "notas": {
+   "reel": "Reel directo.",
+   "carrusel": "Perfil → recomendación → por qué → precio."
+  }
+ },
+ {
+  "id": "vs",
+  "nombre": "Vs.",
+  "descripcion": "Comparación cara a cara: motos, cascos, estilos, llantas, eléctrica contra gasolina.",
+  "para_que": "Comentarios; cada quien defiende su bando.",
+  "regla": "Nunca humillar a una marca; el ganador depende del perfil y se cierra con «¿tú cuál escoges?».",
+  "ganchos": [
+   "NS 200 vs. Gixxer 250: ¿cuál te rinde más?"
+  ],
+  "montajes": [
+   "versus"
+  ],
+  "modo": "fabrica",
+  "notas": {
+   "reel": "Pantalla dividida y los datos uno por uno.",
+   "carrusel": ""
+  }
+ },
+ {
+  "id": "el-experto",
+  "nombre": "El experto",
+  "descripcion": "Tips de mantenimiento, taller y manejo explicados por un mecánico o instructor.",
+  "para_que": "Que lo guarden; contenido útil que no se vence.",
+  "regla": "Un solo tip por pieza, explicado como para un niño.",
+  "ganchos": [
+   "¿Cada cuánto se cambia la cadena?"
+  ],
+  "montajes": [],
+  "modo": "grabar",
+  "notas": {
+   "reel": "Con vocero en el taller y la moto detenida.",
+   "carrusel": ""
+  }
+ },
+ {
+  "id": "mundo-electrico",
+  "nombre": "Mundo Eléctrico",
+  "descripcion": "Motos eléctricas e híbridas, autonomía, carga, costos, incentivos y normas.",
+  "para_que": "Ser EL medio de las eléctricas mientras nadie más lo cubre.",
+  "regla": "Sin pelear con la gasolina; se explica, no se evangeliza.",
+  "ganchos": [
+   "¿Una eléctrica sí te sale más barata? Hicimos las cuentas"
+  ],
+  "montajes": [
+   "explicado"
+  ],
+  "modo": "fabrica",
+  "notas": {
+   "reel": "Reel de novedad; si es la prueba de una moto, la graba una persona. Las cuentas muestran de dónde salen.",
+   "carrusel": "Carrusel educativo. Las cuentas muestran de dónde salen."
+  }
+ },
+ {
+  "id": "soymotera",
+  "nombre": "#SoyMotera",
+  "descripcion": "Mujeres moteras hablándoles a mujeres moteras: experiencias, dudas, equipo para ellas, motos según la estatura.",
+  "para_que": "Abrir una audiencia que casi nadie atiende y que comparte mucho entre amigas.",
+  "regla": "La voz siempre es de una mujer motera real, nunca la de la marca.",
+  "ganchos": [
+   "Mido 1,55: estas motos me quedan"
+  ],
+  "montajes": [],
+  "modo": "grabar",
+  "notas": {
+   "reel": "Con vocera motera. No se inventan testimonios ni se usa una voz generada.",
+   "carrusel": ""
+  }
+ },
+ {
+  "id": "esto-no-lo-sabias",
+  "nombre": "Esto no lo sabías",
+  "descripcion": "Datos curiosos, historia de las motos, «un día como hoy» y récords.",
+  "para_que": "Que lo compartan para quedar como el que sabe en su grupo.",
+  "regla": "El dato tiene que sorprender en la primera línea.",
+  "ganchos": [
+   "¿Por qué las motos japonesas dominaron Colombia?"
+  ],
+  "montajes": [
+   "narrado"
+  ],
+  "modo": "fabrica",
+  "notas": {
+   "reel": "Reel corto con voz en off.",
+   "carrusel": "Un dato por lámina."
+  }
+ },
+ {
+  "id": "rutas-y-destinos",
+  "nombre": "Rutas y Destinos",
+  "descripcion": "Rutas en Colombia para rodar, paradas, rodadas y encuentros.",
+  "para_que": "Que lo guarden para el puente y etiqueten a su parche.",
+  "regla": "Siempre con datos útiles: distancia, estado de la vía y dónde parar.",
+  "ganchos": [
+   "5 rutas a menos de 3 horas de Medellín"
+  ],
+  "montajes": [
+   "narrado"
+  ],
+  "modo": "fabrica",
+  "notas": {
+   "reel": "Con fotos o paisaje y contenido que manda la comunidad.",
+   "carrusel": ""
+  }
+ },
+ {
+  "id": "la-comunidad-opina",
+  "nombre": "La comunidad opina",
+  "descripcion": "Debates sobre medidas públicas y temas del mundo motero.",
+  "para_que": "Comentarios, lo que más empuja el algoritmo.",
+  "regla": "Pros y contras con el mismo peso y pregunta neutral; SoyMotero nunca toma partido.",
+  "ganchos": [
+   "¿Reversibles para motos: sí o no?"
+  ],
+  "montajes": [
+   "narrado"
+  ],
+  "modo": "fabrica",
+  "notas": {
+   "reel": "Pros y contras.",
+   "carrusel": "Carrusel de encuesta."
+  }
+ },
+ {
+  "id": "virales",
+  "nombre": "Virales",
+  "descripcion": "Memes moteros, situaciones con las que todo motero se identifica y motivacionales.",
+  "para_que": "Que lo comparta gente que aún no nos sigue; el pilar que más hace crecer la cuenta.",
+  "regla": "Humor amable; nada de burlarse de otros moteros, marcas ni medios.",
+  "ganchos": [
+   "Cuando el semáforo cambia y el carro de adelante no arranca"
+  ],
+  "montajes": [
+   "frase",
+   "suma"
+  ],
+  "modo": "fabrica",
+  "notas": {
+   "reel": "Frase corta en pantalla. El audio en tendencia se agrega al publicar, no dentro del video.",
+   "carrusel": "Carrusel de meme."
+  }
+ }
+]

@@ -1,5 +1,10 @@
 # Versiones
 
+## v3.12.1 — 2026-12-26
+- SoyMotero: ficha de la marca (qué es, lema, público y promesa), tono y cierre dictados por Alejandro, y la regla de escribir «cc» y nunca «cm3».
+- Los 11 pilares de SoyMotero quedan con el texto de SMNCO, incluida su línea de formato, y cada uno arranca en su tipo de reel. La prueba, El experto y #SoyMotera abren en guion para grabar.
+- Cuatro logos de SoyMotero: completo y símbolo, para fondo oscuro y claro. Copia del perfil anterior en `ajustes.respaldo_kit_sm_v312`.
+
 ## v3.12.0 — 2026-12-26
 - Usuarios en Ajustes: cada uno con su nivel (Solo ver, Revisor, Editor o Administrador) y las marcas que puede ver. Los usuarios que ya existían siguen como administradores.
 - El permiso se comprueba en el servidor en cada pedido (`app/permisos.php`). Una acción nueva que no se anote ahí queda solo para administradores.

@@ -293,6 +293,44 @@ function perfiles_co_sin_poster(): void {
   ajuste_set('respaldo_poster_co', $v);
   foreach ($v as $p) db()->prepare("DELETE FROM plantillas WHERE id = ?")->execute([$p['id']]);
 }
+/** SoyMotero como lo aprobó Alejandro el 2026-12-26: su ficha, la regla de los cc, los 11 pilares con el texto de SMNCO, qué reel lleva cada uno y los logos.
+ *  Se corre una vez; el kit anterior queda completo en ajustes.respaldo_kit_sm_v312. Los diseños de carrusel no se tocan. */
+function perfiles_sm(): void {
+  if (ajuste('perfil_sm') === 1) return;
+  $m = 'soymotero'; $D = RAIZ . "/semillas/$m"; $S = json_decode((string)@file_get_contents("$D/pilares.json"), true); if (!$S) return;
+  $st = db()->prepare("SELECT kit FROM marcas WHERE id = ?"); $st->execute([$m]); $f = $st->fetch();
+  ajuste_set('perfil_sm', 1); if (!$f) return; // primero la marca: dos visitas a la vez no pueden cargarlo dos veces
+  $k = json_decode($f['kit'], true) ?: []; if (!ajuste('respaldo_kit_sm_v312')) ajuste_set('respaldo_kit_sm_v312', $k);
+  $k = array_merge($k, [
+    'que_es' => 'Somos un medio especializado en el mundo de la moto, con más de 18 años de experiencia en España. Ahora abrimos una edición para Colombia y les hablamos a los moteros colombianos con léxico, términos y contexto colombianos sobre el motociclismo.',
+    'lema' => 'Yo solo sé que soy Motero, ¿y tú?',
+    'publico' => 'Al motero colombiano que usa la moto a diario, viaja, es aficionado o busca la primera. En redes son sobre todo hombres de 18 a 54 años, con Bogotá, Medellín y Cali adelante. También a las moteras, que son 4 de cada 10 lectores en la web y menos de 1 de cada 10 seguidores en redes.',
+    'promesa' => 'Enterarse primero y entender qué significa para su moto, su bolsillo y su ruta. Más que titulares: información útil, explicada por gente que sabe de motos.',
+    'tono' => 'Cercano y corporativo: el motero que sabe y explica fácil. Más noticia y más "wow", con frases cortas. En redes tutea; en artículos trata de usted. Usa palabras colombianas: llantas, cilindraje, licencia. No toma partido ni habla mal de marcas, medios u otros moteros.',
+    'cta' => 'Una sola acción según el pilar: comentar, guardar, compartir o etiquetar. Si es debate, la pregunta es neutral.',
+  ]);
+  $r = 'Los centímetros cúbicos se escriben siempre «cc» (ejemplo: 399 cc), nunca «cm3» ni «cm³».';
+  if (!in_array($r, $k['reglas'] ?? [], true)) $k['reglas'] = [$r, ...($k['reglas'] ?? [])];
+  $hay = array_column($k['pilares'] ?? [], null, 'id'); $base = array_column(perfiles_2026()[$m]['pilares'], null, 'id'); $nuevos = [];
+  foreach ($S as $n) {
+    $p = pilar_norm($hay[$n['id']] ?? $base[$n['id']]);
+    foreach (['nombre', 'descripcion', 'para_que', 'regla'] as $c) $p[$c] = $n[$c];
+    $sin = fn($g) => mb_strtolower(rtrim(trim($g), '.')); $ya = array_map($sin, $p['ganchos'] ?? []);
+    foreach ($n['ganchos'] as $g) if (!in_array($sin($g), $ya, true)) $p['ganchos'][] = $g;
+    foreach ($n['notas'] as $fmt => $t) if ($t !== '') $p['formatos'][$fmt]['notas'] = $t;
+    $p['formatos']['reel']['modo'] = $n['modo']; $p['formatos']['reel']['montajes'] = $n['montajes'];
+    if ($n['id'] === 'virales') { $p['formatos']['reel']['palabras'] = [10, 60]; $p['formatos']['reel']['visual'] = 'situación + frase corta en pantalla'; }
+    $nuevos[] = $p; unset($hay[$n['id']]);
+  }
+  $k['pilares'] = [...$nuevos, ...array_values($hay)]; // los que haya creado el usuario se quedan
+  $lg = array_column($k['logos'] ?? [], 'nombre');
+  foreach ([['completo-oscuro', 'Completo claro', 'oscuro'], ['completo-claro', 'Completo oscuro', 'claro'], ['simbolo-oscuro', 'Símbolo amarillo', 'oscuro'], ['simbolo-claro', 'Símbolo en círculo gris', 'claro']] as [$a, $n, $fondo]) {
+    $o = "$D/$a.png"; if (in_array($n, $lg, true) || !is_file($o)) continue;
+    $id = uid('e'); if (!copy($o, dir_marca($m) . "/$id.png")) continue;
+    [$w, $h] = getimagesize($o); $k['logos'][] = ['id' => $id, 'archivo' => "$id.png", 'nombre' => $n, 'fondo' => $fondo, 'w' => $w, 'h' => $h, 'alfa' => true];
+  }
+  db()->prepare("UPDATE marcas SET kit = ? WHERE id = ?")->execute([je($k), $m]);
+}
 /** Lo que se guarda en videos.montaje: vacío es el narrado de siempre. Sin elección, el primero del pilar. */
 function montaje_de(array $marca, string $pilar, $pedido = null): string {
   $m = in_array($pedido, MONTAJES, true) ? $pedido : (string)(pilar_kit($marca['kit'], $pilar)['formatos']['reel']['montajes'][0] ?? '');
