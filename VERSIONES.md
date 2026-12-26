@@ -1,5 +1,8 @@
 # Versiones
 
+## v3.9.2 — 2026-12-25
+- En Crear las marcas salen como tarjetas, con el logo grande y el nombre debajo.
+
 ## v3.9.1 — 2026-12-25
 - El símbolo de cada marca sale junto a su nombre en los botones de marca (Crear, Inicio, Ideas y Piezas). Van en `iconos/`; una marca nueva usa su logo principal.
 

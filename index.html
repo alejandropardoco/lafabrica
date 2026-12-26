@@ -54,6 +54,12 @@ main{min-width:0;padding:22px 34px 90px;max-width:1320px;width:100%}
 .marcas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px}
 .chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;border:1px solid var(--linea);background:var(--carta);font-weight:600;font-size:13px}
 .chip .ic{width:24px;height:24px;margin:-4px 0 -4px -6px;border-radius:50%;flex:none}.chip .ic.lg{width:auto;max-width:64px;border-radius:6px;background:#191919;padding:3px;object-fit:contain}
+/* En Crear las marcas van como tarjetas: logo grande y nombre debajo */
+.marcas.tarjetas{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,170px));gap:12px}
+.tarjetas .chip{box-sizing:border-box;flex-direction:column;justify-content:center;gap:11px;padding:18px 10px 15px;border-radius:16px;font-size:14px;line-height:1.2;text-align:center;transition:border-color .15s,transform .15s}
+.tarjetas .chip:hover{border-color:var(--tinta);transform:translateY(-2px)}
+.tarjetas .chip .ic{width:76px;height:76px;margin:0}.tarjetas .chip .ic.lg{width:auto;max-width:100%;box-sizing:border-box;border-radius:10px;padding:8px}
+.tarjetas .chip .dot{width:76px;height:76px}
 .chip .dot{width:9px;height:9px;border-radius:50%}
 .chip.activo{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
 .ml{margin-left:auto}
@@ -155,6 +161,7 @@ textarea.i{min-height:84px;resize:vertical;line-height:1.45}
 .login .logo{font-size:36px;margin-bottom:6px}
 
 @media (max-width:920px){
+  .marcas.tarjetas{grid-template-columns:repeat(3,1fr);gap:8px}.tarjetas .chip{padding:13px 6px 11px;gap:8px;font-size:12.5px;justify-content:flex-start}.tarjetas .chip .ic,.tarjetas .chip .dot{width:60px;height:60px}
   .app{grid-template-columns:1fr}
   .lateral{position:fixed;left:0;top:0;width:250px;transform:translateX(-102%);transition:.25s;background:var(--papel)}
   .lateral.on{transform:none}
@@ -196,7 +203,7 @@ const arch=(v,f,n)=>`api.php?a=archivo&v=${v}&f=${f}${n?"&n="+encodeURIComponent
 const marcaDe=id=>(D.marcas.find(m=>m.id===id)||{nombre:"?",color:"#999",kit:{pilares:[]}});
 /* Símbolo de la marca; si no tiene, su logo, y si tampoco, su color. */
 const ICONOS=["cultura-octano","soymotero","motos-y-accesorios"];
-const iconoMarca=m=>ICONOS.includes(m.id)?`<img class="ic" src="iconos/${m.id}.png?v=1" alt="">`:m.kit.logo?`<img class="ic lg" src="${logoUrl(m)}" alt="">`:`<span class="dot" style="background:${m.color}"></span>`;
+const iconoMarca=m=>ICONOS.includes(m.id)?`<img class="ic" src="iconos/${m.id}.png?v=2" alt="">`:m.kit.logo?`<img class="ic lg" src="${logoUrl(m)}" alt="">`:`<span class="dot" style="background:${m.color}"></span>`;
 /* Un pilar viejo apunta al que lo reemplazó. */
 const pilarVigente=(m,p)=>{const k=marcaDe(m).kit;return!p||(k.pilares||[]).some(x=>x.id===p)?p||"":k.alias?.[p]||p};
 const pilarDe=(m,p)=>((marcaDe(m).kit.pilares||[]).find(x=>x.id===pilarVigente(m,p))||{nombre:p||"—",emoji:"•"});
@@ -264,6 +271,7 @@ function pintar(auto){
   const ideas=D.solicitudes.filter(s=>s.estado==="lista"&&(s.resultado?.ideas||[]).some(i=>!i.usada)).length,at=porAtender(()=>true).length;
   $("#nIdeas").hidden=!ideas;$("#nIdeas").textContent=ideas;$("#nIni").hidden=!at;$("#nIni").textContent=at;
   const una=UNA.includes(vista),act=una?repoMarca():marcaSel;
+  $("#marcas").classList.toggle("tarjetas",vista==="crear");
   $("#marcas").innerHTML=[...(una?[]:["todas"]),...D.marcas.map(m=>m.id)].map(id=>{const m=id==="todas"?{nombre:"Todas",color:"var(--tinta)"}:marcaDe(id);
     return `<button class="chip ${act===id?"activo":""}" aria-pressed="${act===id}" onclick="marcaSel='${id}';localStorage.marca='${id}';pilarSel=null;pintar()">${id==="todas"?"":iconoMarca(m)}${esc(m.nombre)}</button>`}).join("");
   $("#marcas").style.display=["inicio","crear","ideas","repo","piezas"].includes(vista)?"flex":"none";
