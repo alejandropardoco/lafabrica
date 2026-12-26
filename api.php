@@ -230,7 +230,7 @@ function repo_datos(string $url): array {
 
 $a = $_GET['a'] ?? '';
 try {
-  if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); perfiles_co_ficha(); }
+  if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); perfiles_co_ficha(); perfiles_co_logos(); }
   car_api($a);
   switch ($a) {
     // ---------------- sesión ----------------
@@ -468,7 +468,7 @@ try {
         $actual = marca((string)$b['id']);
         if (($actual['kit']['v'] ?? 0) >= PERFIL_V && ($kit['v'] ?? 0) < PERFIL_V) falla('Esta pestaña tiene una versión vieja del panel. Recárgala y vuelve a guardar.', 409);
         foreach (['logo', 'logo_v', 'logos', 'graficos', 'alias', 'formas', 'v'] as $k) { if (isset($actual['kit'][$k])) $kit[$k] = $actual['kit'][$k]; else unset($kit[$k]); }
-        foreach (array_keys(FICHA) as $k) if (!array_key_exists($k, $kit) && isset($actual['kit'][$k])) $kit[$k] = $actual['kit'][$k]; // pestaña abierta antes de que existieran
+        foreach ([...array_keys(FICHA), 'clips_sin_credito'] as $k) if (!array_key_exists($k, $kit) && isset($actual['kit'][$k])) $kit[$k] = $actual['kit'][$k]; // pestaña abierta antes de que existieran
         db()->prepare("UPDATE marcas SET nombre = ?, color = ?, kit = ? WHERE id = ?")->execute([$nombre, $b['color'] ?? '#CD2A18', je($kit), $b['id']]);
         out(['ok' => true, 'id' => $b['id']]);
       }

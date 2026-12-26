@@ -37,7 +37,7 @@ function crForm(){
         <label class="l" for="cRef">Noticia o publicación de la que sale</label><input class="i" id="cRef" placeholder="https://…">
         <label class="l" for="cMedios">Tus fotos o clips</label><input class="i" id="cMedios" type="file" multiple accept="image/*,video/*">
         <label class="l" for="cClips">Clips de redes · un link por línea</label><textarea class="i" id="cClips" style="min-height:60px" placeholder="https://www.tiktok.com/@…/video/… 0:12-0:15 la moto saliendo del taller"></textarea>
-        <div class="sub" style="margin-top:6px">Máximo 4 s por clip, sin su audio y con el crédito en pantalla. Alguno puede recibir reclamo.</div></details>
+        <div class="sub" style="margin-top:6px">Máximo 4 s por clip y sin su audio. Alguno puede recibir reclamo.</div></details>
       <div class="fila" style="margin-top:18px"><label class="sw"><input type="checkbox" id="cRev" checked><i></i>Revisar el guion antes del render</label><button class="btn rojo" style="margin-left:auto" id="bCrear" onclick="crear()">Generar reel</button></div>`
     :`${tema("3 · ¿De qué va el video?")}
       <div class="fila" style="gap:8px"><label class="l">Intención<select class="i" id="wInt"><option value="comunidad">Comunidad</option><option value="marca">Marca</option><option value="vender">Vender</option></select></label>

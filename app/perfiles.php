@@ -44,7 +44,7 @@ function perfiles_2026(): array {
       perfil('no-te-la-creo', '🤯', 'No te la creo', 'Historias increíbles, mitos y efemérides: qué pasó un día como hoy en el mundo motor.', 'Que lo vean hasta el final.', 'Lo increíble va primero y la prueba después. Dos fuentes para cada dato duro; en las efemérides se confirman el día, el mes y el año.', ['El carro más seguro del mundo… mataba a sus pilotos.', '¿Calentar la moto 10 minutos sirve de algo?', 'Un día como hoy cambió la historia de las motos.'],
         [[95, 145], 'animación + sello', 'HOOK: Lo increíble en una frase. | CONTEXTO: Quién, cuándo y dónde, contado como historia. | LA PRUEBA: El dato que lo confirma o lo tumba, con una comparación de la vida diaria. | VEREDICTO: Verdad, mito o a medias. | CTA: ¿Te la creías?'],
         'PORTADA: La afirmación como la dice la gente. | LO QUE SE DICE: Por qué tantos lo creen. | LA PRUEBA: El dato, con fuente. | VEREDICTO: Mito, verdad o a medias. | CIERRE: ¿Tú la creías?'),
-      perfil('frases-y-memes', '😂', 'Frases y memes', 'Frases, memes y situaciones de la cultura del automóvil y la moto, con ganas de volverse virales.', 'Que lo compartan y llegue gente que aún no nos sigue.', 'Se valen clips y memes virales de otros, siempre con un texto, una opinión o un remate nuestro encima y el crédito a la vista. Nada de burlarse de quien tiene un carro o una moto barata.', ['«Voy a lavar el carro»: cinco horas después…', 'Nadie: … Tú, mirando tu moto una última vez antes de entrar.', 'Los carros no se venden: se despiden.'],
+      perfil('frases-y-memes', '😂', 'Frases y memes', 'Frases, memes y situaciones de la cultura del automóvil y la moto, con ganas de volverse virales.', 'Que lo compartan y llegue gente que aún no nos sigue.', 'Se valen clips y memes virales de otros, siempre con un texto, una opinión o un remate nuestro encima. Nada de burlarse de quien tiene un carro o una moto barata.', ['«Voy a lavar el carro»: cinco horas después…', 'Nadie: … Tú, mirando tu moto una última vez antes de entrar.', 'Los carros no se venden: se despiden.'],
         [[10, 60], 'situación + texto grande', 'HOOK: La frase o la situación que todos han vivido. | EJEMPLOS: Dos o tres casos, cada uno más exagerado. | REMATE: Corto y sin explicar el chiste. | CTA: Etiqueta al que es así.'],
         'PORTADA: La frase o la situación. | EJEMPLOS: Uno por lámina. | REMATE: El más exagerado. | CIERRE: Etiqueta al que es así.'),
     ]],
@@ -190,6 +190,24 @@ function perfiles_co_ficha(): void {
   }
   ajuste_set('ficha_co', 1);
 }
+/** Logos de Cultura Octano (completo y símbolo, para fondo oscuro y claro) y clips de otros sin crédito, por decisión de Alejandro el 2026-12-25. */
+function perfiles_co_logos(): void {
+  if (ajuste('logos_co') === 1) return;
+  $st = db()->prepare("SELECT kit FROM marcas WHERE id = 'cultura-octano'"); $st->execute();
+  if ($f = $st->fetch()) {
+    $k = json_decode($f['kit'], true) ?: []; $hay = array_column($k['logos'] ?? [], 'nombre');
+    foreach ([['completo-oscuro', 'Completo claro', 'oscuro'], ['completo-claro', 'Completo oscuro', 'claro'], ['simbolo-oscuro', 'Símbolo claro', 'oscuro'], ['simbolo-claro', 'Símbolo oscuro', 'claro']] as [$a, $n, $fondo]) {
+      $o = RAIZ . "/semillas/cultura-octano/$a.png"; if (in_array($n, $hay, true) || !is_file($o)) continue;
+      $id = uid('e'); if (!copy($o, dir_marca('cultura-octano') . "/$id.png")) continue;
+      [$w, $h] = getimagesize($o); $k['logos'][] = ['id' => $id, 'archivo' => "$id.png", 'nombre' => $n, 'fondo' => $fondo, 'w' => $w, 'h' => $h, 'alfa' => true];
+    }
+    $k['clips_sin_credito'] = true;
+    foreach ($k['reglas'] ?? [] as $i => $r) $k['reglas'][$i] = str_replace('siempre con algo nuestro encima (texto, opinión o remate) y con el crédito al autor.', 'siempre con algo nuestro encima (texto, opinión o remate). No se menciona al autor.', $r);
+    foreach ($k['pilares'] ?? [] as $i => $p) if ($p['id'] === 'frases-y-memes') $k['pilares'][$i]['regla'] = str_replace(' encima y el crédito a la vista.', ' encima.', $p['regla']);
+    db()->prepare("UPDATE marcas SET kit = ? WHERE id = 'cultura-octano'")->execute([je($k)]);
+  }
+  ajuste_set('logos_co', 1);
+}
 /** Todo pilar debe poder hacer un carrusel: un tipo general por marca y, si la marca no tenía ninguno, unos básicos en sus colores. */
 function perfiles_tipos_base(string $marca, array $kit, array $base): void {
   $st = db()->prepare("SELECT nombre, pilar FROM plantillas WHERE marca_id = ?"); $st->execute([$marca]); $hay = $st->fetchAll();
@@ -262,6 +280,6 @@ function marca_para(array $m, ?string $pilar = null, string $formato = 'reel', b
 /** Resumen para comprobar qué quedó cargado (sin datos de usuarios). */
 function perfiles_resumen(): array {
   $t = db()->query("SELECT marca_id, pilar, estado, COUNT(*) c FROM plantillas GROUP BY marca_id, pilar, estado")->fetchAll();
-  return array_map(function ($m) use ($t) { $k = json_decode($m['kit'], true) ?: []; return ['id' => $m['id'], 'nombre' => $m['nombre'], 'activo' => (int)$m['activo'], 'v' => $k['v'] ?? 0, 'ficha' => array_values(array_filter(array_keys(FICHA), fn($c) => !empty($k[$c]))), 'palabras' => array_map(fn($p) => $p['formatos']['reel']['palabras'] ?? null, $k['pilares'] ?? []), 'pilares' => array_column($k['pilares'] ?? [], 'id'), 'formas' => count($k['formas'] ?? []), 'tipos' => array_values(array_filter($t, fn($x) => $x['marca_id'] === $m['id']))]; },
+  return array_map(function ($m) use ($t) { $k = json_decode($m['kit'], true) ?: []; return ['id' => $m['id'], 'nombre' => $m['nombre'], 'activo' => (int)$m['activo'], 'v' => $k['v'] ?? 0, 'logos' => array_map(fn($e) => $e['nombre'] . (is_file(dir_marca($m['id']) . '/' . $e['archivo']) ? '' : ' (falta el archivo)'), array_values(array_filter($k['logos'] ?? [], fn($e) => empty($e['quitado'])))), 'sin_credito' => !empty($k['clips_sin_credito']), 'ficha' => array_values(array_filter(array_keys(FICHA), fn($c) => !empty($k[$c]))), 'palabras' => array_map(fn($p) => $p['formatos']['reel']['palabras'] ?? null, $k['pilares'] ?? []), 'pilares' => array_column($k['pilares'] ?? [], 'id'), 'formas' => count($k['formas'] ?? []), 'tipos' => array_values(array_filter($t, fn($x) => $x['marca_id'] === $m['id']))]; },
     db()->query("SELECT id, nombre, activo, kit FROM marcas ORDER BY orden")->fetchAll());
 }

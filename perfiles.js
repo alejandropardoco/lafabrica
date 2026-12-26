@@ -63,6 +63,7 @@ function identidad(m){const k=m.kit;return`<div class="carta" style="margin-bott
     ${campo("Reglas (una por línea) · se cumplen siempre",`<textarea class="i" style="min-height:130px" oninput="mk().reglas=lineas(this.value)">${esc((k.reglas||[]).join("\n"))}</textarea>`)}
     ${campo("Llamado a la acción",`<input class="i" value="${esc(k.cta||"")}" oninput="mk().cta=this.value">`)}
     ${campo("Hashtags (separados por coma, sin #)",`<input class="i" value="${esc((k.hashtags||[]).join(", "))}" oninput="mk().hashtags=this.value.split(',').map(s=>s.trim().replace(/^#/,'')).filter(Boolean)">`)}
+    <label class="sw" style="margin-top:16px"><input type="checkbox" ${k.clips_sin_credito?"":"checked"} onchange="mk().clips_sin_credito=!this.checked"><i></i>Poner el crédito del autor en los clips de otros</label>
   </div></div></div>
   ${m.id?`<div class="carta" style="margin-top:14px"><h2>Logo principal</h2>
     <div class="sub" style="margin-bottom:10px">Sale arriba en cada video, en lugar del nombre, y es el respaldo en los carruseles. Ideal: PNG con fondo transparente.</div>

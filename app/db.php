@@ -3,7 +3,7 @@
 declare(strict_types=1);
 date_default_timezone_set('America/Bogota');
 
-const APP_VERSION = '3.9.4';
+const APP_VERSION = '3.9.5';
 define('RAIZ', dirname(__DIR__));
 define('ARCHIVOS', RAIZ . '/archivos');
 

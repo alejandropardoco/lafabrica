@@ -1,5 +1,9 @@
 # Versiones
 
+## v3.9.5 — 2026-12-25
+- Cultura Octano con sus cuatro logos: completo y símbolo, para fondo oscuro y claro (salen de `semillas/cultura-octano/`).
+- Cada marca decide en Identidad si los clips de otros llevan el crédito del autor. En Cultura Octano va apagado. Las fotos con licencia libre siguen con su crédito en la descripción, porque la licencia lo exige.
+
 ## v3.9.4 — 2026-12-25
 - Marcas › Identidad tiene cuatro casillas nuevas: Qué es, Lema, A quién le habla y Qué promete. La IA las lee en todo lo que escribe.
 - Ficha de Cultura Octano: tono picante y polémico, clips y memes virales permitidos con algo propio encima, reels contados con voz de 60 segundos o más y piezas virales desde 5. Respaldo en `ajustes.respaldo_kit_co_v393`.
