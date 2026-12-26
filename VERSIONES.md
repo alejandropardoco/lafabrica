@@ -1,5 +1,10 @@
 # Versiones
 
+## v3.11.1 — 2026-12-26
+- Una sola carta de colección para el Versus y la Colección: cabecera de color con código, país y bandera, franja azul con el nombre y los datos sobre amarillo, en papel envejecido (tinta cálida, rayones, esquinas gastadas y un doblez). Cada carta se gasta distinto.
+- El cierre de la Colección abre en abanico las mismas cartas del carrusel. La caja también se ve usada.
+- En la carta, «Marca» pasa a ser «Clase» (Naked bicilíndrica); la marca va con el modelo. Los diseños guardados se actualizan solos, con copia en `ajustes.respaldo_cartas_co_v311`.
+
 ## v3.11.0 — 2026-12-25
 - Montajes de reel: Narrado (el de siempre), Una frase, Frases que se suman, Titular fijo, Versus animado y Explicado animado. Se escogen al crear, con una muestra de cada uno. Necesitan el obrero v3.9; uno más viejo no los recibe.
 - Cada pilar guarda sus montajes en orden (Marcas › pilar › Reel). Los de Cultura Octano ya quedan puestos según sus referentes.

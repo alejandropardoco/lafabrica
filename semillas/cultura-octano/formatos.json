@@ -96,9 +96,9 @@
      {
       "tipo": "tarjeta",
       "nombre": "Tarjeta 1A",
-      "guia": "Código, marca, modelo, país de origen de la marca (nombre completo en español), 3 rivales reales separados por coma y 6 filas en este orden: Año o Cilindraje, Cilindros, Potencia, Torque, Peso, Precio. Precio en Colombia solo si está confirmado; si no, «Por confirmar». Valores de máximo 12 caracteres.",
+      "guia": "numero = código (1A, 1B…). ante = qué clase de vehículo es, en 2 o 3 palabras (Naked bicilíndrica). titulo = marca y modelo, máximo 20 letras. a = país de la marca en español. cuerpo = 3 rivales reales separados por coma. 6 filas en este orden: Año o Cilindraje, Cilindros, Potencia, Torque, Peso, Precio. Precio en Colombia solo si está confirmado; si no, «Por confirmar». Valores de máximo 12 caracteres.",
       "numero": "1A",
-      "ante": "Yamaha",
+      "ante": "Naked bicilíndrica",
       "titulo": "Yamaha MT-03",
       "a": "Japón",
       "cuerpo": "390 Duke, RTR 310, Z500",
@@ -146,9 +146,9 @@
      {
       "tipo": "tarjeta",
       "nombre": "Tarjeta 1B",
-      "guia": "Código, marca, modelo, país de origen de la marca (nombre completo en español), 3 rivales reales separados por coma y 6 filas en este orden: Año o Cilindraje, Cilindros, Potencia, Torque, Peso, Precio. Precio en Colombia solo si está confirmado; si no, «Por confirmar». Valores de máximo 12 caracteres.",
+      "guia": "numero = código (1A, 1B…). ante = qué clase de vehículo es, en 2 o 3 palabras (Naked bicilíndrica). titulo = marca y modelo, máximo 20 letras. a = país de la marca en español. cuerpo = 3 rivales reales separados por coma. 6 filas en este orden: Año o Cilindraje, Cilindros, Potencia, Torque, Peso, Precio. Precio en Colombia solo si está confirmado; si no, «Por confirmar». Valores de máximo 12 caracteres.",
       "numero": "1B",
-      "ante": "KTM",
+      "ante": "Naked monocilíndrica",
       "titulo": "KTM 390 Duke",
       "a": "Austria",
       "cuerpo": "MT-03, RTR 310, Z500",
@@ -356,9 +356,9 @@
      {
       "tipo": "tarjeta",
       "nombre": "Carta 1A",
-      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "guia": "numero = código (1A, 1B…). ante = qué clase de vehículo es, en 2 o 3 palabras (Naked bicilíndrica). titulo = marca y modelo, máximo 20 letras. a = país de la marca en español. cuerpo = los otros cuatro de la baraja separados por coma, con nombre corto. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
       "numero": "1A",
-      "ante": "Ferrari",
+      "ante": "Superdeportivo biturbo",
       "titulo": "Ferrari F40",
       "a": "Italia",
       "cuerpo": "Countach, Testarossa, 959, M3",
@@ -402,15 +402,15 @@
        }
       ],
       "estilo": {
-       "acento": "#17A06B"
+       "acento": "#E4452E"
       }
      },
      {
       "tipo": "tarjeta",
       "nombre": "Carta 1B",
-      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "guia": "numero = código (1A, 1B…). ante = qué clase de vehículo es, en 2 o 3 palabras (Naked bicilíndrica). titulo = marca y modelo, máximo 20 letras. a = país de la marca en español. cuerpo = los otros cuatro de la baraja separados por coma, con nombre corto. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
       "numero": "1B",
-      "ante": "Lamborghini",
+      "ante": "Superdeportivo V12",
       "titulo": "Lamborghini Countach",
       "a": "Italia",
       "cuerpo": "F40, Testarossa, 959, M3",
@@ -454,15 +454,15 @@
        }
       ],
       "estilo": {
-       "acento": "#F28A1E"
+       "acento": "#E4452E"
       }
      },
      {
       "tipo": "tarjeta",
       "nombre": "Carta 1C",
-      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "guia": "numero = código (1A, 1B…). ante = qué clase de vehículo es, en 2 o 3 palabras (Naked bicilíndrica). titulo = marca y modelo, máximo 20 letras. a = país de la marca en español. cuerpo = los otros cuatro de la baraja separados por coma, con nombre corto. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
       "numero": "1C",
-      "ante": "Ferrari",
+      "ante": "Deportivo de 12 cilindros",
       "titulo": "Ferrari Testarossa",
       "a": "Italia",
       "cuerpo": "F40, Countach, 959, M3",
@@ -506,15 +506,15 @@
        }
       ],
       "estilo": {
-       "acento": "#2FA9DE"
+       "acento": "#E4452E"
       }
      },
      {
       "tipo": "tarjeta",
       "nombre": "Carta 1D",
-      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "guia": "numero = código (1A, 1B…). ante = qué clase de vehículo es, en 2 o 3 palabras (Naked bicilíndrica). titulo = marca y modelo, máximo 20 letras. a = país de la marca en español. cuerpo = los otros cuatro de la baraja separados por coma, con nombre corto. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
       "numero": "1D",
-      "ante": "Porsche",
+      "ante": "Deportivo biturbo",
       "titulo": "Porsche 959",
       "a": "Alemania",
       "cuerpo": "F40, Countach, Testarossa, M3",
@@ -558,15 +558,15 @@
        }
       ],
       "estilo": {
-       "acento": "#E8463C"
+       "acento": "#E4452E"
       }
      },
      {
       "tipo": "tarjeta",
       "nombre": "Carta 1E",
-      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "guia": "numero = código (1A, 1B…). ante = qué clase de vehículo es, en 2 o 3 palabras (Naked bicilíndrica). titulo = marca y modelo, máximo 20 letras. a = país de la marca en español. cuerpo = los otros cuatro de la baraja separados por coma, con nombre corto. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
       "numero": "1E",
-      "ante": "BMW",
+      "ante": "Cupé deportivo",
       "titulo": "BMW M3 E30",
       "a": "Alemania",
       "cuerpo": "F40, Countach, Testarossa, 959",
@@ -610,7 +610,7 @@
        }
       ],
       "estilo": {
-       "acento": "#9B6BD0"
+       "acento": "#E4452E"
       }
      },
      {
@@ -701,9 +701,9 @@
      {
       "tipo": "tarjeta",
       "nombre": "Carta 1A",
-      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "guia": "numero = código (1A, 1B…). ante = qué clase de vehículo es, en 2 o 3 palabras (Naked bicilíndrica). titulo = marca y modelo, máximo 20 letras. a = país de la marca en español. cuerpo = los otros cuatro de la baraja separados por coma, con nombre corto. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
       "numero": "1A",
-      "ante": "Ferrari",
+      "ante": "Superdeportivo biturbo",
       "titulo": "Ferrari F40",
       "a": "Italia",
       "cuerpo": "Countach, Testarossa, 959, M3",
@@ -747,15 +747,15 @@
        }
       ],
       "estilo": {
-       "acento": "#17A06B"
+       "acento": "#E4452E"
       }
      },
      {
       "tipo": "tarjeta",
       "nombre": "Carta 1B",
-      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "guia": "numero = código (1A, 1B…). ante = qué clase de vehículo es, en 2 o 3 palabras (Naked bicilíndrica). titulo = marca y modelo, máximo 20 letras. a = país de la marca en español. cuerpo = los otros cuatro de la baraja separados por coma, con nombre corto. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
       "numero": "1B",
-      "ante": "Lamborghini",
+      "ante": "Superdeportivo V12",
       "titulo": "Lamborghini Countach",
       "a": "Italia",
       "cuerpo": "F40, Testarossa, 959, M3",
@@ -799,15 +799,15 @@
        }
       ],
       "estilo": {
-       "acento": "#F28A1E"
+       "acento": "#E4452E"
       }
      },
      {
       "tipo": "tarjeta",
       "nombre": "Carta 1C",
-      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "guia": "numero = código (1A, 1B…). ante = qué clase de vehículo es, en 2 o 3 palabras (Naked bicilíndrica). titulo = marca y modelo, máximo 20 letras. a = país de la marca en español. cuerpo = los otros cuatro de la baraja separados por coma, con nombre corto. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
       "numero": "1C",
-      "ante": "Ferrari",
+      "ante": "Deportivo de 12 cilindros",
       "titulo": "Ferrari Testarossa",
       "a": "Italia",
       "cuerpo": "F40, Countach, 959, M3",
@@ -851,15 +851,15 @@
        }
       ],
       "estilo": {
-       "acento": "#2FA9DE"
+       "acento": "#E4452E"
       }
      },
      {
       "tipo": "tarjeta",
       "nombre": "Carta 1D",
-      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "guia": "numero = código (1A, 1B…). ante = qué clase de vehículo es, en 2 o 3 palabras (Naked bicilíndrica). titulo = marca y modelo, máximo 20 letras. a = país de la marca en español. cuerpo = los otros cuatro de la baraja separados por coma, con nombre corto. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
       "numero": "1D",
-      "ante": "Porsche",
+      "ante": "Deportivo biturbo",
       "titulo": "Porsche 959",
       "a": "Alemania",
       "cuerpo": "F40, Countach, Testarossa, M3",
@@ -903,15 +903,15 @@
        }
       ],
       "estilo": {
-       "acento": "#E8463C"
+       "acento": "#E4452E"
       }
      },
      {
       "tipo": "tarjeta",
       "nombre": "Carta 1E",
-      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "guia": "numero = código (1A, 1B…). ante = qué clase de vehículo es, en 2 o 3 palabras (Naked bicilíndrica). titulo = marca y modelo, máximo 20 letras. a = país de la marca en español. cuerpo = los otros cuatro de la baraja separados por coma, con nombre corto. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
       "numero": "1E",
-      "ante": "BMW",
+      "ante": "Cupé deportivo",
       "titulo": "BMW M3 E30",
       "a": "Alemania",
       "cuerpo": "F40, Countach, Testarossa, 959",
@@ -955,7 +955,7 @@
        }
       ],
       "estilo": {
-       "acento": "#9B6BD0"
+       "acento": "#E4452E"
       }
      },
      {

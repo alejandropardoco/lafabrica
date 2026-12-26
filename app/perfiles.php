@@ -260,6 +260,30 @@ function perfiles_montajes(): void {
   }
   ajuste_set('montajes_v', 1);
 }
+/** Una sola carta de colección (la de la muestra que aprobó Alejandro el 2026-12-26): cabecera roja, franja azul y papel envejecido.
+ *  Pone al día los diseños que ya estaban guardados. Se corre una vez; copia en ajustes.respaldo_cartas_co_v311. */
+function perfiles_co_cartas(): void {
+  if (ajuste('cartas_co') === 1) return;
+  $S = json_decode((string)@file_get_contents(RAIZ . '/semillas/cultura-octano/formatos.json'), true); if (!$S) return;
+  ajuste_set('cartas_co', 1);
+  $nuevas = []; $guia = [];
+  foreach ($S['tipos'] as $t) foreach ($t['spec']['laminas'] as $l) if ($l['tipo'] === 'tarjeta') { $nuevas[$l['titulo']] = $l; $guia[$t['nombre'] === 'Versus' ? 'v' : 'c'] = $l['guia']; }
+  $st = db()->prepare("SELECT id, nombre, spec FROM plantillas WHERE marca_id = 'cultura-octano'"); $st->execute(); $antes = [];
+  foreach ($st->fetchAll() as $p) {
+    $sp = json_decode((string)$p['spec'], true); $toca = false;
+    foreach ($sp['laminas'] ?? [] as $i => $l) {
+      if (($l['tipo'] ?? '') !== 'tarjeta') continue;
+      $toca = true; $l['estilo'] = ['acento' => '#E4452E'] + (array)($l['estilo'] ?? []);
+      if (isset($nuevas[$l['titulo'] ?? ''])) $l['ante'] = $nuevas[$l['titulo']]['ante'];
+      if (!empty($l['guia'])) $l['guia'] = $guia[$p['nombre'] === 'Versus' ? 'v' : 'c'];
+      $sp['laminas'][$i] = $l;
+    }
+    if (!$toca) continue;
+    $antes[$p['id']] = $p['spec'];
+    db()->prepare("UPDATE plantillas SET spec = ? WHERE id = ?")->execute([je($sp), $p['id']]);
+  }
+  if ($antes) ajuste_set('respaldo_cartas_co_v311', $antes);
+}
 /** Lo que se guarda en videos.montaje: vacío es el narrado de siempre. Sin elección, el primero del pilar. */
 function montaje_de(array $marca, string $pilar, $pedido = null): string {
   $m = in_array($pedido, MONTAJES, true) ? $pedido : (string)(pilar_kit($marca['kit'], $pilar)['formatos']['reel']['montajes'][0] ?? '');

@@ -49,7 +49,7 @@ function fuentes(...n){n=n.filter(x=>L.FUENTES[x]&&!cargadas.has(x));if(!n.lengt
   const k=document.createElement("link");k.rel="stylesheet";k.href=L.urlFuentes(n);document.head.append(k)}
 document.fonts.addEventListener("loadingdone",()=>ajustarTodo(document));
 const urlCar=(id,n)=>n.startsWith("muestras/")?n:`api.php?a=car_archivo&id=${id}&n=${encodeURIComponent(n)}`;
-function ctxDe(x,marca,total){const m=marcaDe(marca);return{formato:x.formato,estilo:x.estilo||{},serie:x.serie,total,marca:{id:marca,nombre:m.nombre,logo:m.kit?.logo?logoUrl(m):"",logos:(m.kit?.logos||[]).map(e=>({id:e.id,fondo:e.fondo,quitado:e.quitado,url:elemUrl(marca,e)})),graficos:Object.fromEntries((m.kit?.graficos||[]).map(e=>[e.id,{uso:e.uso,url:elemUrl(marca,e)}]))},url:n=>urlCar(x.id,n)}}
+function ctxDe(x,marca,total){const m=marcaDe(marca);return{formato:x.formato,estilo:x.estilo||{},serie:x.serie,total,laminas:x.laminas||[],marca:{id:marca,nombre:m.nombre,logo:m.kit?.logo?logoUrl(m):"",logos:(m.kit?.logos||[]).map(e=>({id:e.id,fondo:e.fondo,quitado:e.quitado,url:elemUrl(marca,e)})),graficos:Object.fromEntries((m.kit?.graficos||[]).map(e=>[e.id,{uso:e.uso,url:elemUrl(marca,e)}]))},url:n=>urlCar(x.id,n)}}
 const conMuestra=(l,i)=>({...l,foto:l.foto||`muestras/${i%2?"b":"a"}.jpg`,foto2:l.foto2||`muestras/${i%2?"a":"b"}.jpg`});
 function mini(l,i,ctx,w){
   const [W,H]=L.FORMATOS[ctx.formato]||L.FORMATOS["4:5"],s=w/W,e=L.limpiar(L.mezclar(ctx.estilo,l.estilo||{}));

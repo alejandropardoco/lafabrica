@@ -49,7 +49,7 @@ const TIPOS={
   caja:["ante","titulo"],baraja:["titulo","cuerpo"]
 };
 /* Cómo se llama cada campo cuando no significa lo de siempre. */
-const ROTULOS={tarjeta:{numero:"Código (1A, 1B…)",ante:"Marca",titulo:"Modelo",a:"País",cuerpo:"Rivales, separados por coma",filas:"Datos (hasta 6)"},
+const ROTULOS={tarjeta:{numero:"Código (1A, 1B…)",ante:"Clase (Naked bicilíndrica)",titulo:"Marca y modelo",a:"País",cuerpo:"Rivales, separados por coma",filas:"Datos (hasta 6)"},
   marcador:{nombre_a:"Vehículo de la izquierda",nombre_b:"Vehículo de la derecha",filas:"Datos: izquierda | derecha, con * en el que gana"},
   caja:{ante:"Edición",titulo:"Nombre de la colección"},enfrentados:{a:"El de la izquierda",b:"El de la derecha"}};
 const NOMBRES={portada:"Portada",texto:"Texto",numero:"Cifra o año",veredicto:"Veredicto",pregunta:"Pregunta final",ficha:"Ficha de datos",duelo:"Duelo: A contra B",round:"Duelo: round",
@@ -122,21 +122,20 @@ const CSS=`
 .lam .pol img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
 .lam .gr{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply}
 .lam .x{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.02em;line-height:.92}
-.lam .tj{position:absolute;width:756px;height:1150px;background:#FBF8EF;border-radius:58px;padding:32px;overflow:hidden;color:#0c0c0c;font-family:Archivo,sans-serif;font-stretch:100%;box-shadow:0 3px 3px rgba(0,0,0,.45),0 26px 34px rgba(0,0,0,.5);transform-origin:50% 50%}
-.lam .tj .in{position:relative;width:692px;height:1086px;border-radius:32px;overflow:hidden;background:#F8E98C}
-.lam .tj .co{position:absolute;left:0;top:0;height:88px;min-width:224px;background:var(--acento);clip-path:polygon(0 0,100% 0,84% 100%,0 100%);color:#fff;font-size:70px;font-weight:900;font-style:italic;font-stretch:112%;line-height:86px;padding:0 60px 0 30px;letter-spacing:-.02em}
-.lam .tj .no{position:absolute;left:0;top:470px;width:692px;height:94px;background:#85868A;color:#fff;padding:9px 26px 0}
-.lam .tj .no small{display:block;font-size:21px;font-weight:600;line-height:1;color:#1b1b1d}
-.lam .tj .no .uno{font-size:calc(var(--u,1)*50px);font-weight:850;font-style:italic;line-height:58px;letter-spacing:-.02em;padding-right:8px}
-.lam .tj .cl{position:absolute;left:0;top:564px;width:206px;height:522px;background:var(--acento)}
-.lam .tj .ov{position:absolute;left:33px;top:28px;width:140px;height:76px;border-radius:50%;background:#fff;text-align:center;font-weight:800;font-size:46px;line-height:76px}
-.lam .tj .cl svg{position:absolute;left:33px;top:124px;width:140px;height:93px;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
-.lam .tj .ri{position:absolute;left:20px;right:6px;bottom:24px;font-size:23px;line-height:1.36;font-weight:650}
-.lam .tj .fs{position:absolute;left:206px;top:564px;width:486px;height:522px;display:flex;flex-direction:column}
-.lam .tj .f{flex:1;min-height:0;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:0 24px 0 22px;background:#F8E98C}
-.lam .tj .f:nth-child(even){background:#A9DCF2}
-.lam .tj .f span{font-size:32px;font-weight:600;line-height:1;white-space:nowrap}.lam .tj .f em{display:block;font-size:20px;font-weight:500;margin-top:5px;opacity:.8}
-.lam .tj .f .uno{font-size:calc(var(--u,1)*36px);font-weight:700;flex:1;min-width:0;text-align:right}
+.lam .tj{position:absolute;width:756px;height:1150px;background:#FBF6E6;border-radius:58px;padding:32px;overflow:hidden;color:#161410;font-family:Archivo,sans-serif;font-stretch:100%;box-shadow:0 3px 3px rgba(0,0,0,.45),0 26px 34px rgba(0,0,0,.5);transform-origin:50% 50%}
+.lam .tj .in{position:relative;width:692px;height:1086px;border-radius:32px;overflow:hidden;background:#FBEFA6;text-shadow:.9px .7px 0 rgba(0,150,190,.3),-.9px -.4px 0 rgba(220,40,40,.26)}
+.lam .tj .cb{position:absolute;left:0;top:0;width:692px;height:124px;background:var(--acento)}
+.lam .tj .co{position:absolute;left:28px;top:0;font-size:94px;line-height:124px;font-weight:900;color:#FFF3D6;letter-spacing:-.03em}
+.lam .tj .ov{position:absolute;left:284px;top:24px;width:124px;height:76px;border-radius:50%;background:#FFFDF6;text-align:center;font-weight:800;font-size:46px;line-height:76px}
+.lam .tj .cb svg{position:absolute;right:26px;top:26px;width:114px;height:72px;box-shadow:0 0 0 3px #26262a}
+.lam .tj .no{position:absolute;left:0;top:570px;width:692px;height:98px;background:#3FA5C9;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:0 26px}
+.lam .tj .no .uno{flex:1;min-width:0;font-size:calc(var(--u,1)*52px);font-weight:850;line-height:98px;color:#FFFBEF;letter-spacing:-.02em}
+.lam .tj .no i{flex:none;max-width:182px;font-style:normal;text-align:right;font-size:25px;line-height:1.16;font-weight:650;text-wrap:balance;max-height:58px;overflow:hidden}
+.lam .tj .fs{position:absolute;left:26px;right:26px;top:668px;height:418px;display:flex;flex-direction:column}
+.lam .tj .f{flex:1;min-height:0;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:2.5px solid #45412f;font-size:34px;font-weight:600;line-height:1.1;white-space:nowrap}
+.lam .tj .f .uno{font-size:calc(var(--u,1)*34px);font-weight:750;flex:1;min-width:0;text-align:right}
+.lam .tj .ri{flex:.8;min-height:0;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+.lam .tj .ri .uno{width:100%;font-size:calc(var(--u,1)*22px);font-weight:600;display:flex;justify-content:space-between;gap:16px}
 .lam .vs{position:absolute;left:50%;transform:translate(-50%,-50%);background:var(--fondo);border-radius:99px;white-space:nowrap;font-family:var(--ft),sans-serif;font-weight:900}
 `;
 /* Entre las versiones del logo escoge la que se pidió o la primera que se lea sobre este fondo (el texto claro delata un fondo oscuro). */
@@ -191,10 +190,18 @@ const PAISES={italia:["I",B1("#12924A","#fff","#D8202F")],francia:["F",B1("#1F3C
 const plano=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLowerCase();
 const pais=t=>PAISES[{eeuu:"estados unidos","ee. uu.":"estados unidos",usa:"estados unidos",inglaterra:"reino unido","corea del sur":"corea",holanda:"paises bajos"}[plano(t)]||plano(t)]||null;
 const bandera=(p,x="")=>`<svg viewBox="0 0 90 60" preserveAspectRatio="none" style="display:block;${x}">${p}</svg>`;
-const EN={ano:"Year",cilindraje:"Cubic capacity",potencia:"Power",cilindros:"Cylinders",velocidad:"Speed",peso:"Weight",torque:"Torque",precio:"Price",motor:"Engine",autonomia:"Range",aceleracion:"0-100 km/h"};
 /* Papel usado: manchas y trama de imprenta, sin depender de ningún archivo. */
-const grano=(f,o,s)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${f}' numOctaves='4' seed='${s}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .12 0 0 0 ${o} -${(o*.42).toFixed(2)}'/></filter><rect width='420' height='420' filter='url(#n)'/></svg>`)}")`;
-const PAPEL=`<div class="gr" style="background-image:${grano(.9,1.1,3)},${grano(.018,1.5,7)};opacity:.42"></div><div class="gr" style="background:radial-gradient(circle,rgba(40,30,20,.34) 1px,transparent 1.5px) 0 0/5px 5px;opacity:.38"></div><div class="gr" style="mix-blend-mode:normal;border-radius:inherit;box-shadow:inset 0 0 0 2px rgba(190,176,146,.7),inset 0 0 34px rgba(120,90,40,.34);background:linear-gradient(112deg,transparent 42%,rgba(255,255,255,.15) 55%,transparent 68%)"></div>`;
+const enUrl=t=>`url('data:image/svg+xml,${encodeURIComponent(t).replace(/'/g,"%27")}')`; // comilla simple: va dentro de style="…"
+const grano=(f,o,s)=>enUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${f}' numOctaves='4' seed='${s}' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .12 0 0 0 ${o} -${(o*.42).toFixed(2)}'/></filter><rect width='420' height='420' filter='url(#n)'/></svg>`);
+/* Uso de verdad: esquinas y bordes pelados, rayones y un doblez. Cada carta (semilla) se gasta distinto. */
+const uso=k=>{
+  let q=k*7919+17;const az=(a,b)=>{q=(q*48271)%2147483647;return a+(q/2147483647)*(b-a)};
+  const ray=Array.from({length:22},()=>{const x=az(20,736),y=az(20,1130),l=az(24,150),g=az(-1.4,1.4),dx=Math.cos(g)*l,dy=Math.sin(g)*l;return`<path d='M${x.toFixed(0)} ${y.toFixed(0)}q${(dx/2+az(-7,7)).toFixed(0)} ${(dy/2+az(-7,7)).toFixed(0)} ${dx.toFixed(0)} ${dy.toFixed(0)}' stroke-width='${az(.7,1.9).toFixed(1)}' opacity='${az(.25,.75).toFixed(2)}'/>`}).join("");
+  const d=k%2,c=az(120,190).toFixed(0),X=v=>d?v:756-v,dob=(m,w,o,cl)=>`<path d='M${X(+c+m)} 1150L${X(0)} ${1150-c*.88-m}' stroke='${cl}' stroke-width='${w}' opacity='${o}'/>`;
+  const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='756' height='1150'><defs><radialGradient id='e'><stop offset='.25' stop-color='#fff'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></radialGradient><filter id='b'><feGaussianBlur stdDeviation='5'/></filter><filter id='p' x='0' y='0' width='1' height='1'><feTurbulence type='fractalNoise' baseFrequency='.06' numOctaves='5' seed='${k+3}'/><feColorMatrix values='0 0 0 0 .8 0 0 0 0 .74 0 0 0 0 .6 11 0 0 0 -5'/></filter><mask id='m'><rect x='3' y='3' width='750' height='1144' rx='56' fill='none' stroke='#fff' stroke-width='16' filter='url(#b)' opacity='.75'/>${[[14,14],[742,14],[14,1136],[742,1136]].map(([x,y])=>`<circle cx='${x}' cy='${y}' r='92' fill='url(#e)'/>`).join("")}</mask></defs><g mask='url(#m)'><rect width='756' height='1150' filter='url(#p)'/></g><g fill='none' stroke='#FFF9E8' stroke-linecap='round'>${ray}</g><g fill='none'>${dob(5,9,.13,"#3a2a10")}${dob(0,2.4,.75,"#FFF8E4")}</g></svg>`;
+  return enUrl(svg);
+};
+const papel=(k=0)=>`<div class="gr" style="background:#F8E8BC;opacity:.6"></div><div class="gr" style="mix-blend-mode:screen;background:#2b2010;opacity:.8"></div><div class="gr" style="background-image:${grano(.9,1.1,3)};opacity:.45"></div><div class="gr" style="background:${grano(.013,1.5,7+k)} 0 0/1200px 1200px;opacity:.3"></div><div class="gr" style="background:radial-gradient(circle,rgba(40,30,20,.3) .8px,transparent 1.5px) 0 0/4px 4px;opacity:.24;transform:rotate(15deg) scale(1.5)"></div><div class="gr" style="mix-blend-mode:normal;border-radius:inherit;box-shadow:inset 0 0 0 2px rgba(176,156,112,.7),inset 0 0 46px rgba(120,84,26,.36);background:linear-gradient(112deg,transparent 42%,rgba(255,250,230,.13) 55%,transparent 68%)"></div><div class="gr" style="mix-blend-mode:normal;background:${uso(k)} 0 0/100% 100%"></div>`;
 /* Foto sin fondo (PNG o WEBP que dejó el obrero). Si todavía es una foto normal, sale como foto impresa. */
 function recorte(l,k,ctx,st,giro=0){
   const n=l[k],q=l[k==="foto"?"enc":"enc2"]||{},x=num(q.x,0,100,50),y=num(q.y,0,100,50),z=num(q.z,1,4,1),u=n?esc(ctx.url(n)):"";
@@ -203,18 +210,19 @@ function recorte(l,k,ctx,st,giro=0){
 }
 const palabra=ctx=>esc(String((ctx.marca&&ctx.marca.nombre)||"").trim().split(/\s+/).pop());
 const gordo=(t,tam,x="")=>`<div class="x" style="font-size:calc(var(--k,1)*${tam}px);letter-spacing:-.03em;color:#27A9EA;-webkit-text-stroke:${Math.round(tam*.17)}px #0E1B4D;paint-order:stroke fill;filter:drop-shadow(4px 5px 0 #0E1B4D);text-wrap:balance;${x}">${esc(t)}</div>`;
-function reverso(ctx,c,st){ // carta boca abajo
-  return`<div class="tj" style="${st}"><div class="in" style="background:${c}"><div class="abs" style="inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.2) 0 34px,transparent 34px 68px)"></div><div class="abs" style="left:36px;right:36px;top:36px;bottom:36px;border:8px solid #fff;border-radius:22px"></div>
-    <div class="abs" style="left:0;right:0;top:450px;text-align:center;transform:rotate(-12deg);font-family:var(--fc),cursive;font-size:150px;line-height:1.2;color:#fff;-webkit-text-stroke:18px #111;paint-order:stroke fill">${palabra(ctx)}</div></div>${PAPEL}</div>`;
+const ROJO="#E4452E";
+function reverso(ctx,st,k=0){ // carta boca abajo
+  return`<div class="tj" style="${st}"><div class="in" style="background:${ROJO}"><div class="abs" style="inset:0;background:repeating-linear-gradient(135deg,rgba(255,243,214,.2) 0 34px,transparent 34px 68px)"></div><div class="abs" style="left:36px;right:36px;top:36px;bottom:36px;border:8px solid #FFF3D6;border-radius:22px"></div>
+    <div class="abs" style="left:0;right:0;top:450px;text-align:center;transform:rotate(-12deg);font-family:var(--fc),cursive;font-size:150px;line-height:1.2;color:#FFF3D6;-webkit-text-stroke:18px #111;paint-order:stroke fill">${palabra(ctx)}</div></div>${papel(k)}</div>`;
 }
-const MAZO=["#17A06B","#F28A1E","#2FA9DE","#E8463C","#9B6BD0"];
+/* La carta de colección: cabecera de color, franja azul con el nombre y datos sobre amarillo, con el papel envejecido. Es el único modelo. */
 function tarjeta(l,i,ctx,st){
   const p=pais(l.a),f=(Array.isArray(l.filas)?l.filas:[]).filter(x=>Array.isArray(x)&&(x[0]||x[1])).slice(0,6),e=l.enc||{},x=num(e.x,0,100,50),y=num(e.y,0,100,60),z=num(e.z,1,4,1);
-  const riv=String(l.cuerpo||"").split(",").map(t=>t.trim()).filter(Boolean).slice(0,4);
-  return`<div class="tj" style="${st}"><div class="in"><div class="marco" style="left:0;top:0;width:692px;height:470px">${l.foto?`<img src="${esc(ctx.url(l.foto))}" alt="" draggable="false" style="object-position:${x}% ${y}%;transform-origin:${x}% ${y}%;transform:scale(${z});filter:contrast(1.06) saturate(1.1)">`:`<div class="hueco">Falta la foto</div>`}</div>
-    <div class="co">${esc(l.numero)}</div><div class="no"><small>${esc(l.ante)}</small><div class="uno">${esc(l.titulo)}</div></div>
-    <div class="cl">${l.a?`<div class="ov"${p&&p[0].length>2?' style="font-size:38px"':""}>${esc(p?p[0]:String(l.a).slice(0,3).toUpperCase())}</div>`:""}${p?bandera(p[1]):""}<div class="ri">${riv.map((t,k)=>`<div class="uno" style="font-size:calc(var(--u,1)*23px)">${"abcd"[k]}) ${esc(t)}</div>`).join("")}</div></div>
-    <div class="fs">${f.map(q=>`<div class="f"><span>${esc(q[0])}:${EN[plano(q[0])]?`<em>${EN[plano(q[0])]}</em>`:""}</span><div class="uno">${esc(q[1])}</div></div>`).join("")}</div></div>${PAPEL}</div>`;
+  const riv=String(l.cuerpo||"").split(",").map(t=>t.trim()).filter(Boolean).slice(0,4),clase=plano(l.titulo).includes(plano(l.ante))?"":l.ante; // en las viejas ahí iba la marca, que ya está en el nombre
+  return`<div class="tj" style="${st}"><div class="in"><div class="marco" style="left:0;top:124px;width:692px;height:446px">${l.foto?`<img src="${esc(ctx.url(l.foto))}" alt="" draggable="false" style="object-position:${x}% ${y}%;transform-origin:${x}% ${y}%;transform:scale(${z});filter:contrast(1.04) saturate(.86)">`:`<div class="hueco">Falta la foto</div>`}</div>
+    <div class="cb"><div class="co">${esc(l.numero)}</div>${l.a?`<div class="ov"${p&&p[0].length>2?' style="font-size:38px"':""}>${esc(p?p[0]:String(l.a).slice(0,3).toUpperCase())}</div>`:""}${p?bandera(p[1]):""}</div>
+    <div class="no"><div class="uno">${esc(l.titulo)}</div>${clase?`<i>${esc(clase)}</i>`:""}</div>
+    <div class="fs">${f.map(q=>`<div class="f"><span>${esc(q[0])}</span><div class="uno">${esc(q[1])}</div></div>`).join("")}${riv.length?`<div class="ri"><div class="uno">${riv.map((t,k)=>`<span>${"abcd"[k]}) ${esc(t)}</span>`).join("")}</div></div>`:""}</div></div>${papel(i)}</div>`;
 }
 function fija(tipo,l,i,ctx,tit,cue){
   const zona=(st,c,al="flex-start")=>`<div class="zona" style="${st};justify-content:${al}"><div class="bl">${c}</div></div>`,rel="filter:drop-shadow(0 6px 0 rgba(0,0,0,.5))";
@@ -233,12 +241,15 @@ function fija(tipo,l,i,ctx,tit,cue){
       <div class="abs" style="left:56px;right:56px;top:540px">${fila(nom(l.nombre_a,"var(--texto)"),"",nom(l.nombre_b,"var(--acento)"),"margin-bottom:14px")}${F.map(x=>fila(cel(x.a,x.g===0,0),x.k,cel(x.b,x.g===1,1),`height:${h}px;${red}`)).join("")}
       ${pts(0)+pts(1)?fila(tot(pts(0),"var(--texto)"),"Datos ganados",tot(pts(1),"var(--acento)"),`${red};padding-top:14px`):""}</div>`;
   }
-  if(tipo==="tarjeta")return reverso(ctx,MAZO[(i+2)%5],`left:${i%2?177:147}px;top:28px;transform:rotate(${i%2?2.8:-2.8}deg) scale(.97)`)+tarjeta(l,i,ctx,`left:162px;top:22px;transform:rotate(${i%2?-1.4:1.4}deg) scale(.985)`);
-  if(tipo==="baraja")return[0,1,2,3,4].map(k=>reverso(ctx,MAZO[k],`left:${162+(k-2)*140}px;top:${200+Math.abs(k-2)*24}px;transform:rotate(${(k-2)*8}deg) scale(.55)`)).join("")
-    +zona("left:50px;right:50px;top:84px;height:270px",gordo(l.titulo,94,"text-align:center"),"center")+(l.cuerpo?`<div class="zona" style="left:64px;right:64px;bottom:150px;height:190px;justify-content:flex-end"><div class="bl" style="background:#FFE22E;color:#111;border:6px solid #111;padding:24px 30px;text-align:center;white-space:pre-line;font-family:Archivo,sans-serif;font-size:calc(var(--k)*39px);line-height:1.24;font-weight:800;transform:rotate(-1deg)">${esc(l.cuerpo)}</div></div>`:"");
+  if(tipo==="tarjeta")return tarjeta(l,i,ctx,`left:162px;top:44px;transform:rotate(${i%2?-1.6:1.6}deg) scale(.98)`);
+  if(tipo==="baraja"){ // el abanico con las mismas cartas del carrusel; si no llegan, van boca abajo
+    const C=(ctx.laminas||[]).map((x,n)=>[x,n]).filter(([x])=>x&&x.tipo==="tarjeta").slice(0,5),n=C.length>1?C.length:5,m=(n-1)/2;
+    return Array.from({length:n},(_,k)=>{const st=`left:${162+(k-m)*140}px;top:${200+Math.abs(k-m)*24}px;transform:rotate(${(k-m)*8}deg) scale(.55)`,c=C.length>1&&C[k];
+      return c?`<div style="--acento:${limpiar(mezclar(ctx.estilo||{},c[0].estilo||{})).acento}">${tarjeta(c[0],c[1],ctx,st)}</div>`:reverso(ctx,st,k)}).join("")
+    +zona("left:50px;right:50px;top:84px;height:270px",gordo(l.titulo,94,"text-align:center"),"center")+(l.cuerpo?`<div class="zona" style="left:64px;right:64px;bottom:150px;height:190px;justify-content:flex-end"><div class="bl" style="background:#FFE22E;color:#111;border:6px solid #111;padding:24px 30px;text-align:center;white-space:pre-line;font-family:Archivo,sans-serif;font-size:calc(var(--k)*39px);line-height:1.24;font-weight:800;transform:rotate(-1deg)">${esc(l.cuerpo)}</div></div>`:"");}
   // caja
   const ed=String(l.ante||"1ª edición").trim().split(/\s+/),w=palabra(ctx),rayo="M352 2 L96 196 L214 190 L78 356 L420 128 L292 132 Z",id="c"+i;
-  return reverso(ctx,"#2FA9DE","left:264px;top:70px;transform:rotate(14deg) scale(.86)")+reverso(ctx,"#E8463C","left:240px;top:56px;transform:rotate(7deg) scale(.86)")
+  return reverso(ctx,"left:264px;top:70px;transform:rotate(14deg) scale(.86)",1)+reverso(ctx,"left:240px;top:56px;transform:rotate(7deg) scale(.86)",2)
    +`<div class="abs" style="left:92px;top:-24px;width:850px;height:1230px;transform:rotate(-2.2deg) scale(.9);filter:drop-shadow(0 26px 26px rgba(0,0,0,.5));font-family:Archivo,sans-serif;color:#0E0E0E">
     <div class="abs" style="left:0;top:0;width:850px;height:176px;background:#F4EFDF;border-radius:26px 26px 0 0"></div><div class="abs" style="left:316px;top:38px;width:218px;height:88px;background:rgba(10,20,50,.86);clip-path:polygon(50% 0,100% 62%,100% 100%,0 100%,0 62%)"></div>
     <div class="abs" style="left:40px;top:34px;display:grid;grid-template-columns:repeat(3,72px);gap:9px">${["colombia","italia","alemania","japon","austria","francia"].map(p=>bandera(PAISES[p][1],"width:72px;height:48px;box-shadow:0 0 0 1.5px rgba(0,0,0,.4)")).join("")}</div>
@@ -251,7 +262,7 @@ function fija(tipo,l,i,ctx,tit,cue){
       <g transform="rotate(-9 320 190)"><rect x="330" y="272" width="262" height="46" fill="#FFE22E" stroke="#111" stroke-width="5"/><text x="461" y="308" text-anchor="middle" style="font-family:Archivo;font-weight:800;font-size:35px;letter-spacing:3px" fill="#C4117A">COLECCIÓN</text></g></svg>
     ${recorte(l,"foto",ctx,"left:10px;top:545px;width:830px;height:470px",-2)}
     <div class="zona" style="left:66px;width:600px;top:980px;height:190px;justify-content:flex-end"><div class="bl">${gordo(l.titulo,84)}</div></div>
-    <div class="abs" style="right:0;bottom:0;width:190px;height:190px;background:#6B2BB5;clip-path:polygon(100% 0,100% 100%,0 100%)"></div>${PAPEL}</div>`;
+    <div class="abs" style="right:0;bottom:0;width:190px;height:190px;background:#6B2BB5;clip-path:polygon(100% 0,100% 100%,0 100%)"></div>${papel(4)}</div>`;
 }
 /* ctx: {formato, estilo (de la plantilla), marca:{id,nombre,logo,logos:[{id,url,fondo}],graficos:{id:{url,uso}}}, serie, total, url:archivo=>ruta} */
 function html(l,i,ctx){
