@@ -4,6 +4,7 @@ declare(strict_types=1);
 header('X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noai, noimageai');
 require __DIR__ . '/app/db.php';
 require __DIR__ . '/app/carruseles.php';
+require __DIR__ . '/app/perfiles.php';
 
 session_set_cookie_params(['lifetime' => 60 * 60 * 24 * 30, 'httponly' => true, 'samesite' => 'Lax', 'secure' => !empty($_SERVER['HTTPS'])]);
 session_name('lafabrica');
@@ -104,10 +105,12 @@ function ref(string $id): array {
   $r = $st->fetch(); if (!$r) falla('Esa referencia no existe', 404);
   return filas_json($r, ['analisis', 'uso']);
 }
-/** Guías de estilo listas de una marca (las del pilar pedido primero, luego las generales). */
+/** Guías de estilo listas de una marca (las del pilar pedido primero, luego las generales). Incluye las de los pilares que este reemplazó. */
 function estilo_de(string $marca, string $pilar): array {
-  $st = db()->prepare("SELECT pilar, nota, url, analisis FROM referencias WHERE marca_id = ? AND estado = 'lista' AND (pilar = '' OR pilar IS NULL OR pilar = ?) ORDER BY CASE WHEN pilar = ? THEN 0 ELSE 1 END, creado DESC LIMIT 4");
-  $st->execute([$marca, $pilar, $pilar]);
+  $ids = $pilar === '' ? ['~'] : [$pilar, ...array_map('strval', array_keys(marca($marca)['kit']['alias'] ?? [], $pilar, true))];
+  $in = implode(',', array_fill(0, count($ids), '?'));
+  $st = db()->prepare("SELECT pilar, nota, url, analisis FROM referencias WHERE marca_id = ? AND estado = 'lista' AND (pilar = '' OR pilar IS NULL OR pilar IN ($in)) ORDER BY CASE WHEN pilar IN ($in) THEN 0 ELSE 1 END, creado DESC LIMIT 4");
+  $st->execute([$marca, ...$ids, ...$ids]);
   return array_map(fn($r) => filas_json($r, ['analisis']), $st->fetchAll());
 }
 function borrar_dir(string $d): void {
@@ -227,6 +230,7 @@ function repo_datos(string $url): array {
 
 $a = $_GET['a'] ?? '';
 try {
+  if (app_config(false)) perfiles_migrar();
   car_api($a);
   switch ($a) {
     // ---------------- sesión ----------------
@@ -271,12 +275,12 @@ try {
       $b = $_POST ?: body();
       $tema = trim((string)($b['tema'] ?? ''));
       if (!$tema) falla('Escribe el tema del video');
-      marca((string)($b['marca_id'] ?? ''));
+      $pil = pilar_valido(marca((string)($b['marca_id'] ?? '')), $b['pilar'] ?? '');
       $id = uid('v');
       $medios = array_merge(guardar_subidas('medios', dir_video($id) . '/medios'), clips_red((string)($b['clips'] ?? '')));
       db()->prepare("INSERT INTO videos (id, marca_id, pilar, tema, referencia, notas, revisar, estado, paso, progreso, version, medios, log, creado, actualizado)
                      VALUES (?,?,?,?,?,?,?, 'cola_guion', 'En cola', 0, 0, ?, '[]', ?, ?)")
-        ->execute([$id, $b['marca_id'], $b['pilar'] ?? '', $tema, trim((string)($b['referencia'] ?? '')), trim((string)($b['notas'] ?? '')),
+        ->execute([$id, $b['marca_id'], $pil, $tema, trim((string)($b['referencia'] ?? '')), trim((string)($b['notas'] ?? '')),
                    (int)(($b['revisar'] ?? '1') !== '0' && ($b['revisar'] ?? true) !== false), je($medios), ahora(), ahora()]);
       out(['ok' => true, 'id' => $id]);
     }
@@ -327,10 +331,10 @@ try {
       out(['ok' => true]);
     }
     case 'ideas_pedir': {
-      yo(); $b = body(); marca((string)($b['marca_id'] ?? ''));
+      yo(); $b = body(); $pil = pilar_valido(marca((string)($b['marca_id'] ?? '')), $b['pilar'] ?? '');
       db()->prepare("DELETE FROM solicitudes WHERE marca_id = ? AND tipo = 'ideas' AND estado IN ('lista','error')")->execute([$b['marca_id']]);
       db()->prepare("INSERT INTO solicitudes (id, marca_id, pilar, tipo, entrada, estado, creado, actualizado) VALUES (?,?,?, 'ideas', ?, 'pendiente', ?, ?)")
-        ->execute([uid('s'), $b['marca_id'], $b['pilar'] ?? '', trim((string)($b['pista'] ?? '')), ahora(), ahora()]);
+        ->execute([uid('s'), $b['marca_id'], $pil, trim((string)($b['pista'] ?? '')), ahora(), ahora()]);
       out(['ok' => true]);
     }
     case 'idea_usar': {
@@ -341,7 +345,7 @@ try {
       $idea = $s['resultado']['ideas'][(int)$b['i']] ?? null; if (!$idea) falla('Esa idea no existe');
       $id = uid('v');
       db()->prepare("INSERT INTO videos (id, marca_id, pilar, tema, notas, revisar, estado, paso, progreso, version, log, creado, actualizado) VALUES (?,?,?,?,?,?, 'cola_guion', 'En cola', 0, 0, '[]', ?, ?)")
-        ->execute([$id, $s['marca_id'], $idea['pilar'] ?? $s['pilar'], $idea['tema'], ($idea['gancho'] ?? '') . "\n" . ($idea['por_que'] ?? '') . (empty($idea['fuente']) ? '' : "\nVisto en: " . $idea['fuente']), (int)($b['revisar'] ?? 1), ahora(), ahora()]);
+        ->execute([$id, $s['marca_id'], pilar_id(marca($s['marca_id'])['kit'], $idea['pilar'] ?? $s['pilar']), $idea['tema'], ($idea['gancho'] ?? '') . "\n" . ($idea['por_que'] ?? '') . (empty($idea['fuente']) ? '' : "\nVisto en: " . $idea['fuente']), (int)($b['revisar'] ?? 1), ahora(), ahora()]);
       $s['resultado']['ideas'][(int)$b['i']]['usada'] = $id;
       db()->prepare("UPDATE solicitudes SET resultado = ?, actualizado = ? WHERE id = ?")->execute([je($s['resultado']), ahora(), $s['id']]);
       out(['ok' => true, 'id' => $id]);
@@ -438,8 +442,8 @@ try {
         out(['ok' => true]);
       }
       if ($p['tema'] === '') falla('Escribe de qué va el video');
-      db()->prepare("INSERT INTO solicitudes (id, marca_id, pilar, tipo, entrada, estado, creado, actualizado) VALUES (?,?,'', 'grabar', ?, 'pendiente', ?, ?)")
-        ->execute([uid('s'), $m['id'], je($p), ahora(), ahora()]);
+      db()->prepare("INSERT INTO solicitudes (id, marca_id, pilar, tipo, entrada, estado, creado, actualizado) VALUES (?,?,?, 'grabar', ?, 'pendiente', ?, ?)")
+        ->execute([uid('s'), $m['id'], pilar_valido($m, $b['pilar'] ?? ''), je($p), ahora(), ahora()]);
       out(['ok' => true]);
     }
     case 'guion_a_fabrica': {
@@ -449,8 +453,8 @@ try {
       if (!$g) falla('Ese guion no existe', 404);
       $texto = implode("\n", array_map(fn($x) => ($x['parte'] ?? '') . ': ' . ($x['dice'] ?? '') . (empty($x['texto_pantalla']) ? '' : ' [' . $x['texto_pantalla'] . ']'), $g['partes'] ?? []));
       $id = uid('v');
-      db()->prepare("INSERT INTO videos (id, marca_id, pilar, tema, notas, revisar, estado, paso, progreso, version, log, creado, actualizado) VALUES (?,?,'',?,?,1,'cola_guion','En cola',0,0,'[]',?,?)")
-        ->execute([$id, $s['marca_id'], (string)($g['titulo'] ?? 'Guion para grabar'), "Sigue este guion:\n" . $texto, ahora(), ahora()]);
+      db()->prepare("INSERT INTO videos (id, marca_id, pilar, tema, notas, revisar, estado, paso, progreso, version, log, creado, actualizado) VALUES (?,?,?,?,?,1,'cola_guion','En cola',0,0,'[]',?,?)")
+        ->execute([$id, $s['marca_id'], pilar_id(marca($s['marca_id'])['kit'], $s['pilar']), (string)($g['titulo'] ?? 'Guion para grabar'), "Sigue este guion:\n" . $texto, ahora(), ahora()]);
       out(['ok' => true, 'id' => $id]);
     }
     case 'solicitud_borrar': { yo(); db()->prepare("DELETE FROM solicitudes WHERE id = ?")->execute([(string)body()['id']]); out(['ok' => true]); }
@@ -459,13 +463,15 @@ try {
       $b = body();
       $nombre = trim((string)($b['nombre'] ?? '')); if (!$nombre) falla('Ponle nombre a la marca');
       $kit = $b['kit'] ?? []; if (!is_array($kit)) falla('Kit inválido');
+      $kit['pilares'] = array_map('pilar_norm', array_values(array_filter($kit['pilares'] ?? [], fn($p) => is_array($p) && !empty($p['id']) && trim((string)($p['nombre'] ?? '')) !== '')));
       if (!empty($b['id'])) {
         $actual = marca((string)$b['id']);
-        foreach (['logo', 'logo_v', 'logos', 'graficos'] as $k) { if (isset($actual['kit'][$k])) $kit[$k] = $actual['kit'][$k]; else unset($kit[$k]); }
+        if (($actual['kit']['v'] ?? 0) >= PERFIL_V && ($kit['v'] ?? 0) < PERFIL_V) falla('Esta pestaña tiene una versión vieja del panel. Recárgala y vuelve a guardar.', 409);
+        foreach (['logo', 'logo_v', 'logos', 'graficos', 'alias', 'formas', 'v'] as $k) { if (isset($actual['kit'][$k])) $kit[$k] = $actual['kit'][$k]; else unset($kit[$k]); }
         db()->prepare("UPDATE marcas SET nombre = ?, color = ?, kit = ? WHERE id = ?")->execute([$nombre, $b['color'] ?? '#CD2A18', je($kit), $b['id']]);
         out(['ok' => true, 'id' => $b['id']]);
       }
-      unset($kit['logo'], $kit['logo_v'], $kit['logos'], $kit['graficos']); // una marca nueva no hereda los de otra
+      unset($kit['logo'], $kit['logo_v'], $kit['logos'], $kit['graficos'], $kit['alias'], $kit['formas']); $kit['v'] = PERFIL_V; // una marca nueva no hereda los de otra
       $id = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT', $nombre) ?: $nombre)), '-') ?: uid('m');
       $orden = (int)db()->query("SELECT COUNT(*) c FROM marcas")->fetch()['c'];
       db()->prepare("INSERT INTO marcas (id, nombre, color, kit, orden, activo, creado) VALUES (?,?,?,?,?,1,?)")->execute([$id, $nombre, $b['color'] ?? '#CD2A18', je($kit), $orden, ahora()]);
@@ -578,7 +584,7 @@ try {
         if ($u->rowCount()) {
           ajuste_set('obrero_trabajo', ['tipo' => 'ideas', 'id' => $s['id']]);
           $h = db()->prepare("SELECT tema FROM videos WHERE marca_id = ? ORDER BY creado DESC LIMIT 80"); $h->execute([$s['marca_id']]);
-          out(['tipo' => in_array($s['tipo'], ['radar', 'adaptar', 'grabar'], true) ? $s['tipo'] : 'ideas', 'radar' => (ajuste('radar', []) ?: [])[$s['marca_id']] ?? null, 'ocultos' => (ajuste('ocultos', []) ?: [])[$s['marca_id']] ?? [], 'solicitud' => $s, 'marca' => marca($s['marca_id']), 'modelos' => $modelos, 'hechos' => array_column($h->fetchAll(), 'tema')]);
+          out(['tipo' => in_array($s['tipo'], ['radar', 'adaptar', 'grabar'], true) ? $s['tipo'] : 'ideas', 'radar' => (ajuste('radar', []) ?: [])[$s['marca_id']] ?? null, 'ocultos' => (ajuste('ocultos', []) ?: [])[$s['marca_id']] ?? [], 'solicitud' => ['pilar' => pilar_id(marca($s['marca_id'])['kit'], $s['pilar'])] + $s, 'marca' => marca_para(marca($s['marca_id']), $s['tipo'] === 'grabar' ? $s['pilar'] : null, 'reel', true), 'modelos' => $modelos, 'hechos' => array_column($h->fetchAll(), 'tema')]);
         }
       }
       $r = db()->query("SELECT * FROM referencias WHERE estado = 'pendiente' ORDER BY creado LIMIT 1")->fetch();
@@ -586,7 +592,7 @@ try {
         $u = db()->prepare("UPDATE referencias SET estado = 'analizando', actualizado = ? WHERE id = ? AND estado = 'pendiente'"); $u->execute([ahora(), $r['id']]);
         if ($u->rowCount()) {
           ajuste_set('obrero_trabajo', ['tipo' => 'referencia', 'id' => $r['id']]);
-          out(['tipo' => 'referencia', 'referencia' => $r, 'marca' => marca($r['marca_id']), 'modelos' => $modelos]);
+          out(['tipo' => 'referencia', 'referencia' => $r, 'marca' => marca_para(marca($r['marca_id'])), 'modelos' => $modelos]);
         }
       }
       // Solo un obrero que sepa hacer carruseles los recibe (el viejo los dejaría colgados).
@@ -596,9 +602,9 @@ try {
         if (!$v) continue;
         $u = db()->prepare("UPDATE videos SET estado = ?, tomado_en = ?, actualizado = ? WHERE id = ? AND estado = ?"); $u->execute([$a3, ahora(), ahora(), $v['id'], $de]);
         if (!$u->rowCount()) continue;
-        $full = video($v['id']);
+        $full = video($v['id']); $mm = marca($full['marca_id']); $full['pilar'] = pilar_id($mm['kit'], $full['pilar']);
         ajuste_set('obrero_trabajo', ['tipo' => $tipo, 'id' => $v['id']]);
-        out(['tipo' => $tipo, 'video' => $full, 'marca' => marca($full['marca_id']), 'modelos' => $modelos, 'revision_final' => ajuste('revision_final', true),
+        out(['tipo' => $tipo, 'video' => $full, 'marca' => marca_para($mm, $full['pilar'], 'reel'), 'modelos' => $modelos, 'revision_final' => ajuste('revision_final', true),
              'estilo' => estilo_de($full['marca_id'], (string)$full['pilar'])]);
       }
       ajuste_set('obrero_trabajo', null);
@@ -697,6 +703,7 @@ try {
       ajuste_set('obrero_trabajo', null);
       out(['ok' => true]);
     }
+    case 'obrero_perfiles': { es_obrero(); out(['version' => APP_VERSION, 'marcas' => perfiles_resumen()]); }
     case 'obrero_latido': { es_obrero(); out(['ok' => true]); }
 
     default: falla('Acción desconocida', 404);

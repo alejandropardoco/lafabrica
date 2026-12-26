@@ -169,7 +169,7 @@ textarea.i{min-height:84px;resize:vertical;line-height:1.45}
 </head>
 <body>
 <div id="raiz"></div>
-<script src="laminas.js?v=3.8"></script>
+<script src="laminas.js?v=3.9"></script>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -181,7 +181,7 @@ const VOCES=["es-CO-GonzaloNeural","es-CO-SalomeNeural","es-MX-JorgeNeural","es-
 let audioVoz=null;
 function oirVoz(v){if(audioVoz){audioVoz.pause();}audioVoz=new Audio("voces/"+encodeURIComponent(v)+".mp3");audioVoz.play().catch(()=>{});}
 function selVoz(campoKit,actual){return `<div class="fila" style="gap:8px;flex-wrap:nowrap"><select class="i" style="flex:1" onchange="marcaEdit.kit.${campoKit}=this.value;oirVoz(this.value)">${VOCES.map(x=>`<option ${x===actual?"selected":""}>${x}</option>`).join("")}</select><button type="button" class="btn sec peq" aria-label="Escuchar la voz elegida" title="Escuchar" onclick="oirVoz(marcaEdit.kit.${campoKit}||this.previousElementSibling.value)">▶</button></div>`;}
-let D=null, vista="inicio", marcaSel=localStorage.marca||"todas", filtro="todos", abierto=null, det=null, tab="guion", edit=null, pilarSel=null, marcaEdit=null;
+let D=null, vista="inicio", marcaSel=localStorage.marca||"todas", abierto=null, det=null, tab="guion", edit=null, pilarSel=null, marcaEdit=null;
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
 async function api(a,d,metodo){
   const opt=d instanceof FormData?{method:"POST",body:d}:d!==undefined?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}:{};
@@ -193,7 +193,9 @@ async function api(a,d,metodo){
 }
 const arch=(v,f,n)=>`api.php?a=archivo&v=${v}&f=${f}${n?"&n="+encodeURIComponent(n):""}`;
 const marcaDe=id=>(D.marcas.find(m=>m.id===id)||{nombre:"?",color:"#999",kit:{pilares:[]}});
-const pilarDe=(m,p)=>((marcaDe(m).kit.pilares||[]).find(x=>x.id===p)||{nombre:p||"—",emoji:"•"});
+/* Un pilar viejo apunta al que lo reemplazó. */
+const pilarVigente=(m,p)=>{const k=marcaDe(m).kit;return!p||(k.pilares||[]).some(x=>x.id===p)?p||"":k.alias?.[p]||p};
+const pilarDe=(m,p)=>((marcaDe(m).kit.pilares||[]).find(x=>x.id===pilarVigente(m,p))||{nombre:p||"—",emoji:"•"});
 const hace=f=>{if(!f)return"";const s=(Date.now()-new Date(f.replace(" ","T")))/1000;if(s<60)return"hace un momento";if(s<3600)return"hace "+Math.round(s/60)+" min";if(s<86400)return"hace "+Math.round(s/3600)+" h";return f.slice(0,10)};
 document.documentElement.dataset.tema=localStorage.tema||"claro";
 
@@ -213,14 +215,10 @@ function esqueleto(){
   <aside class="lateral" id="lat">
     <div class="logo" id="logo">la fábrica<i>.</i></div>
     <nav class="nav" id="nav">
-      <button data-v="inicio"><span class="ico">◧</span>Producción</button>
-      <button data-v="carruseles"><span class="ico">▤</span>Carruseles<span class="n" id="nCar" hidden></span></button>
-      <button data-v="plantillas"><span class="ico">▦</span>Tipos<span class="n" id="nPla" hidden></span></button>
-      <button data-v="crear"><span class="ico">＋</span>Crear video</button>
+      <button data-v="inicio"><span class="ico">◧</span>Inicio<span class="n" id="nIni" hidden></span></button>
+      <button data-v="crear"><span class="ico">＋</span>Crear</button>
       <button data-v="ideas"><span class="ico">✦</span>Ideas<span class="n" id="nIdeas" hidden></span></button>
-      <button data-v="guion"><span class="ico">🎬</span>Guionista</button>
-      <button data-v="repo"><span class="ico">★</span>Guardados</button>
-      <button data-v="videos"><span class="ico">▶</span>Videos<span class="n" id="nRev" hidden></span></button>
+      <button data-v="piezas"><span class="ico">▤</span>Piezas</button>
       <button data-v="marcas"><span class="ico">◎</span>Marcas</button>
       <button data-v="ajustes"><span class="ico">⚙</span>Ajustes</button>
     </nav>
@@ -230,21 +228,18 @@ function esqueleto(){
     <div class="top"><button class="hamb" onclick="$('#lat').classList.toggle('on')">☰</button><h1 id="tit"></h1>
       <span class="obrero ml" id="obrero"><b></b><span>…</span></span></div>
     <div class="marcas" id="marcas"></div>
-    <section class="vista" id="v-inicio"></section>
-    <section class="vista" id="v-crear"></section>
-    <section class="vista" id="v-carruseles"></section><section class="vista" id="v-plantillas"></section>
-    <section class="vista" id="v-ideas"></section><section class="vista" id="v-repo"></section><section class="vista" id="v-guion"></section>
-    <section class="vista" id="v-videos"></section>
-    <section class="vista" id="v-marcas"></section>
-    <section class="vista" id="v-ajustes"></section>
+    ${["inicio","crear","ideas","repo","piezas","carruseles","plantillas","marcas","ajustes"].map(v=>`<section class="vista" id="v-${v}"></section>`).join("")}
   </main></div>
   <div class="capa" id="capa"><div class="hoja" id="hoja"></div></div>`;
   $("#nav").onclick=e=>{const b=e.target.closest("button");if(b)ir(b.dataset.v)};
   $("#capa").onclick=e=>{if(e.target.id==="capa")cerrar()};
   document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
 }
-const TIT={inicio:"Producción",carruseles:"Carruseles",plantillas:"Tipos y referentes",crear:"Crear video",ideas:"Ideas",repo:"Ideas guardadas",guion:"Guionista",videos:"Videos",marcas:"Marcas",ajustes:"Ajustes"};
-function ir(v){if(typeof E!=="undefined"&&E){edGuardar();E=null;carFirma=""}carFirma="";vista=v;history.replaceState(null,"","#"+v);$("#lat").classList.remove("on");pintar();scrollTo(0,0)}
+const TIT={inicio:"Inicio",crear:"Crear",ideas:"Ideas",repo:"Ideas",piezas:"Piezas",carruseles:"Carrusel",plantillas:"Tipo de carrusel",marcas:"Marcas",ajustes:"Ajustes"};
+/* Pantallas de adentro: a qué opción del menú pertenecen. Los enlaces viejos siguen sirviendo. */
+const PADRE={repo:"ideas",carruseles:"piezas",plantillas:"marcas"},VIEJAS={videos:"piezas",guion:"piezas",carruseles:"piezas",plantillas:"marcas"};
+const UNA=["crear","ideas","repo"]; // aquí se trabaja una marca a la vez
+async function ir(v){if(typeof E!=="undefined"&&E){try{await edGuardar()}catch(e){return}E=null;D=await api("estado")}vista=v;history.replaceState(null,"","#"+v);$("#lat").classList.remove("on");pintar();scrollTo(0,0)}
 async function salir(){await api("logout",{});location.reload()}
 
 async function cargar(auto){D=await api("estado");pintar(auto)}
@@ -252,9 +247,9 @@ const deMarca=x=>marcaSel==="todas"||x.marca_id===marcaSel;
 
 function pintar(auto){
   if(!D)return;
-  const formulario=["crear","marcas","ajustes"].includes(vista);
+  const formulario=["crear","marcas","ajustes"].includes(vista),menu=PADRE[vista]||vista;
   document.querySelectorAll(".vista").forEach(s=>s.classList.toggle("on",s.id==="v-"+vista));
-  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("activo",b.dataset.v===vista));
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("activo",b.dataset.v===menu));
   $("#tit").textContent=TIT[vista];
   $("#ver").textContent="Versión "+D.version;
   const o=D.obrero, t=o.trabajo;
@@ -262,106 +257,49 @@ function pintar(auto){
   $("#obrero span").textContent=o.conectado?(t?"Trabajando":"Obrero listo"):"Obrero apagado";
   $("#obrero").title=o.visto?"Último contacto: "+o.visto:"El obrero nunca se ha conectado";
   $("#logo").classList.toggle("vivo",!!(o.conectado&&t));
-  const rev=D.videos.filter(v=>v.estado==="revision").length, ideas=D.solicitudes.filter(s=>s.estado==="lista"&&(s.resultado?.ideas||[]).some(i=>!i.usada)).length;
-  $("#nRev").hidden=!rev;$("#nRev").textContent=rev;$("#nIdeas").hidden=!ideas;$("#nIdeas").textContent=ideas;
-  const nC=D.carruseles.filter(c=>c.estado==="revision").length,nP=D.plantillas.filter(p=>p.estado==="borrador").length;
-  $("#nCar").hidden=!nC;$("#nCar").textContent=nC;$("#nPla").hidden=!nP;$("#nPla").textContent=nP;
-  $("#marcas").innerHTML=["todas",...D.marcas.map(m=>m.id)].map(id=>{const m=id==="todas"?{nombre:"Todas",color:"var(--tinta)"}:marcaDe(id);
-    return `<button class="chip ${marcaSel===id?"activo":""}" onclick="marcaSel='${id}';localStorage.marca='${id}';pilarSel=null;pintar()"><span class="dot" style="background:${m.color}"></span>${esc(m.nombre)}</button>`}).join("");
-  $("#marcas").style.display=["marcas","ajustes"].includes(vista)?"none":"flex";
-  if(auto&&vista==="marcas"&&marcaEdit)pintarRefs();
-  if(!(auto&&formulario))({carruseles:()=>vCarruseles(auto),plantillas:()=>vPlantillas(auto),inicio:vInicio,crear:vCrear,ideas:vIdeas,repo:vRepo,guion:vGuion,videos:vVideos,marcas:vMarcas,ajustes:vAjustes})[vista]();
+  const ideas=D.solicitudes.filter(s=>s.estado==="lista"&&(s.resultado?.ideas||[]).some(i=>!i.usada)).length,at=porAtender(()=>true).length;
+  $("#nIdeas").hidden=!ideas;$("#nIdeas").textContent=ideas;$("#nIni").hidden=!at;$("#nIni").textContent=at;
+  const una=UNA.includes(vista),act=una?repoMarca():marcaSel;
+  $("#marcas").innerHTML=[...(una?[]:["todas"]),...D.marcas.map(m=>m.id)].map(id=>{const m=id==="todas"?{nombre:"Todas",color:"var(--tinta)"}:marcaDe(id);
+    return `<button class="chip ${act===id?"activo":""}" aria-pressed="${act===id}" onclick="marcaSel='${id}';localStorage.marca='${id}';pilarSel=null;pintar()"><span class="dot" style="background:${m.color}"></span>${esc(m.nombre)}</button>`}).join("");
+  $("#marcas").style.display=["inicio","crear","ideas","repo","piezas"].includes(vista)?"flex":"none";
+  if(auto&&vista==="marcas"&&marcaEdit){pintarRefs(true);pintarTipos(true)}
+  if(!(auto&&formulario))({inicio:vInicio,crear:vCrear,ideas:vIdeas,repo:vRepo,piezas:()=>vPiezas(auto),carruseles:()=>edVista(auto),plantillas:()=>edVista(auto),marcas:vMarcas,ajustes:vAjustes})[vista]();
   if(abierto&&det){const v=D.videos.find(x=>x.id===abierto);if(v&&(v.estado!==det.estado||v.progreso!==det.progreso||v.version!==det.version))refrescarDetalle()}
 }
 
-/* =================== producción =================== */
+/* =================== inicio =================== */
+/* Lo que espera a Alejandro: guiones y carruseles por revisar, tipos por aprobar, piezas listas y errores. */
+function porAtender(f){
+  const v=D.videos.filter(x=>f(x)&&["revision","listo","error"].includes(x.estado)).map(x=>({...x,t:titulo(x),q:"Reel",a:`abrir('${x.id}')`,e:`<span class="estado e-${x.estado}">${ESTADOS[x.estado]}</span>`}));
+  const c=D.carruseles.filter(x=>f(x)&&["revision","listo","error"].includes(x.estado)).map(x=>({...x,t:nomCar(x),q:"Carrusel",a:`abrirCar('${x.id}')`,e:cEstado(x.estado)}));
+  const p=D.plantillas.filter(x=>f(x)&&["borrador","error"].includes(x.estado)).map(x=>({...x,estado:x.estado==="borrador"?"revision":x.estado,t:x.nombre,q:"Tipo de carrusel",a:`abrirPlant('${x.id}')`,e:cEstado(x.estado)}));
+  const o={error:0,revision:1,listo:2};return[...v,...c,...p].sort((a,b)=>o[a.estado]-o[b.estado]||String(b.actualizado||b.creado).localeCompare(String(a.actualizado||a.creado)));
+}
 function vInicio(){
-  const V=D.videos.filter(deMarca), c=e=>V.filter(v=>e.includes(v.estado)).length;
-  const semana=Date.now()-7*864e5, pub=V.filter(v=>v.estado==="publicado"&&v.publicado_el&&new Date(v.publicado_el)>semana).length;
-  const enProd=V.filter(v=>["escribiendo","renderizando","cola_guion","cola_render"].includes(v.estado)).sort((a,b)=>(b.estado==="escribiendo"||b.estado==="renderizando")-(a.estado==="escribiendo"||a.estado==="renderizando"));
-  const atn=V.filter(v=>["revision","listo","error"].includes(v.estado));
-  const vivo=D.obrero.trabajo?({ideas:0,referencia:1,guion:1,render:3})[D.obrero.trabajo.tipo]:-1;
-  // uso de Claude en 7 días
-  const usos={},tareas={};let total=0,llamadas=0;
+  const A=porAtender(deMarca),semana=Date.now()-7*864e5,P=[...D.videos,...D.carruseles].filter(deMarca);
+  const curso=[...D.videos.filter(v=>["escribiendo","renderizando","cola_guion","cola_render"].includes(v.estado)).map(v=>({...v,t:titulo(v),a:`abrir('${v.id}')`,e:`<span class="estado e-${v.estado}">${ESTADOS[v.estado]}</span>`})),
+    ...D.carruseles.filter(c=>OCUPADO.includes(c.estado)).map(c=>({...c,t:nomCar(c),a:`abrirCar('${c.id}')`,e:cEstado(c.estado)})),
+    ...D.plantillas.filter(c=>OCUPADO.includes(c.estado)).map(c=>({...c,t:c.nombre,paso:"Tipo de carrusel",a:`abrirPlant('${c.id}')`,e:cEstado(c.estado)}))].filter(deMarca);
+  const pub=P.filter(x=>x.estado==="publicado"&&new Date(String(x.publicado_el||x.actualizado).replace(" ","T"))>semana).length;
+  const kpi=(n,t,r)=>`<div class="carta kpi ${r?"rojo":""}"><div class="n">${n}</div><div class="l">${t}</div></div>`;
+  const fila=(x,m)=>`<div class="it" role="button" tabindex="0" onclick="${x.a}" onkeydown="if(event.key==='Enter')this.click()"><span class="mdot" style="background:${marcaDe(x.marca_id).color}"></span><div style="flex:1;min-width:0"><div class="t">${esc(x.t)}</div><div class="sub">${m}</div></div>${x.e}</div>`;
+  $("#v-inicio").innerHTML=`<div class="grid k4">${kpi(A.filter(x=>x.estado!=="listo").length,"Esperan tu revisión",A.some(x=>x.estado!=="listo"))}${kpi(curso.length,"En proceso")}${kpi(A.filter(x=>x.estado==="listo").length,"Listas para publicar")}${kpi(pub,"Publicadas esta semana")}</div>
+  <div class="grid dos" style="margin-top:14px">
+    <div class="carta"><h2>Necesita tu atención</h2><div class="lista">${A.slice(0,12).map(x=>fila(x,`${x.q}${x.pilar?" · "+esc(pilarDe(x.marca_id,x.pilar).nombre):""}`)).join("")||`<div class="vacio">Todo al día. <a href="#" onclick="ir('crear');return false">Crea algo nuevo</a>.</div>`}</div>${A.length>12?`<div class="sub" style="margin-top:10px">Y ${A.length-12} más en <a href="#" onclick="ir('piezas');return false">Piezas</a>.</div>`:""}</div>
+    <div class="carta" style="align-self:start"><h2>En proceso</h2>${curso.length&&!D.obrero.conectado?`<div class="aviso" style="margin-bottom:8px">El obrero está apagado: préndelo en tu PC para que avance.</div>`:""}<div class="lista">${curso.map(x=>fila(x,esc(x.paso||""))).join("")||`<div class="vacio">Nada en cola.</div>`}</div></div></div>`;
+}
+function usoClaude(){
+  const semana=Date.now()-7*864e5,usos={},tareas={};let total=0,llamadas=0;
   const sumar=(m,u)=>{const t=tok(u);usos[m]=(usos[m]||0)+t;tareas[m]=(tareas[m]||0)+1;total+=t;llamadas++};
   D.videos.forEach(v=>(v.uso||[]).forEach(u=>{if(new Date((u.fecha||"").replace(" ","T"))>semana)sumar(v.marca_id,u)}));
   D.solicitudes.forEach(s=>{if(s.uso&&new Date((s.actualizado||"").replace(" ","T"))>semana)sumar(s.marca_id,s.uso)});
-  $("#v-inicio").innerHTML=`
-  <div class="grid k4">
-    <div class="carta kpi rojo"><div class="n">${c(["revision"])}</div><div class="l">Guiones para revisar</div></div>
-    <div class="carta kpi"><div class="n">${c(["cola_guion","escribiendo","cola_render","renderizando"])}</div><div class="l">En producción</div></div>
-    <div class="carta kpi"><div class="n">${c(["listo"])}</div><div class="l">Listos para subir</div></div>
-    <div class="carta kpi"><div class="n">${pub}</div><div class="l">Publicados esta semana</div></div>
-  </div>
-  <div class="carta" style="margin-top:14px"><div class="flujo">${[["✦","Idea","Tú o Claude"],["🔎","Investigación","Claude + fuentes"],["✍","Guion","Según el pilar"],["👀","Tu revisión","Apruebas o corriges"],["🎙","Voz","Edge TTS"],["🎞","Escenas","Fotos + animación"],["⚙","Render","Tu PC"],["☁","Drive","Listo para subir"]]
-    .map(([i,t,s],k)=>`<div class="paso ${(vivo===0&&k===0)||(vivo===1&&(k===1||k===2))||(vivo===3&&k>=4&&k<=6)?"vivo":""}"><div class="c">${i}</div><b>${t}</b><span>${s}</span></div>`).join("")}</div></div>
-  <div class="grid dos" style="margin-top:14px">
-    <div class="carta"><h2>En producción</h2><div class="lista">${enProd.length?enProd.map(v=>`<div class="it" onclick="abrir('${v.id}')">
-      <span class="mdot" style="background:${marcaDe(v.marca_id).color}"></span><div style="flex:1;min-width:0"><div class="t">${esc(titulo(v))}</div>
-      <div class="sub" style="margin:3px 0 6px">${esc(v.paso||"")}</div><div class="barra"><i style="width:${v.progreso||0}%"></i></div></div>
-      <span class="estado e-${v.estado}">${ESTADOS[v.estado]}</span></div>`).join(""):`<div class="vacio">Nada en cola. <a href="#" onclick="ir('crear');return false">Crea un video</a>.</div>`}</div></div>
-    <div class="grid" style="align-content:start">
-      <div class="carta"><h2>Necesita tu atención</h2><div class="lista">${atn.length?atn.slice(0,8).map(v=>`<div class="it" onclick="abrir('${v.id}')">
-        <span class="mdot" style="background:${marcaDe(v.marca_id).color}"></span><span class="t">${esc(titulo(v))}</span><span class="estado e-${v.estado}">${ESTADOS[v.estado]}</span></div>`).join(""):`<div class="vacio">Todo al día.</div>`}</div></div>
-      <div class="carta"><h2>Uso de Claude · 7 días</h2>
-        <div class="sub" style="margin-bottom:10px"><b>${fmtTok(total)}</b> tokens en ${llamadas} ${llamadas===1?"tarea":"tareas"} de Claude (sale de tu plan Pro).</div>
-        ${D.marcas.map(m=>{const u=usos[m.id]||0,n=tareas[m.id]||0;return `<div style="margin:8px 0"><div class="fila" style="font-size:13px;font-weight:600"><span class="mdot" style="background:${m.color}"></span>${esc(m.nombre)}<span class="ml sub">${fmtTok(u)} tokens · ${n} ${n===1?"tarea":"tareas"}</span></div>
-        <div class="barra" style="margin-top:5px"><i style="width:${total?u/total*100:0}%;background:${m.color}"></i></div></div>`}).join("")}
-      </div>
-    </div>
-  </div>`;
+  return`<div class="carta"><h2>Uso de Claude · 7 días</h2><div class="sub" style="margin-bottom:10px"><b>${fmtTok(total)}</b> tokens en ${llamadas} ${llamadas===1?"tarea":"tareas"} de reels, guiones e ideas (sale de tu plan Pro).</div>
+    ${D.marcas.map(m=>{const u=usos[m.id]||0,n=tareas[m.id]||0;return `<div style="margin:8px 0"><div class="fila" style="font-size:13px;font-weight:600"><span class="mdot" style="background:${m.color}"></span>${esc(m.nombre)}<span class="ml sub">${fmtTok(u)} tokens · ${n} ${n===1?"tarea":"tareas"}</span></div><div class="barra" style="margin-top:5px"><i style="width:${total?u/total*100:0}%;background:${m.color}"></i></div></div>`}).join("")}</div>`;
 }
 const tok=u=>(u&&((u.entrada||0)+(u.salida||0)))||0;
 const fmtTok=n=>n>=1e6?(n/1e6).toFixed(1).replace(".0","")+" M":n>=1e3?Math.round(n/1e3)+" mil":String(n);
 const titulo=v=>(v.publicar&&v.publicar.titulo)||v.tema;
-
-/* =================== crear =================== */
-function vCrear(){
-  const m=marcaSel==="todas"?D.marcas[0]:marcaDe(marcaSel);
-  if(!m){$("#v-crear").innerHTML=`<div class="carta vacio">Primero crea una marca.</div>`;return}
-  const pil=m.kit.pilares||[];
-  if(!pilarSel||!pil.some(p=>p.id===pilarSel))pilarSel=pil[0]?.id;
-  const p=pil.find(x=>x.id===pilarSel)||{};
-  const prev=$("#cTema")?{t:$("#cTema").value,r:$("#cRef").value,n:$("#cNotas").value,c:$("#cClips")?$("#cClips").value:""}:{t:"",r:"",n:"",c:""};
-  $("#v-crear").innerHTML=`<div class="grid dos">
-  <div class="carta">
-    <div class="fila"><span class="mdot" style="background:${m.color}"></span><b>${esc(m.nombre)}</b>${marcaSel==="todas"?`<span class="sub">· elige otra marca arriba</span>`:""}</div>
-    <label class="l">1 · Pilar</label>
-    <div class="pilares">${pil.map(x=>`<button class="pil ${x.id===pilarSel?"sel":""}" onclick="pilarSel='${x.id}';vCrear()"><span style="font-size:20px">${x.emoji||"•"}</span><b>${esc(x.nombre)}</b><span>${esc(x.descripcion||"")}</span></button>`).join("")}</div>
-    <label class="l">2 · Tema del video</label>
-    <textarea class="i" id="cTema" placeholder="${esc((p.ganchos||[])[0]||"¿De qué es el short?")}">${esc(prev.t)}</textarea>
-    <label class="l">Referencia (opcional) · enlace o texto de una noticia/post</label>
-    <input class="i" id="cRef" placeholder="https://…" value="${esc(prev.r)}">
-    <label class="l">Notas para Claude (opcional)</label>
-    <textarea class="i" id="cNotas" style="min-height:60px" placeholder="Enfoque, datos que quieres que diga, qué evitar…">${esc(prev.n)}</textarea>
-    <label class="l">Tus fotos o clips (opcional)</label>
-    <input class="i" id="cMedios" type="file" multiple accept="image/*,video/*">
-    <label class="l" for="cClips">Clips de redes (opcional) · TikTok, Instagram, YouTube Shorts · un link por línea</label>
-    <textarea class="i" id="cClips" style="min-height:60px" placeholder="https://www.tiktok.com/@…/video/… 0:12-0:15 la moto saliendo del taller&#10;https://youtube.com/shorts/…   (sin segundos: la fábrica elige el pedazo)">${esc(prev.c||"")}</textarea>
-    <div class="sub" style="margin-top:6px">Condimento, no base: máximo 4 s por clip, sin su audio y con el crédito en pantalla. Alguno puede recibir reclamo.</div>
-    <div class="fila" style="margin-top:18px">
-      <label class="sw"><input type="checkbox" id="cRev" checked><i></i>Revisar el guion antes del render</label>
-      <button class="btn rojo ml" id="bCrear" onclick="crear('${m.id}')">Generar video</button>
-    </div>
-  </div>
-  <div class="grid" style="align-content:start">
-    <div class="carta"><h2>${p.emoji||""} ${esc(p.nombre||"")} · cómo se arma</h2>
-      <div class="sub" style="margin-bottom:8px">${(p.palabras||[]).join("–")} palabras · visual: ${esc(p.visual||"")}</div>
-      ${(p.estructura||[]).map((e,i)=>`<div style="display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--linea);font-size:13.5px"><span class="tag">${i+1}</span><div><b>${esc(e.parte)}</b><div class="sub">${esc(e.instruccion)}</div></div></div>`).join("")}
-    </div>
-    <div class="carta"><h2>¿Sin ideas?</h2><div class="sub" style="margin-bottom:10px">Claude propone 5 temas para este pilar, revisando qué ya hiciste para no repetir.</div>
-      <input class="i" id="cPista" placeholder="Pista opcional: 'motos japonesas', 'algo de Fórmula 1'…">
-      <button class="btn sec" style="margin-top:10px;width:100%" onclick="pedirIdeas('${m.id}')">✦ Generar ideas</button></div>
-  </div></div>`;
-}
-async function crear(marca){
-  const f=new FormData();f.append("marca_id",marca);f.append("pilar",pilarSel||"");f.append("tema",$("#cTema").value);f.append("referencia",$("#cRef").value);
-  f.append("notas",$("#cNotas").value);f.append("revisar",$("#cRev").checked?"1":"0");f.append("clips",$("#cClips").value);for(const x of $("#cMedios").files)f.append("medios[]",x);
-  $("#bCrear").disabled=true;$("#bCrear").textContent="Subiendo…";
-  try{await api("video_crear",f);toast("En cola. La fábrica arranca sola.");$("#cTema").value=$("#cRef").value=$("#cNotas").value=$("#cClips").value="";await cargar();ir("inicio")}
-  finally{const b=$("#bCrear");if(b){b.disabled=false;b.textContent="Generar video"}}
-}
-async function pedirIdeas(marca){await api("ideas_pedir",{marca_id:marca,pilar:pilarSel,pista:$("#cPista").value});toast("Pedidas. Aparecen en Ideas en un minuto.");await cargar();ir("ideas")}
 
 /* =================== ideas =================== */
 const pag={};
@@ -377,17 +315,18 @@ const botonGuardar=(url,titulo,canal,nota)=>yaGuardado(url,titulo)?`<button clas
 async function guardarIdea(b){const d=JSON.parse(b.dataset.g);b.disabled=true;
   try{await api("repo_guardar",{marca_id:radarDe,...d});b.textContent="✓ Guardado";toast("Guardado en Ideas guardadas");await cargar()}catch(e){b.disabled=false}}
 const botonNo=c=>`<button class="btn sec peq" data-c="${esc(c)}" onclick="noInteresa(this.dataset.c)">✕ No me interesa</button>`;
+function ideasTabs(){document.querySelectorAll("#v-"+vista+" .iTabs").forEach(c=>c.innerHTML=`<div class="tabs" style="margin-top:0">${[["ideas","Radar y sugerencias"],["repo","Guardadas"]].map(([k,t])=>`<button class="chip ${vista===k?"activo":""}" aria-pressed="${vista===k}" onclick="ir('${k}')">${t}</button>`).join("")}</div>`)}
 function vIdeas(){
   const raiz=$("#v-ideas");
-  if(!$("#rLista"))raiz.innerHTML=`<div id="rPanel"></div><div id="rFeed"></div><div id="rLista"></div>`;
-  pintarRadar();
+  if(!$("#rLista"))raiz.innerHTML=`<div class="iTabs"></div><div id="rPanel"></div><div id="rFeed"></div><div id="rLista"></div>`;
+  ideasTabs();pintarRadar();
   pintarFeed();
   const id=radarDe,m=marcaDe(id),no=ocultos(id),S=D.solicitudes.filter(s=>s.marca_id===id);
   const claveIdea=i=>i.fuente||i.tema;
   const idea=(s,i,k)=>`<div class="idea" style="min-width:0;overflow-wrap:anywhere">
     <span class="tag v">${esc(pilarDe(id,i.pilar||s.pilar).nombre)}</span>${i.pieza?` <span class="tag">${esc(i.pieza)}</span>`:""}<b style="margin-top:8px;display:block">${esc(i.tema)}</b>
     <div class="sub" style="margin-bottom:10px">“${esc(i.gancho||"")}”<br>${esc(sinEnlaces(i.por_que))}${/^https?:\/\//.test(i.fuente||"")?`<br><a href="${esc(i.fuente)}" target="_blank" rel="noopener noreferrer">Ver la señal ↗</a>`:""}</div>
-    <div class="fila" style="gap:8px;flex-wrap:wrap">${i.usada?`<button class="btn sec peq" onclick="abrir('${i.usada}')">Ver video →</button>`:`<button class="btn peq rojo" onclick="usarIdea('${s.id}',${k})">${i.pieza&&i.pieza!=="video"?"Hacer en video":"Hacer este video"}</button>`}<button class="btn sec peq" data-t="${esc(i.tema+". "+(i.gancho||""))}" onclick="aGuion(this.dataset.t)">🎬 Para grabar</button>${botonGuardar(i.fuente||"",i.tema,"Sugerencia del radar",i.gancho)}${botonNo(claveIdea(i))}</div></div>`;
+    <div class="fila" style="gap:8px;flex-wrap:wrap">${i.usada?`<button class="btn sec peq" onclick="abrir('${i.usada}')">Ver video →</button>`:`<button class="btn peq rojo" onclick="usarIdea('${s.id}',${k})">Hacer reel</button>`}<button class="btn sec peq" data-t="${esc(i.tema+". "+(i.gancho||""))}" data-p="${esc(i.pilar||s.pilar||"")}" onclick="aCrear({formato:'carrusel',tema:this.dataset.t,pilar:this.dataset.p})">Carrusel</button><button class="btn sec peq" data-t="${esc(i.tema+". "+(i.gancho||""))}" data-p="${esc(i.pilar||s.pilar||"")}" onclick="aCrear({formato:'reel',modo:'grabar',tema:this.dataset.t,pilar:this.dataset.p})">Para grabar</button>${botonGuardar(i.fuente||"",i.tema,"Sugerencia del radar",i.gancho)}${botonNo(claveIdea(i))}</div></div>`;
   // Un solo espacio por tipo de búsqueda: se actualiza ahí mismo
   const espacio=(k,titulo,sols)=>{
     if(!sols.length)return"";
@@ -401,7 +340,7 @@ function vIdeas(){
       <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin-top:12px;align-items:start">${p.items.map(([x,i,n])=>idea(x,i,n)).join("")}</div>${p.pie}</div>`};
   const radar=S.filter(s=>s.tipo==="radar").slice(0,1),adaptadas=S.filter(s=>s.tipo==="adaptar"),propias=S.filter(s=>s.tipo==="ideas");
   $("#rLista").innerHTML=(espacio("radar","📡 Sugerencias del radar",radar)+espacio("adaptar","👁 Tus versiones",adaptadas)+espacio("ideas","✦ Ideas pedidas",propias))
-    ||`<div class="carta vacio">Aún no hay ideas. Usa el radar o en <a href="#" onclick="ir('crear');return false">Crear</a> toca “Generar ideas”.</div>`;
+    ||`<div class="carta vacio">Aún no hay ideas. Usa el radar o en <a href="#" onclick="ir('crear');return false">Crear</a> pide ideas de un pilar.</div>`;
 }
 const sinEnlaces=t=>String(t||"").replace(/\(?\s*https?:\/\/\S+/g,"").trim();
 let radarDe=null;
@@ -471,12 +410,12 @@ function reproductor(u){let m;
 }
 function vRepo(){
   const caja=$("#v-repo");
-  if(!$("#gLinks"))caja.innerHTML=`<div class="carta" style="margin-bottom:12px"><h2 id="gTit"></h2>
+  if(!$("#gLinks"))caja.innerHTML=`<div class="iTabs"></div><div class="carta" style="margin-bottom:12px"><h2 id="gTit"></h2>
     <div class="sub" style="margin-bottom:8px">Pega lo que veas que puede ser viral: YouTube, Shorts, reels de Instagram, TikTok o Facebook. Varios a la vez, uno por línea.</div>
     <textarea class="i" id="gLinks" rows="3" placeholder="https://www.instagram.com/reel/…"></textarea>
     <input class="i" id="gNota" placeholder="¿Qué te gustó? (opcional)" style="margin-top:8px">
     <button class="btn rojo" style="margin-top:10px" onclick="repoAgregar()">Guardar</button></div><div id="gLista"></div>`;
-  const id=repoMarca();$("#gTit").textContent="★ Ideas guardadas · "+marcaDe(id).nombre;
+  ideasTabs();const id=repoMarca();$("#gTit").textContent="★ Ideas guardadas · "+marcaDe(id).nombre;
   const L=(D.repo||[]).filter(g=>g.marca_id===id);
   const pedidos=D.solicitudes.filter(s=>s.tipo==="adaptar"&&s.marca_id===id);
   const hoja=cortar(L,"repo"+id,9);
@@ -495,7 +434,7 @@ function vRepo(){
       :`<div style="border-top:1px solid #8884;padding-top:8px"><b>${esc(idea?.tema||"")}</b><div class="sub" style="margin:4px 0 8px">“${esc(idea?.gancho||"")}”<br>${esc(sinEnlaces(idea?.por_que))}</div>
         ${idea?.usada?`<button class="btn sec peq" onclick="abrir('${idea.usada}')">Ver video →</button>`:`<button class="btn peq rojo" onclick="usarIdea('${s.id}',0)">Hacer este video</button>`}</div>`;
     return `<div class="idea" style="min-width:0;overflow-wrap:anywhere">${vista}<b style="margin-top:8px;display:block">${esc(g.titulo||r.red)}</b>
-      <button class="btn sec peq" style="margin:6px 0" data-t="${esc(g.titulo||g.nota||"")}" onclick="aGuion(this.dataset.t)">🎬 Para grabar</button>
+      <button class="btn sec peq" style="margin:6px 0" data-t="${esc(g.titulo||g.nota||"")}" onclick="aGuion(this.dataset.t)">Para grabar</button>
       <div class="sub" style="margin-bottom:8px">${esc(g.canal||r.red)} · ${hace(g.creado)}${g.nota?"<br>📝 "+esc(g.nota):""}</div>${estado}
       <div class="fila" style="gap:8px;margin-top:8px">${g.url?`<a href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>`:""}<button class="btn sec peq ml" onclick="repoBorrar('${g.id}')">Quitar</button></div></div>`}).join("")}</div>${hoja.pie}`
     :`<div class="carta vacio">Todavía no has guardado nada. Usa 💾 Guardar en el feed o pega un link arriba.</div>`;
@@ -514,24 +453,11 @@ async function repoAdaptar(gid){const g=(D.repo||[]).find(x=>x.id===gid);if(!g)r
 /* =================== guionista para grabar =================== */
 const TIPOS_VIDEO=["POV","Vocero a cámara","Unboxing","Demostración","Problema → solución","Antes y después","Comparación","Explicación","Reacción","Tutorial","Detrás de cámaras","Mitos y verdades"];
 let guionClave="",grabando=null;
-function aGuion(t){ir("guion");$("#wTema").value=t;scrollTo(0,0)}
-function vGuion(){
-  const caja=$("#v-guion"),id=repoMarca();
-  if(!$("#wTema"))caja.innerHTML=`<div class="carta" style="margin-bottom:12px"><h2 id="wTit"></h2>
-    <label class="l">¿De qué va el video?</label><textarea class="i" id="wTema" rows="3" placeholder="Ej.: por qué tu moto gasta más gasolina de lo normal"></textarea>
-    <div class="fila" style="gap:8px;flex-wrap:wrap;margin-top:8px">
-      <label class="l">Intención<select class="i" id="wInt"><option value="comunidad">Comunidad</option><option value="marca">Marca</option><option value="vender">Vender</option></select></label>
-      <label class="l">Duración<select class="i" id="wDur">${[15,30,45,60].map(n=>`<option value="${n}" ${n===30?"selected":""}>${n} s</option>`).join("")}</select></label>
-      <label class="l">Tipo de video<select class="i" id="wTipo"><option value="">El que mejor sirva</option>${TIPOS_VIDEO.map(t=>`<option>${t}</option>`).join("")}</select></label>
-      <label class="l">Lo escribe<select class="i" id="wEsc"><option value="claude">Claude (mejor, usa tu plan)</option><option value="gemini">Gemini (gratis, más flojo)</option></select></label></div>
-    <label class="l">CTA (opcional)</label><input class="i" id="wCta" placeholder="Si lo dejas vacío, lo propone según la intención">
-    <button class="btn rojo" style="margin-top:10px;width:100%" onclick="guionPedir()">Escribir guion</button></div><div id="wLista"></div>`;
-  $("#wTit").textContent="🎬 Guionista para grabar · "+marcaDe(id).nombre;
-  const L=D.solicitudes.filter(s=>s.tipo==="grabar"&&s.marca_id===id),p=cortar(L,"guion"+id,3);
-  const clave=JSON.stringify([id,pag["guion"+id]||0,grabando,p.items.map(s=>[s.id,s.estado,s.actualizado])]);
-  if(clave===guionClave&&$("#wLista").innerHTML)return; // no borrar lo que se está escribiendo
+function vGuion(L){
+  const k="guion"+marcaSel,p=cortar(L,k,3),clave=JSON.stringify([marcaSel,pzPilar,pag[k]||0,grabando,p.items.map(s=>[s.id,s.estado,s.actualizado])]);
+  if(clave===guionClave&&$("#pzCuerpo").innerHTML)return; // no borrar lo que se está escribiendo
   guionClave=clave;
-  $("#wLista").innerHTML=p.items.map(tarjetaGuion).join("")+p.pie||`<div class="carta vacio">Aún no hay guiones.</div>`;
+  $("#pzCuerpo").innerHTML=`<div style="margin-top:14px">${p.items.map(tarjetaGuion).join("")+p.pie||`<div class="carta vacio">Aún no hay guiones. En Crear escoge Reel → Guion para grabar.</div>`}</div>`;
 }
 function tarjetaGuion(s){
   let ped={};try{ped=JSON.parse(s.entrada)}catch(e){}
@@ -542,7 +468,7 @@ function tarjetaGuion(s){
     <div style="margin-top:6px">👁 ${esc(x.se_ve)}</div>${x.dice?`<div style="margin-top:6px;font-weight:700;${rec?"font-size:20px;line-height:1.35":""}">🗣 “${esc(x.dice)}”</div>`:""}
     <div class="sub">${x.texto_pantalla?"🔤 "+esc(x.texto_pantalla):""}${x.efecto?" · 🔊 "+esc(x.efecto):""}</div></div>`;
   return `<div class="carta" style="margin-bottom:12px;overflow-wrap:anywhere"><b>${esc(g?.titulo||ped.tema)}</b>
-    <div class="sub">${esc(ped.intencion)} · ${esc(ped.duracion)} s · ${esc(ped.tipo||"tipo libre")} · ${hace(s.actualizado)}</div>
+    <div class="sub">${s.pilar?esc(pilarDe(s.marca_id,s.pilar).nombre)+" · ":""}${esc(ped.intencion)} · ${esc(ped.duracion)} s · ${esc(ped.tipo||"tipo libre")} · ${hace(s.actualizado)}</div>
     ${ocupado?`<div class="aviso" style="margin-top:10px">⏳ ${g?"Aplicando tus cambios":"Escribiendo y calificando"}… 1 o 2 minutos.</div>`:""}
     ${s.estado==="error"?`<div class="aviso" style="margin-top:10px">Falló: ${esc(s.resultado?.error||"")}</div>`:""}
     ${g?`${c?`<details style="margin-top:8px" ${rec?"":"open"}><summary style="cursor:pointer;font-weight:800">Viralidad estimada: ${(c.total/10).toFixed(1)} / 10</summary>
@@ -556,30 +482,15 @@ function tarjetaGuion(s){
       ${ocupado?"":`<div class="fila" style="gap:8px;margin-top:8px"><input class="i" id="wc-${s.id}" placeholder="¿Qué le cambio?" style="flex:1"><button class="btn sec peq" onclick="guionCambiar('${s.id}')">Cambiar</button></div>`}`:""}
     <div style="text-align:right;margin-top:8px"><button class="btn sec peq" onclick="guionQuitar('${s.id}')">Quitar</button></div></div>`;
 }
-async function guionPedir(){const tema=$("#wTema").value.trim();if(!tema)return toast("Escribe de qué va el video");
-  await api("guion_pedir",{marca_id:repoMarca(),tema,intencion:$("#wInt").value,duracion:$("#wDur").value,tipo:$("#wTipo").value,cta:$("#wCta").value,escritor:$("#wEsc").value});
-  $("#wTema").value="";pag["guion"+repoMarca()]=0;toast("Escribiendo. Aparece abajo.");await cargar()}
-async function guionCambiar(id){const cambio=$("#wc-"+id).value.trim();if(!cambio)return toast("Escribe qué cambiar");await api("guion_pedir",{marca_id:repoMarca(),id,cambio});await cargar()}
-function grabar(id){grabando=grabando===id?null:id;vGuion()}
-function tomaHecha(id,k){const h=new Set(JSON.parse(localStorage["tomas-"+id]||"[]"));h.has(k)?h.delete(k):h.add(k);localStorage["tomas-"+id]=JSON.stringify([...h]);guionClave="";vGuion()}
+async function guionCambiar(id){const cambio=$("#wc-"+id).value.trim();if(!cambio)return toast("Escribe qué cambiar");await api("guion_pedir",{marca_id:D.solicitudes.find(s=>s.id===id).marca_id,id,cambio});await cargar()}
+function grabar(id){grabando=grabando===id?null:id;vPiezas()}
+function tomaHecha(id,k){const h=new Set(JSON.parse(localStorage["tomas-"+id]||"[]"));h.has(k)?h.delete(k):h.add(k);localStorage["tomas-"+id]=JSON.stringify([...h]);guionClave="";vPiezas()}
 async function guionFabrica(id){await api("guion_a_fabrica",{id});toast("Enviado a producción");await cargar()}
 async function guionQuitar(id){if(!confirm("¿Quitar este guion?"))return;await api("solicitud_borrar",{id});await cargar()}
 function guionCopiar(id){const g=D.solicitudes.find(s=>s.id===id)?.resultado?.guion;if(!g)return;
   copiar(g.titulo+"\n\n"+(g.partes||[]).map((x,k)=>`${k+1}. ${x.parte} (${x.seg}) ${x.plano}\nSe ve: ${x.se_ve}${x.dice?"\nDice: "+x.dice:""}${x.texto_pantalla?"\nTexto: "+x.texto_pantalla:""}`).join("\n\n")+`\n\nMúsica: ${g.musica}\nUtilería: ${g.utileria}\nPublicar: ${g.texto_publicar}`)}
 async function usarIdea(id,i){await api("idea_usar",{id,i,revisar:1});toast("Video en cola");cargar()}
 async function borrarSol(id){await api("solicitud_borrar",{id});cargar()}
-
-/* =================== videos =================== */
-function vVideos(){
-  const V=D.videos.filter(deMarca).filter(v=>filtro==="todos"||v.estado===filtro||(filtro==="produccion"&&["cola_guion","escribiendo","cola_render","renderizando"].includes(v.estado)));
-  $("#v-videos").innerHTML=`<div class="fila" style="margin-bottom:14px">${[["todos","Todos"],["revision","Para revisar"],["produccion","En producción"],["listo","Listos"],["publicado","Publicados"],["error","Con error"]]
-    .map(([k,t])=>`<button class="chip ${filtro===k?"activo":""}" onclick="filtro='${k}';vVideos()">${t}</button>`).join("")}</div>
-  <div class="grid videos">${V.length?V.map(v=>`<div class="carta vc" onclick="abrir('${v.id}')">
-    ${v.miniatura?`<img class="mini" loading="lazy" src="${arch(v.id,"miniatura")}&r=${v.version}">`:`<div class="ph">${pilarDe(v.marca_id,v.pilar).emoji}</div>`}
-    <div class="cu"><span class="estado e-${v.estado}">${ESTADOS[v.estado]}</span><h3>${esc(titulo(v))}</h3>
-    <div class="m"><span class="mdot" style="background:${marcaDe(v.marca_id).color}"></span>${esc(pilarDe(v.marca_id,v.pilar).nombre)}${v.duracion?" · "+Math.round(v.duracion)+" s":""}${v.version?" · v"+v.version:""}</div>
-    ${["escribiendo","renderizando"].includes(v.estado)?`<div class="barra" style="margin-top:8px"><i style="width:${v.progreso}%"></i></div>`:""}</div></div>`).join(""):`<div class="vacio">Nada por aquí.</div>`}</div>`;
-}
 
 /* =================== detalle =================== */
 async function abrir(id){abierto=id;edit=null;det=null;$("#capa").classList.add("on");$("#hoja").innerHTML=`<div class="vacio">Cargando…</div>`;await refrescarDetalle(true)}
@@ -654,109 +565,6 @@ async function reintentar(){await api("video_reintentar",{id:abierto});toast("Re
 async function publicado(val){await api("video_publicado",{id:abierto,valor:val});toast(val?"¡Publicado!":"Desmarcado");await cargar();await refrescarDetalle()}
 async function borrarVideo(){if(!confirm("¿Borrar este video del panel? (El archivo en Drive no se toca)"))return;await api("video_borrar",{id:abierto});cerrar();cargar()}
 
-/* =================== marcas =================== */
-function vMarcas(){
-  if(marcaEdit){editorMarca();return}
-  $("#v-marcas").innerHTML=`<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${D.marcas.map(m=>`<div class="carta">
-    <div class="fila">${m.kit.logo?`<img src="${logoUrl(m)}" style="height:38px;max-width:110px;object-fit:contain;border-radius:8px;background:#191919;padding:4px">`:`<span class="mdot" style="background:${m.color};width:14px;height:14px"></span>`}<h3>${esc(m.nombre)}</h3></div>
-    <div class="sub" style="margin:8px 0 12px">${(m.kit.pilares||[]).length} pilares · ${(D.referencias||[]).filter(r=>r.marca_id===m.id).length} referencias · voz ${esc((m.kit.voz||"").replace("Neural",""))} · Drive: ${esc(m.kit.carpeta_drive||"")}</div>
-    <div class="fila">${(m.kit.pilares||[]).map(p=>`<span class="chip" style="cursor:default;font-size:12px">${p.emoji} ${esc(p.nombre)}</span>`).join("")}</div>
-    <button class="btn sec" style="margin-top:14px;width:100%" onclick="marcaEdit=JSON.parse(JSON.stringify(D.marcas.find(x=>x.id==='${m.id}')));vMarcas()">Editar kit</button></div>`).join("")}
-    <div class="carta" style="display:grid;place-items:center;border-style:dashed;cursor:pointer;min-height:160px" onclick="nuevaMarca()"><div style="text-align:center"><div style="font-size:30px">＋</div><b>Nueva marca</b></div></div></div>`;
-}
-const logoUrl=m=>`api.php?a=archivo&f=logo&m=${m.id}&r=${m.kit.logo_v||0}`;
-function nuevaMarca(){const base=D.marcas[0]?JSON.parse(JSON.stringify(D.marcas[0].kit)):{pilares:[]};delete base.logo;delete base.logo_v;delete base.logos;delete base.graficos;
-  marcaEdit={id:"",nombre:"",color:"#CD2A18",kit:{...base,marca_video:"",acento:"#CD2A18",reglas:[],cta:"",hashtags:[],carpeta_drive:"",tono:""}};vMarcas()}
-function editorMarca(){
-  const m=marcaEdit,k=m.kit;
-  const campo=(l,html)=>`<label class="l">${l}</label>${html}`;
-  $("#v-marcas").innerHTML=`<div class="carta">
-    <div class="fila"><h2 style="margin:0">${m.id?"Editar "+esc(m.nombre):"Nueva marca"}</h2><button class="btn sec peq ml" onclick="marcaEdit=null;vMarcas()">Cancelar</button><button class="btn rojo peq" onclick="guardarMarca()">Guardar</button></div>
-    <div class="grid dos" style="margin-top:6px"><div>
-      ${campo("Nombre",`<input class="i" value="${esc(m.nombre)}" oninput="marcaEdit.nombre=this.value">`)}
-      ${campo("Nombre que sale en el video",`<input class="i" value="${esc(k.marca_video||"")}" oninput="marcaEdit.kit.marca_video=this.value">`)}
-      <div class="fila"><div style="flex:1">${campo("Color del panel",`<input class="i" type="color" style="height:44px;padding:4px" value="${m.color}" oninput="marcaEdit.color=this.value">`)}</div>
-      <div style="flex:1">${campo("Color de acento en el video",`<input class="i" type="color" style="height:44px;padding:4px" value="${k.acento||"#FFB000"}" oninput="marcaEdit.kit.acento=this.value.toUpperCase()">`)}</div></div>
-      <div class="fila"><div style="flex:1">${campo("Voz principal",selVoz("voz",k.voz))}</div>
-      <div style="flex:1">${campo("Voz 2 (diálogos)",selVoz("voz2",k.voz2))}</div></div>
-      <div class="fila"><div style="flex:1">${campo("Velocidad de voz",`<input class="i" value="${esc(k.velocidad||"+8%")}" oninput="marcaEdit.kit.velocidad=this.value">`)}</div>
-      <div style="flex:1">${campo("Carpeta en Drive",`<input class="i" value="${esc(k.carpeta_drive||"")}" oninput="marcaEdit.kit.carpeta_drive=this.value">`)}</div></div>
-    </div><div>
-      ${campo("Tono",`<textarea class="i" oninput="marcaEdit.kit.tono=this.value">${esc(k.tono||"")}</textarea>`)}
-      ${campo("Reglas (una por línea) · Claude las cumple siempre",`<textarea class="i" style="min-height:130px" oninput="marcaEdit.kit.reglas=this.value.split('\\n').map(s=>s.trim()).filter(Boolean)">${esc((k.reglas||[]).join("\n"))}</textarea>`)}
-      ${campo("Llamado a la acción",`<input class="i" value="${esc(k.cta||"")}" oninput="marcaEdit.kit.cta=this.value">`)}
-      ${campo("Hashtags (separados por coma, sin #)",`<input class="i" value="${esc((k.hashtags||[]).join(", "))}" oninput="marcaEdit.kit.hashtags=this.value.split(',').map(s=>s.trim().replace(/^#/,'')).filter(Boolean)">`)}
-    </div></div>
-    ${m.id?`<div class="grid dos" style="margin-top:24px">
-      <div class="carta" style="background:var(--papel)"><h2>Logo principal</h2>
-        <div class="sub" style="margin-bottom:10px">Sale arriba en cada video, en lugar del nombre, y es el respaldo en los carruseles. Ideal: PNG con fondo transparente.</div>
-        <div class="fila">${k.logo?`<img src="${logoUrl(m)}" style="height:70px;max-width:220px;object-fit:contain;background:#191919;border-radius:12px;padding:8px">`:`<div class="sub">Sin logo (sale el nombre de la marca).</div>`}</div>
-        <div class="fila" style="margin-top:10px"><input class="i" type="file" id="mLogo" accept="image/png,image/jpeg,image/webp" style="flex:1"><button class="btn peq" onclick="subirLogo()">Subir</button>
-        ${k.logo?`<button class="btn sec peq" onclick="quitarLogo()">Quitar</button>`:""}</div></div>
-      <div class="carta" style="background:var(--papel)"><h2>Referencias de estilo</h2>
-        <div class="sub" style="margin-bottom:10px">Videos que te gustan. La fábrica los estudia (gancho, ritmo, tono, textos) y los guiones de esta marca los imitan, sin copiarlos.</div>
-        <input class="i" id="rUrl" placeholder="Link de YouTube, TikTok o Instagram">
-        <div class="sub" style="margin:6px 0">…o sube el video: <input type="file" id="rArch" accept="video/*"></div>
-        <div class="fila"><select class="i" id="rPilar" style="flex:1"><option value="">Para todos los pilares</option>${(k.pilares||[]).map(p=>`<option value="${p.id}">Solo ${esc(p.nombre)}</option>`).join("")}</select></div>
-        <input class="i" id="rNota" style="margin-top:6px" placeholder="¿Qué te gusta de este video? (ritmo, gancho, textos…)">
-        <button class="btn rojo" style="margin-top:8px;width:100%" id="bRef" onclick="agregarRef()">Agregar referencia</button></div>
-    </div>
-    <div id="elemMarca"></div>
-    <div id="refsLista" style="margin-top:14px"></div>`:`<div class="aviso" style="margin-top:20px">Guarda la marca primero para poder subir el logo y las referencias.</div>`}
-    <h2 style="margin-top:24px">Pilares</h2>
-    ${(k.pilares||[]).map((p,i)=>`<div class="esc"><div class="fila">
-      <input class="i" style="width:64px;text-align:center" value="${esc(p.emoji||"")}" oninput="marcaEdit.kit.pilares[${i}].emoji=this.value">
-      <input class="i" style="flex:1;font-weight:700" value="${esc(p.nombre)}" oninput="marcaEdit.kit.pilares[${i}].nombre=this.value">
-      <input class="i" style="width:120px" title="palabras mín–máx" value="${(p.palabras||[]).join("-")}" oninput="marcaEdit.kit.pilares[${i}].palabras=this.value.split('-').map(Number)">
-      <button class="btn sec peq" onclick="marcaEdit.kit.pilares.splice(${i},1);editorMarca()">Quitar</button></div>
-      <input class="i" style="margin-top:6px" placeholder="Descripción" value="${esc(p.descripcion||"")}" oninput="marcaEdit.kit.pilares[${i}].descripcion=this.value">
-      <label class="l">Estructura · una parte por línea: PARTE: instrucción</label>
-      <textarea class="i" style="min-height:110px" oninput="marcaEdit.kit.pilares[${i}].estructura=this.value.split('\\n').filter(s=>s.includes(':')).map(s=>({parte:s.split(':')[0].trim(),instruccion:s.split(':').slice(1).join(':').trim()}))">${esc((p.estructura||[]).map(e=>e.parte+": "+e.instruccion).join("\n"))}</textarea>
-      <div class="fila"><div style="flex:2"><label class="l">Ganchos de ejemplo (uno por línea)</label><textarea class="i" style="min-height:58px" oninput="marcaEdit.kit.pilares[${i}].ganchos=this.value.split('\\n').filter(Boolean)">${esc((p.ganchos||[]).join("\n"))}</textarea></div>
-      <div style="flex:1"><label class="l">Visual preferido</label><input class="i" value="${esc(p.visual||"")}" oninput="marcaEdit.kit.pilares[${i}].visual=this.value"></div></div></div>`).join("")}
-    <button class="btn sec" onclick="marcaEdit.kit.pilares.push({id:'p'+Date.now().toString(36),nombre:'Nuevo pilar',emoji:'•',descripcion:'',palabras:[80,130],estructura:[{parte:'HOOK',instruccion:''},{parte:'CTA',instruccion:''}],ganchos:[],visual:'fotos'});editorMarca()">＋ Pilar</button>
-    ${m.id?`<button class="btn sec" style="margin-left:8px;color:#a31d0e" onclick="archivarMarca()">Archivar marca</button>`:""}
-  </div>`;
-  pintarRefs();pintarElems();
-}
-function pintarRefs(){
-  const c=$("#refsLista");if(!c||!marcaEdit)return;
-  const R=(D.referencias||[]).filter(r=>r.marca_id===marcaEdit.id);
-  const pn=id=>id?(marcaEdit.kit.pilares||[]).find(p=>p.id===id)?.nombre||id:"Todos los pilares";
-  const EST={pendiente:"En cola",analizando:"Analizando…",lista:"Lista",error:"Error"};
-  c.innerHTML=R.length?R.map(r=>{const a=r.analisis||{};return `<div class="esc"><div class="cab">
-    <span class="estado ${r.estado==="lista"?"e-listo":r.estado==="error"?"e-error":"e-escribiendo"}">${EST[r.estado]||r.estado}</span>
-    <span class="tag v">${esc(pn(r.pilar))}</span><span class="sub" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url)}</a>`:"Video subido"}</span>
-    ${r.estado==="error"?`<button class="btn sec peq" onclick="refAccion('ref_reanalizar','${r.id}')">Reintentar</button>`:""}
-    <button class="btn sec peq" onclick="refAccion('ref_borrar','${r.id}')">Quitar</button></div>
-    ${r.nota?`<div class="sub">Tu nota: ${esc(r.nota)}</div>`:""}
-    ${r.estado==="error"?`<div class="sub" style="color:#a31d0e">${esc(r.error||"")}</div>`:""}
-    ${r.estado==="lista"?`<div style="display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:12px;margin-top:8px"><div style="font-size:13.5px;line-height:1.5">
-      ${a.resumen?`<b>${esc(a.resumen)}</b><br>`:""}
-      ${a.gancho?`<b>Gancho:</b> ${esc(a.gancho)}<br>`:""}
-      ${a.ritmo?`<b>Ritmo:</b> ${esc(a.ritmo)}<br>`:""}
-      ${a.voz?`<b>Voz y tono:</b> ${esc(a.voz)}<br>`:""}
-      ${a.texto_pantalla?`<b>Textos en pantalla:</b> ${esc(a.texto_pantalla)}<br>`:""}
-      ${a.visual?`<b>Visual:</b> ${esc(a.visual)}<br>`:""}
-      ${(a.copiar||[]).length?`<b>Imitar:</b> ${a.copiar.map(esc).join(" · ")}<br>`:""}
-      ${(a.evitar||[]).length?`<b>Evitar:</b> ${a.evitar.map(esc).join(" · ")}`:""}</div>
-      <img src="api.php?a=archivo&f=refcuadro&r=${r.id}" style="width:100%;border-radius:10px" onerror="this.remove()"></div>`:""}</div>`}).join(""):`<div class="sub">Aún no hay referencias para esta marca.</div>`;
-}
-async function agregarRef(){
-  const f=new FormData();f.append("marca_id",marcaEdit.id);f.append("url",$("#rUrl").value.trim());f.append("pilar",$("#rPilar").value);f.append("nota",$("#rNota").value);
-  if($("#rArch").files[0])f.append("archivo",$("#rArch").files[0]);
-  const b=$("#bRef");b.disabled=true;b.textContent="Subiendo…";
-  try{await api("ref_agregar",f);toast("Referencia en cola: el obrero la estudia");$("#rUrl").value=$("#rNota").value="";$("#rArch").value="";D=await api("estado");pintarRefs()}
-  finally{b.disabled=false;b.textContent="Agregar referencia"}
-}
-async function refAccion(a,id){if(a==="ref_borrar"&&!confirm("¿Quitar esta referencia?"))return;await api(a,{id});D=await api("estado");pintarRefs()}
-async function subirLogo(){const x=$("#mLogo").files[0];if(!x)return toast("Elige una imagen");const f=new FormData();f.append("id",marcaEdit.id);f.append("logo",x);
-  await api("marca_logo",f);D=await api("estado");const m=D.marcas.find(z=>z.id===marcaEdit.id);marcaEdit.kit.logo=m.kit.logo;marcaEdit.kit.logo_v=m.kit.logo_v;toast("Logo listo");editorMarca()}
-async function quitarLogo(){await api("marca_logo_quitar",{id:marcaEdit.id});delete marcaEdit.kit.logo;delete marcaEdit.kit.logo_v;D=await api("estado");editorMarca()}
-async function guardarMarca(){const m=marcaEdit;if(!m.kit.marca_video)m.kit.marca_video=m.nombre.toUpperCase();if(!m.kit.carpeta_drive)m.kit.carpeta_drive=m.nombre.toUpperCase();
-  await api("marca_guardar",{id:m.id,nombre:m.nombre,color:m.color,kit:m.kit});toast("Marca guardada");marcaEdit=null;await cargar()}
-async function archivarMarca(){if(!confirm("¿Archivar esta marca? Sus videos se conservan."))return;await api("marca_archivar",{id:marcaEdit.id});marcaEdit=null;cargar()}
-
 /* =================== ajustes =================== */
 let codigo=null;
 function vAjustes(){
@@ -765,7 +573,7 @@ function vAjustes(){
   <div class="carta"><h2>Claude (tu plan Pro)</h2><div class="sub">Modelo más barato = rinden más videos por semana.</div>
     <label class="l">Para ideas</label>${sel("ideas")}<label class="l">Para investigar y escribir guiones</label>${sel("guion")}<label class="l">Para la revisión final del video</label>${sel("revision")}
     <label class="sw" style="margin-top:16px"><input type="checkbox" ${D.ajustes.revision_final?"checked":""} onchange="api('ajustes',{revision_final:this.checked}).then(cargar)"><i></i>Revisión final: Claude mira el video terminado</label></div>
-  <div class="grid" style="align-content:start">
+  <div class="grid" style="align-content:start">${usoClaude()}
     <div class="carta"><h2>Obrero (tu PC)</h2><div class="sub" style="margin-bottom:10px">${D.obrero.conectado?"Conectado ✔":"Desconectado"}${D.obrero.visto?" · último contacto "+hace(D.obrero.visto):""}</div>
       ${codigo?`<label class="l">Dirección</label><div class="cp"><pre>${esc(codigo.url)}</pre></div><label class="l">Código</label><div class="cp"><pre>${esc(codigo.codigo)}</pre><button class="btn peq" onclick="copiar('${codigo.codigo}')">Copiar</button></div>
       <button class="btn sec peq" onclick="verCodigo(true)">Generar código nuevo</button>`:`<button class="btn sec" onclick="verCodigo(false)">Ver código de conexión</button>`}</div>
@@ -781,13 +589,15 @@ function tema(o){document.documentElement.dataset.tema=o?"oscuro":"claro";localS
 /* =================== arranque =================== */
 async function arrancar(){
   try{await api("yo")}catch(e){return}
-  const h=location.hash.slice(1);if(TIT[h])vista=h;
+  let h=location.hash.slice(1);h=VIEJAS[h]||h;if(TIT[h])vista=h;
   esqueleto();await cargar();
   setInterval(()=>{if(!document.hidden)cargar(true).catch(()=>{})},4000);
 }
 </script>
-<script src="carruseles.js?v=3.8"></script>
-<script src="marca.js?v=3.8"></script>
+<script src="carruseles.js?v=3.9"></script>
+<script src="marca.js?v=3.9"></script>
+<script src="perfiles.js?v=3.9"></script>
+<script src="crear.js?v=3.9"></script>
 <script>arrancar();</script>
 </body>
 </html>

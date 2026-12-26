@@ -1,0 +1,222 @@
+<?php
+// la fábrica. — perfiles por marca: pilar → formato (carrusel, reel, historia). Lo vacío se hereda de arriba.
+declare(strict_types=1);
+
+const PERFIL_V = 4;
+const FORMATOS_PILAR = ['carrusel', 'reel', 'historia'];
+
+/** "PARTE: instrucción | PARTE: instrucción" → estructura. */
+function partes_txt(string $t): array {
+  $out = [];
+  foreach (array_filter(array_map('trim', explode('|', $t))) as $x) { [$p, $i] = array_map('trim', explode(':', $x, 2) + [1 => '']); $out[] = ['parte' => $p, 'instruccion' => $i]; }
+  return $out;
+}
+/** $reel = [palabras, visual, estructura, modo]; modo 'grabar' = lo graba una persona. */
+function perfil(string $id, string $emoji, string $nombre, string $desc, string $para, string $regla, array $ganchos, array $reel, string $carrusel, string $cta = ''): array {
+  return ['id' => $id, 'nombre' => $nombre, 'emoji' => $emoji, 'descripcion' => $desc, 'para_que' => $para, 'regla' => $regla, 'cta' => $cta, 'ganchos' => $ganchos, 'formatos' => [
+    'reel' => ['palabras' => $reel[0], 'visual' => $reel[1], 'estructura' => partes_txt($reel[2]), 'modo' => $reel[3] ?? 'fabrica'],
+    'carrusel' => ['estructura' => partes_txt($carrusel)], 'historia' => ['estructura' => []]]];
+}
+
+function perfiles_2026(): array {
+  $g = 'grabar';
+  return [
+  'cultura-octano' => [
+    'alias' => ['contradiccion' => 'no-te-la-creo', 'sabias' => 'no-te-la-creo', 'noticia' => 'hoy-en-el-motor', 'origen' => 'no-te-la-creo', 'mito' => 'no-te-la-creo', 'duelo' => 'cual-te-llevas', 'top3' => 'no-te-la-creo', 'pantalla' => 'carro-de-pelicula'],
+    'tipos' => ['Duelo' => 'cual-te-llevas', 'Mito o verdad' => 'no-te-la-creo', 'Historia' => 'yo-tuve-uno', 'Lanzamiento' => 'recien-salido', 'Pantalla y música' => 'carro-de-pelicula'],
+    'pilares' => [
+      perfil('recien-salido', '🚀', 'Recién salido', 'Lanzamientos de carros y motos.', 'Que lleguen los que buscan el modelo nuevo.', 'Precio solo si está confirmado para Colombia; si no lo hay, se dice. Opinión honesta, sin tono publicitario.', ['Llegó a Colombia: ¿vale lo que piden?'],
+        [[85, 130], 'fotos + contador', 'HOOK: Qué llegó y el dato más fuerte. | LO QUE TRAE: Dos o tres claves, sin recitar la ficha. | PRECIO Y RIVAL: Cuánto vale y contra quién compite. | ¿VALE LA PENA?: Opinión corta: a quién le sirve y a quién no. | CTA: ¿La comprarías?'],
+        'PORTADA: Modelo y lo más fuerte que trae. | PRECIO: Confirmado en Colombia, o decir que aún no hay. | CLAVES: Motor, equipamiento y rival. | ¿VALE LA PENA?: Para quién sí y para quién no. | CIERRE: ¿La comprarías?'),
+      perfil('hoy-en-el-motor', '📰', 'Hoy en el motor', 'Actualidad del mundo motor con opinión.', 'Llegar cuando todos están buscando el tema.', 'Se hace el mismo día. Los hechos van confirmados y aparte de la opinión.', ['Cambiaron la norma: ¿esto está bien o mal?'],
+        [[85, 130], 'fotos + animación', 'HOOK: Qué pasó, en una frase. | A QUIÉN AFECTA: Qué cambia para quien maneja. | DETALLES: Dos o tres datos confirmados. | OPINIÓN: Una postura con su razón. | CTA: ¿Bien o mal?'],
+        'PORTADA: La noticia en una frase. | QUÉ PASÓ: Los hechos. | A QUIÉN AFECTA: Qué cambia en la vida diaria. | OPINIÓN: Una postura con su razón. | CIERRE: Pregunta que divida.'),
+      perfil('bandera-a-cuadros', '🏁', 'Bandera a cuadros', 'F1 y MotoGP: pilotos, rivalidades, fichajes e historia.', 'Que la hinchada tome partido.', 'Nunca se usan videos de carreras: solo fotos con licencia, animación y datos.', ['Márquez o Rossi: uno de los dos era mejor.'],
+        [[95, 140], 'versus + animación', 'HOOK: La rivalidad o el dato que enciende la discusión. | CONTEXTO: Quién, cuándo y qué había en juego. | EL DATO: La cifra que inclina la balanza. | TOMA DE PARTIDO: De qué lado se pone la cuenta y por qué. | CTA: ¿Tú con quién?'],
+        'PORTADA: La rivalidad o la pregunta. | LADO A: Su mejor argumento, con dato. | LADO B: Su mejor argumento, con dato. | EL DATO QUE DECIDE: La cifra clave. | CIERRE: ¿Tú con quién?'),
+      perfil('cual-te-llevas', '🥊', '¿Cuál te llevas?', 'Duelos: dos vehículos y hay que elegir uno.', 'Comentarios: cada quien defiende el suyo.', 'Rivales que la gente de verdad compara. Cada round lleva un dato.', ['RX 115 o AX 100: solo una es la reina.'],
+        [[100, 145], 'versus + marcador', 'HOOK: Presenta el duelo como una pelea. | ROUND 1: Primera comparación, con dato. | ROUND 2: Segunda comparación. | ROUND 3: Tercera comparación. | GANADOR: Quién gana y por qué, o empate honesto. | CTA: ¿Tú cuál?'],
+        'PORTADA: Los dos rivales. | ROUND 1: Una comparación con dato. | ROUND 2: Otra comparación. | ROUND 3: La que más duele. | CIERRE: ¿Con cuál te quedas?'),
+      perfil('yo-tuve-uno', '📼', 'Yo tuve uno', 'Nostalgia de los carros y motos que rodaron en Colombia.', 'Que etiqueten a quien tuvo uno y lo compartan.', 'En segunda persona y con recuerdos concretos. Nada de tono de enciclopedia.', ['Si tu papá tuvo un Renault 4, esto te va a doler.'],
+        [[95, 140], 'línea de tiempo + fotos de época', 'HOOK: El recuerdo que todos tienen. | CÓMO LLEGÓ: Cuándo y por qué se volvió común en Colombia. | EL DETALLE: Eso que solo sabe quien lo tuvo. | QUÉ PASÓ: Por qué desapareció o cuánto vale hoy. | CTA: ¿Cuál fue el tuyo?'],
+        'PORTADA: El vehículo y el recuerdo. | CÓMO LLEGÓ: Año y contexto. | LA ÉPOCA: Cuando estaba en todas partes. | HOY: Dónde quedó y cómo se consigue. | CIERRE: ¿Cuál fue el tuyo?'),
+      perfil('no-te-la-creo', '🤯', 'No te la creo', 'Historias increíbles, contradicciones y mitos del mundo motor.', 'Que lo vean hasta el final y lo discutan.', 'Lo increíble va primero y la prueba después. Dos fuentes para cada dato duro.', ['El carro más seguro del mundo… mataba a sus pilotos.', '¿Calentar la moto 10 minutos sirve de algo?'],
+        [[95, 145], 'animación + sello', 'HOOK: Lo increíble en una frase. | CONTEXTO: Quién, cuándo y dónde, contado como historia. | LA PRUEBA: El dato que lo confirma o lo tumba, con una comparación de la vida diaria. | VEREDICTO: Verdad, mito o a medias. | CTA: ¿Te la creías?'],
+        'PORTADA: La afirmación como la dice la gente. | LO QUE SE DICE: Por qué tantos lo creen. | LA PRUEBA: El dato, con fuente. | VEREDICTO: Mito, verdad o a medias. | CIERRE: ¿Tú la creías?'),
+      perfil('carro-de-pelicula', '🎬', 'Carro de película', 'El vehículo de la película o la serie.', 'Juntar el recuerdo con la curiosidad.', 'Todo entra por el vehículo. Sin clips de la película: la escena se describe o se dibuja.', ['La moto de Terminator 2 no era la que crees.'],
+        [[95, 140], 'fotos + texto', 'HOOK: La escena que todos recuerdan. | EL VEHÍCULO REAL: Qué modelo era de verdad. | EL SECRETO: Lo que casi nadie sabe del rodaje. | CTA: ¿Qué otra película quieres?'],
+        'PORTADA: La película y su vehículo. | FICHA: Película, vehículo y quién lo maneja. | EL SECRETO: Lo que no se vio. | CIERRE: ¿Cuál falta?'),
+      perfil('suena-a-motor', '🎸', 'Suena a motor', 'Canciones y artistas con su carro o su moto.', 'Que comenten «falta esta».', 'La canción se nombra, nunca se pone. Todo entra por el vehículo.', ['Janis Joplin pidió un Mercedes… y ya tenía un Porsche.'],
+        [[85, 130], 'fotos + texto', 'HOOK: La canción o el artista. | SU VEHÍCULO: Cuál era y cómo llegó a él. | LA HISTORIA: El dato que casi nadie sabe. | CTA: ¿Cuál canción falta?'],
+        'PORTADA: La canción o el artista. | EL VEHÍCULO: Modelo y año. | LA HISTORIA: El dato que sorprende. | CIERRE: ¿Cuál falta?'),
+    ]],
+  'soymotero' => [
+    'alias' => ['noticia' => 'lo-nuevo', 'lanzamiento' => 'lo-nuevo', 'debate' => 'la-comunidad-opina', 'sabias' => 'esto-no-lo-sabias', 'top3' => 'esto-no-lo-sabias'],
+    'base' => ['Lanzamiento' => 'lo-nuevo', 'Duelo' => 'vs', 'Mito o verdad' => 'esto-no-lo-sabias', 'Top 3' => ''],
+    'pilares' => [
+      perfil('lo-nuevo', '🚀', 'Lo nuevo', 'Lanzamientos, precios, motos que llegan a Colombia y eventos de marca.', 'Que nos sigan para enterarse primero.', 'Más noticia, más wow. El dato fuerte va en la portada.', ['Llegó a Colombia la SRT 450 RX: 44 hp y este es su precio.'],
+        [[85, 130], 'fotos reales + contador', 'HOOK: El dato más fuerte. | QUÉ LLEGA: Modelo y lo que la hace distinta. | FICHA: Potencia en hp, cilindraje y precio. | PARA QUIÉN: A qué motero le sirve. | CTA: ¿Te la comprarías?'],
+        'PORTADA: Modelo y dato fuerte. | FICHA: Potencia en hp, cilindraje y precio. | LO DISTINTO: Qué trae que otras no. | PARA QUIÉN: Qué motero la necesita. | CIERRE: ¿Te la comprarías?'),
+      perfil('la-prueba', '🧪', 'La prueba', 'Reseñas de motos y equipo, y el detrás de cámara de cada prueba.', 'Credibilidad: aquí se demuestra que sabemos.', 'Lo bueno y lo que se puede mejorar, siempre con respeto por la marca. Solo impresiones reales de una prueba hecha.', ['3 cosas que nadie te dice de la ATR 200 híbrida.'],
+        [[90, 135], 'tomas propias, moto detenida', 'HOOK: Lo que nadie dice de esta moto. | LO BUENO: Dos aciertos, mostrados. | LO QUE MEJORARÍA: Un punto, con respeto. | VEREDICTO: Para quién sí. | CTA: ¿Qué moto probamos?', $g],
+        'PORTADA: La moto y la conclusión que intriga. | LO BUENO: Los aciertos. | LO QUE MEJORARÍA: Con respeto. | VEREDICTO: Para quién sí. | CIERRE: ¿Qué moto probamos?'),
+      perfil('cual-me-compro', '🧭', '¿Cuál me compro?', 'Recomendamos UNA sola moto o producto para un perfil concreto.', 'Que lo guarden y se lo manden a quien está por comprar.', 'Primero el perfil y después la moto. Una sola recomendación: no es una comparación.', ['¿Haces domicilios y tienes 8 millones? Esta es tu moto.'],
+        [[80, 125], 'fotos + texto', 'HOOK: El perfil y el presupuesto. | LA RECOMENDADA: Una sola. | POR QUÉ: Dos razones con dato. | PRECIO: El vigente, confirmado. | CTA: Mándaselo a quien está buscando moto.'],
+        'PORTADA: El perfil y el presupuesto. | LA RECOMENDADA: Una sola moto. | POR QUÉ: Dos o tres razones. | PRECIO: Confirmado. | CIERRE: Guárdalo o mándaselo a alguien.'),
+      perfil('vs', '🥊', 'Vs.', 'Comparación cara a cara: motos, cascos, llantas, eléctrica contra gasolina.', 'Comentarios: cada quien defiende su bando.', 'Nunca humillar a una marca. El ganador depende del perfil.', ['NS 200 vs. Gixxer 250: ¿cuál te rinde más?'],
+        [[95, 140], 'versus + marcador', 'HOOK: Los dos rivales. | DATO 1: Primera comparación. | DATO 2: Segunda comparación. | DATO 3: Tercera comparación. | SEGÚN TU PERFIL: Cuál le conviene a cada quien. | CTA: ¿Tú cuál escoges?'],
+        'PORTADA: Los dos rivales. | DATO 1: Una comparación. | DATO 2: Otra comparación. | DATO 3: La decisiva. | CIERRE: ¿Tú cuál escoges?'),
+      perfil('el-experto', '🔧', 'El experto', 'Tips de mantenimiento, taller y manejo explicados por un mecánico o instructor.', 'Que lo guarden: contenido útil que no se vence.', 'Un solo tip por pieza, explicado como para un niño.', ['¿Cada cuánto se cambia la cadena?'],
+        [[80, 120], 'vocero en taller, moto detenida', 'HOOK: La duda como la pregunta la gente. | EL ERROR: Lo que casi todos hacen mal. | EL TIP: Qué hacer, paso a paso. | CTA: Guárdalo para cuando te toque.', $g],
+        'PORTADA: La duda. | EL ERROR: Lo que se hace mal. | PASO A PASO: Una acción por lámina. | CADA CUÁNTO: El dato para recordar. | CIERRE: Guárdalo.'),
+      perfil('mundo-electrico', '⚡', 'Mundo Eléctrico', 'Motos eléctricas e híbridas: autonomía, carga, costos, incentivos y normas.', 'Ser EL medio de las eléctricas mientras nadie más lo cubre.', 'Sin pelear con la gasolina: se explica, no se evangeliza. Las cuentas muestran de dónde salen.', ['¿Una eléctrica sí te sale más barata? Hicimos las cuentas.'],
+        [[90, 135], 'contador + fotos', 'HOOK: La duda de quien no se decide. | LAS CUENTAS: Costo, autonomía o carga, con cifras. | LA LETRA PEQUEÑA: Lo que hay que tener en cuenta. | PARA QUIÉN: A quién le conviene hoy. | CTA: ¿Te pasarías a eléctrica?'],
+        'PORTADA: La pregunta. | LAS CUENTAS: Cifras claras, con su base. | LO BUENO: Dónde gana. | LA LETRA PEQUEÑA: Dónde todavía no. | CIERRE: ¿Te pasarías?'),
+      perfil('soymotera', '💜', '#SoyMotera', 'Mujeres moteras hablándoles a mujeres moteras: experiencias, dudas, equipo y motos según la estatura.', 'Abrir una audiencia que casi nadie atiende.', 'La voz siempre es de una motera real, nunca la de la marca ni una voz generada. No inventar testimonios.', ['Mido 1,55: estas motos me quedan.'],
+        [[80, 125], 'vocera motera, moto detenida', 'HOOK: La situación en primera persona. | LA EXPERIENCIA: Qué le pasó de verdad. | LO QUE LE SIRVIÓ: El consejo concreto. | CTA: Etiqueta a tu amiga motera.', $g],
+        'PORTADA: La duda o experiencia. | SU HISTORIA: Con nombre y palabras reales. | EL CONSEJO: Lo que le funcionó. | CIERRE: Etiqueta a tu amiga motera.'),
+      perfil('esto-no-lo-sabias', '💡', 'Esto no lo sabías', 'Datos curiosos, historia de las motos, un día como hoy y récords.', 'Que lo compartan para quedar como el que sabe.', 'El dato tiene que sorprender en la primera línea.', ['¿Por qué las motos japonesas dominaron Colombia?'],
+        [[75, 110], 'fotos + contador', 'HOOK: El dato más sorprendente. | POR QUÉ: La explicación simple. | DATO EXTRA: Uno más que remate. | CTA: ¿Lo sabías?'],
+        'PORTADA: El dato, sin dar la respuesta. | LA HISTORIA: Qué pasó. | EL PORQUÉ: La explicación simple. | DATO EXTRA: El remate. | CIERRE: ¿Lo sabías?'),
+      perfil('rutas-y-destinos', '🗺️', 'Rutas y Destinos', 'Rutas en Colombia para rodar, paradas, rodadas y encuentros.', 'Que lo guarden para el puente y etiqueten a su parche.', 'Siempre con datos útiles: distancia, estado de la vía y dónde parar.', ['5 rutas a menos de 3 horas de Medellín.'],
+        [[85, 130], 'fotos de paisaje', 'HOOK: El destino y el tiempo que toma. | LA RUTA: Distancia y cómo es la vía. | LAS PARADAS: Dos imperdibles. | OJO CON: Clima, peajes o tramos difíciles. | CTA: Etiqueta a tu parche.'],
+        'PORTADA: Destino y tiempo. | LA RUTA: Distancia y estado de la vía. | PARADAS: Dónde comer y qué ver. | OJO CON: Lo que hay que prever. | CIERRE: Etiqueta a tu parche.'),
+      perfil('la-comunidad-opina', '⚖️', 'La comunidad opina', 'Debates sobre medidas públicas y temas del mundo motero.', 'Comentarios.', 'Pros y contras con el mismo peso y pregunta neutral. SoyMotero nunca toma partido.', ['¿Reversibles para motos: sí o no?'],
+        [[95, 140], 'versus', 'HOOK: El tema en una pregunta. | A FAVOR: Los argumentos de un lado. | EN CONTRA: Los del otro, con el mismo peso. | CTA: Pregunta neutral.'],
+        'PORTADA: La pregunta. | EL CONTEXTO: Qué se propone. | A FAVOR: Los argumentos. | EN CONTRA: Con el mismo peso. | CIERRE: Pregunta neutral.'),
+      perfil('virales', '😂', 'Virales', 'Memes moteros, situaciones con las que todos se identifican y motivacionales.', 'Que lo comparta gente que aún no nos sigue.', 'Humor amable: nada de burlarse de otros moteros, marcas ni medios.', ['Cuando el semáforo cambia y el carro de adelante no arranca.'],
+        [[30, 70], 'situación actuada, moto detenida', 'HOOK: La situación que todos han vivido. | EXAGERACIÓN: Llévala un paso más. | REMATE: Corto y sin explicar el chiste. | CTA: Etiqueta al que es así.', $g],
+        'PORTADA: La situación. | DESARROLLO: Un ejemplo por lámina. | REMATE: El más exagerado. | CIERRE: Etiqueta al que es así.'),
+    ]],
+  'motos-y-accesorios' => [
+    'alias' => ['tip' => 'tips', 'mito' => 'tips'],
+    'base' => ['Lanzamiento' => 'producto', 'Mito o verdad' => 'tips', 'Top 3' => 'elegir'],
+    'pilares' => [
+      perfil('producto', '🛍️', 'Producto', 'Un accesorio explicado: qué es, para quién y por qué.', 'Que pregunten por él y lo compren.', 'Solo accesorios para la moto y el motociclista. Datos del producto confirmados; precio solo si la tienda lo dio.', ['¿Tu maleta se moja cada vez que llueve?'],
+        [[70, 105], 'fotos o tomas propias', 'HOOK: El problema que resuelve. | EL PRODUCTO: Qué es y sus dos ventajas clave. | LA PRUEBA: Un detalle que se vea. | PARA QUIÉN: Qué motero lo necesita. | CTA: Sedes o web.'],
+        'PORTADA: El problema o el resultado. | EL PRODUCTO: Qué es. | VENTAJAS: Una por lámina. | PARA QUIÉN: Qué motero lo necesita. | CIERRE: Sedes o web.'),
+      perfil('tips', '🛡️', 'Tips de seguridad', 'Consejos que protegen al motero y mitos aclarados.', 'Que lo guarden y confíen en la asesoría.', 'Un solo consejo por pieza. Lo técnico, confirmado con el fabricante o la norma.', ['¿Qué haces si te roban la moto?', '¿Un casco golpeado todavía sirve?'],
+        [[75, 115], 'animación + fotos', 'HOOK: Pregunta disruptiva. | EL ERROR: Lo que casi todos hacen o creen mal. | LA VERDAD: Qué hacer, paso a paso. | CTA: Guárdalo y consúltanos.'],
+        'PORTADA: La pregunta o el mito. | EL ERROR: Lo que casi todos hacen. | LO CORRECTO: Paso a paso. | PARA RECORDAR: El resumen. | CIERRE: Guárdalo.'),
+      perfil('elegir', '🧭', 'Cómo elegir', 'Guía corta para escoger bien un accesorio.', 'Ayudar a decidir a quien está por comprar.', 'Criterios claros antes que marcas. Sin hablar mal de otras tiendas.', ['El error que cometes al comprar casco.'],
+        [[85, 125], 'ranking + fotos', 'HOOK: El error al comprar. | CLAVE 1: Primer criterio. | CLAVE 2: Segundo criterio. | CLAVE 3: Tercer criterio. | CTA: Asesoría en sedes.'],
+        'PORTADA: El error al comprar. | CLAVE 1: Primer criterio. | CLAVE 2: Segundo criterio. | CLAVE 3: Tercer criterio. | CIERRE: Ven y te asesoramos.'),
+      perfil('virales', '😂', 'Virales moteros', 'Situaciones con las que todo motero se identifica.', 'Llegar a gente que aún no conoce la tienda.', 'Humor amable. El producto aparece apenas o nada.', ['El amigo que siempre sale sin impermeable.'],
+        [[30, 70], 'situación actuada, moto detenida', 'HOOK: La situación que todos han vivido. | EXAGERACIÓN: Llévala un paso más. | REMATE: Corto. | CTA: Etiqueta a ese amigo.', 'grabar'],
+        'PORTADA: La situación. | DESARROLLO: Un ejemplo por lámina. | REMATE: El más exagerado. | CIERRE: Etiqueta a ese amigo.', 'Etiqueta a ese amigo motero.'),
+      perfil('promos', '🏷️', 'Promos y campañas', 'Ofertas, combos, temporadas y fechas especiales.', 'Vender durante la campaña.', 'Solo condiciones, precios y fechas que dé el dueño: nunca inventarlos ni redondearlos. No decir «2x1»: «lleva uno al 50 % o dos por el precio de uno».', ['Este regalo sí lo va a usar.'],
+        [[50, 90], 'fotos propias + texto', 'HOOK: El beneficio o la fecha. | LA OFERTA: Qué incluye, exacto. | CONDICIONES: Vigencia y sedes. | CTA: Sedes o web.'],
+        'PORTADA: El beneficio. | QUÉ INCLUYE: Exacto. | CONDICIONES: Vigencia, cantidades y sedes. | CIERRE: Sedes o web.'),
+    ]],
+  ];
+}
+
+// ---------------------------------------------------------------- migración v3.9
+function perfil_columna(string $tabla, string $col): void {
+  try { db()->query("SELECT $col FROM $tabla LIMIT 1"); }
+  catch (Throwable $e) { try { db()->exec("ALTER TABLE $tabla ADD COLUMN $col VARCHAR(60)"); } catch (Throwable $e2) { db()->query("SELECT $col FROM $tabla LIMIT 1"); } }
+}
+/** Deja un pilar viejo (todo junto) con sus formatos. */
+function pilar_norm(array $p): array {
+  if (isset($p['formatos']) && is_array($p['formatos'])) { foreach (FORMATOS_PILAR as $f) if (!isset($p['formatos'][$f]) || !is_array($p['formatos'][$f])) $p['formatos'][$f] = []; return $p; }
+  $p['formatos'] = ['reel' => ['palabras' => $p['palabras'] ?? [80, 130], 'visual' => $p['visual'] ?? '', 'estructura' => $p['estructura'] ?? []], 'carrusel' => [], 'historia' => []];
+  unset($p['palabras'], $p['visual'], $p['estructura']);
+  return $p;
+}
+/** Se corre una vez. Guarda el kit anterior completo; videos, carruseles y tipos no se tocan: los pilares viejos quedan como alias. */
+function perfiles_migrar(): void {
+  if (ajuste('perfiles_v') === PERFIL_V) return;
+  car_tablas(); perfil_columna('plantillas', 'pilar'); perfil_columna('piezas', 'pilar');
+  $filas = array_map(fn($m) => filas_json($m, ['kit']), db()->query("SELECT * FROM marcas")->fetchAll());
+  if (!ajuste('respaldo_kits_v38')) ajuste_set('respaldo_kits_v38', array_map(fn($m) => ['id' => $m['id'], 'kit' => $m['kit']], $filas));
+  $P = perfiles_2026();
+  foreach ($filas as $m) {
+    $k = $m['kit'] ?: []; if (($k['v'] ?? 0) >= PERFIL_V) continue;
+    $n = $P[$m['id']] ?? null; $viejos = $k['pilares'] ?? [];
+    if ($n) {
+      $k['formas'] = $viejos; // las estructuras anteriores siguen disponibles para reutilizarlas
+      $ids = array_merge(array_keys($n['alias']), array_column($n['pilares'], 'id'));
+      $propios = array_values(array_filter($viejos, fn($p) => !in_array($p['id'], $ids, true))); // los que creó el usuario se quedan
+      $k['alias'] = $n['alias']; $k['pilares'] = [...$n['pilares'], ...array_map('pilar_norm', $propios)];
+      foreach ($n['tipos'] ?? [] as $nombre => $pil) db()->prepare("UPDATE plantillas SET pilar = ? WHERE marca_id = ? AND nombre = ? AND (pilar IS NULL OR pilar = '')")->execute([$pil, $m['id'], $nombre]);
+      perfiles_tipos_base($m['id'], $k, $n['base'] ?? []);
+    } else $k['pilares'] = array_map('pilar_norm', $viejos);
+    if ($m['id'] === 'cultura-octano' && strtoupper($k['acento'] ?? '') === '#FFB000') $k['acento'] = '#FF4A1C'; // seguía con el color provisional
+    $k['v'] = PERFIL_V;
+    db()->prepare("UPDATE marcas SET kit = ? WHERE id = ?")->execute([je($k), $m['id']]);
+  }
+  ajuste_set('perfiles_v', PERFIL_V);
+}
+/** Todo pilar debe poder hacer un carrusel: un tipo general por marca y, si la marca no tenía ninguno, unos básicos en sus colores. */
+function perfiles_tipos_base(string $marca, array $kit, array $base): void {
+  $st = db()->prepare("SELECT nombre, pilar FROM plantillas WHERE marca_id = ?"); $st->execute([$marca]); $hay = $st->fetchAll();
+  if (in_array('Una idea por lámina', array_column($hay, 'nombre'), true)) return;
+  $pil = array_column(perfiles_2026()[$marca]['pilares'], null, 'id');
+  $est = $marca === 'cultura-octano' ? (object)[] : ['fondo' => $kit['fondo'] ?? '#111111', 'acento' => $kit['acento'] ?? '#CD2A18', 'foto' => ['tono' => 'color']];
+  $meter = fn($pilar, $nombre, $sp) => db()->prepare("INSERT INTO plantillas (id, marca_id, pilar, nombre, nota, estado, spec, refs, creado, actualizado) VALUES (?,?,?,?, 'Tipo básico para arrancar', 'aprobada', ?, '[]', ?, ?)")
+    ->execute([uid('t'), $marca, $pilar, $nombre, je(['estilo' => $est] + $sp), ahora(), ahora()]);
+  $txt = fn($n, $g) => ['tipo' => 'texto', 'nombre' => $n, 'guia' => $g, 'titulo' => 'Una idea en pocas palabras', 'cuerpo' => 'Aquí va la explicación, en dos líneas.'];
+  $meter('', 'Una idea por lámina', ['formato' => '4:5', 'serie' => '', 'enfoque' => 'Sigue el orden del pilar: cada lámina desarrolla una sola parte y deja ganas de pasar a la siguiente.', 'laminas' => [
+    ['tipo' => 'portada', 'nombre' => 'Portada', 'guia' => 'El gancho del pilar.', 'titulo' => 'El gancho va aquí', 'cuerpo' => 'Texto de ejemplo'],
+    $txt('Idea 1', 'La segunda parte del orden del pilar.'), $txt('Idea 2', 'La tercera parte.'), $txt('Idea 3', 'La cuarta parte, o el dato que remata.'),
+    ['tipo' => 'pregunta', 'nombre' => 'Cierre', 'guia' => 'El cierre del pilar con su llamado a la acción.', 'titulo' => '¿Tú qué opinas?', 'cuerpo' => 'Cuéntalo en los comentarios.']]]);
+  if ($hay) return;
+  foreach (car_semillas() as $s) if (array_key_exists($s['nombre'], $base)) {
+    $p = $pil[$base[$s['nombre']]] ?? null; $sp = $s['spec'];
+    $sp['serie'] = $p['nombre'] ?? $s['nombre']; $sp['estilo'] = $est;
+    $sp['enfoque'] = $p ? $p['descripcion'] . ' ' . $p['regla'] : 'Ranking del 3 al 1, con una razón concreta en cada puesto.';
+    if (($p['id'] ?? '') === 'vs') $sp['laminas'][0]['titulo'] = $sp['laminas'][4]['titulo'] = '¿Tú cuál escoges?';
+    if (($p['id'] ?? '') === 'producto') { $sp['laminas'][0]['guia'] = 'El problema que resuelve el accesorio.'; $sp['laminas'][0]['titulo'] = 'El problema que resuelve'; $sp['laminas'][1] = $txt('El producto', 'Qué es y qué lo hace útil. Sin precio, salvo que lo dé el dueño.');
+      $sp['laminas'][2]['guia'] = 'Tres ventajas confirmadas del producto.'; $sp['laminas'][2]['filas'] = [['Material', 'De qué está hecho'], ['Uso', 'Para qué sirve'], ['Detalle', 'Lo que lo distingue']];
+      $sp['laminas'][3] = $txt('Para quién', 'Qué motero lo necesita.'); $sp['laminas'][4] = ['tipo' => 'pregunta', 'nombre' => 'Cierre', 'guia' => 'Invita a las sedes o a la web.', 'titulo' => 'Ven y pruébalo', 'cuerpo' => 'Te asesoramos en nuestras sedes.']; }
+    $meter($base[$s['nombre']], ($p['nombre'] ?? $s['nombre']) . ' (básico)', $sp);
+  }
+}
+
+// ---------------------------------------------------------------- herencia
+/** Id vigente de un pilar: el mismo si existe, o el que lo reemplazó. */
+function pilar_id(array $kit, ?string $id): string {
+  $id = (string)$id; if ($id === '' || in_array($id, array_column($kit['pilares'] ?? [], 'id'), true)) return $id;
+  return (string)($kit['alias'][$id] ?? $id);
+}
+function pilar_kit(array $kit, ?string $id): ?array {
+  $id = pilar_id($kit, $id); foreach ($kit['pilares'] ?? [] as $p) if ($p['id'] === $id) return $p; return null;
+}
+/** Pilar válido de una marca, o '' si no llegó ninguno. */
+function pilar_valido(array $marca, $id): string {
+  $id = (string)$id; if ($id === '') return ''; $p = pilar_kit($marca['kit'], $id); if (!$p) falla('Ese pilar ya no existe en la marca. Recarga la página.'); return $p['id'];
+}
+/** Lo que se le dice a quien escribe sobre el pilar en un formato. */
+function pilar_texto(array $p, string $formato, bool $estructura = true): string {
+  $f = $p['formatos'][$formato] ?? []; $t = ["PILAR: {$p['nombre']}. " . ($p['descripcion'] ?? '')];
+  if (!empty($p['para_que'])) $t[] = 'Para qué: ' . $p['para_que'];
+  if (!empty($p['regla'])) $t[] = 'Regla del pilar (se cumple siempre): ' . $p['regla'];
+  if (!empty($f['notas'])) $t[] = "Indicaciones para $formato: " . $f['notas'];
+  if ($estructura && !empty($f['estructura'])) $t[] = 'Orden en que se cuenta (si el tipo tiene láminas fijas, mandan sus láminas): ' . implode(' → ', array_map(fn($e) => $e['parte'] . ($e['instruccion'] ? " ({$e['instruccion']})" : ''), $f['estructura']));
+  if ($estructura && !empty($p['ganchos'])) $t[] = 'Ejemplos de gancho: ' . implode(' / ', $p['ganchos']);
+  return implode("\n", $t);
+}
+/** La marca como la entiende el obrero: pilares planos y, para una pieza, lo del formato y el pilar por encima de lo general. */
+function marca_para(array $m, ?string $pilar = null, string $formato = 'reel', bool $enTono = false): array {
+  $k = $m['kit'] ?: []; $p = $pilar ? pilar_kit($k, $pilar) : null;
+  if ($p) {
+    $f = $p['formatos'][$formato] ?? [];
+    if ($cta = ($f['cta'] ?? '') ?: ($p['cta'] ?? '')) $k['cta'] = $cta;
+    foreach (['acento', 'voz', 'velocidad'] as $c) if (!empty($f[$c])) $k[$c] = $f[$c];
+    if ($enTono) $k['tono'] = trim(($k['tono'] ?? '') . "\n" . pilar_texto($p, $formato, false));
+  }
+  $k['pilares'] = array_map(function ($x) {
+    $x = pilar_norm($x); $r = $x['formatos']['reel'];
+    $extra = array_filter([!empty($x['para_que']) ? 'Para qué: ' . $x['para_que'] : '', !empty($x['regla']) ? 'Regla que se cumple siempre: ' . $x['regla'] : '', !empty($r['notas']) ? 'Indicaciones: ' . $r['notas'] : '']);
+    return ['id' => $x['id'], 'nombre' => $x['nombre'], 'emoji' => $x['emoji'] ?? '', 'descripcion' => trim(($x['descripcion'] ?? '') . ' ' . implode(' ', $extra)), 'ganchos' => $x['ganchos'] ?? [],
+            'palabras' => ($r['palabras'] ?? []) ?: [80, 130], 'visual' => $r['visual'] ?? '', 'estructura' => ($r['estructura'] ?? []) ?: partes_txt('HOOK: Lo más fuerte primero. | DESARROLLO: La historia o el dato. | CIERRE: El remate. | CTA: Pregunta corta.')];
+  }, $k['pilares'] ?? []);
+  unset($k['alias'], $k['formas'], $k['v']);
+  $m['kit'] = $k; return $m;
+}
+/** Resumen para comprobar qué quedó cargado (sin datos de usuarios). */
+function perfiles_resumen(): array {
+  $t = db()->query("SELECT marca_id, pilar, estado, COUNT(*) c FROM plantillas GROUP BY marca_id, pilar, estado")->fetchAll();
+  return array_map(function ($m) use ($t) { $k = json_decode($m['kit'], true) ?: []; return ['id' => $m['id'], 'nombre' => $m['nombre'], 'activo' => (int)$m['activo'], 'v' => $k['v'] ?? 0, 'pilares' => array_column($k['pilares'] ?? [], 'id'), 'formas' => count($k['formas'] ?? []), 'tipos' => array_values(array_filter($t, fn($x) => $x['marca_id'] === $m['id']))]; },
+    db()->query("SELECT id, nombre, activo, kit FROM marcas ORDER BY orden")->fetchAll());
+}

@@ -1,5 +1,17 @@
 # Versiones
 
+## v3.9 — 2026-12-25
+- Todo cuelga de Marca → Pilar → Formato (carrusel, reel, historia). Lo que se deja vacío se hereda de arriba.
+- Menú de 6: Inicio, Crear, Ideas, Piezas, Marcas y Ajustes. Crear reúne carrusel, reel y guion para grabar; Piezas reúne todo lo hecho, con filtro por pilar.
+- Perfiles cargados: Cultura Octano (8 pilares), SoyMotero (11) y Motos y Accesorios (5), con regla, ganchos y estructura para reel y carrusel.
+- Cada pilar tiene sus tipos de carrusel y sus referentes de reel. Los tipos sin pilar sirven para toda la marca. El carrusel y el guion para grabar ya siguen el pilar.
+- En reel se puede cambiar por pilar: estructura, palabras, indicaciones, CTA, voz y acento.
+- Nadie pierde nada: los pilares viejos quedan como alias (videos y referentes no se tocan), sus estructuras se pueden traer con "Traer una estructura anterior" y el kit completo queda en `ajustes.respaldo_kits_v38`.
+- Un tipo general "Una idea por lámina" por marca, y tipos básicos para las marcas que no tenían ninguno.
+- Historias: se guarda la configuración, todavía no se producen.
+- La herencia se resuelve en `app/perfiles.php`: no hay que actualizar el obrero. Columnas nuevas `pilar` en `plantillas` y `piezas` (se crean solas).
+
+
 ## v3.8 — 2026-12-23
 - Marcas: variaciones del logo (para fondo oscuro, claro o cualquiera) y elementos gráficos (fondo, marco o adorno). PNG, JPG, WEBP o SVG.
 - La lámina usa sola el logo que se lee sobre su fondo. En el editor se cambia la versión, el tamaño y la posición.

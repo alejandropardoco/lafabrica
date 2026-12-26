@@ -1,9 +1,9 @@
-/* la fábrica. — logos y elementos gráficos de la marca (dentro de Marcas → Editar kit). */
+/* la fábrica. — logos y elementos gráficos de la marca (dentro de Marcas → Identidad). */
 const elemUrl=(m,e)=>`api.php?a=car_elem&m=${encodeURIComponent(m)}&n=${encodeURIComponent(e.archivo)}`;
 const elemVivos=(m,cl)=>(m?.kit?.[cl]||[]).filter(e=>!e.quitado);
 const ELEM={
   logos:{t:"Logos",d:"Sube todas las versiones: completo, símbolo, una tinta. Los carruseles usan la primera que se lea bien sobre el fondo de cada lámina. Los videos siguen con el logo principal.",campo:"fondo",ops:[["oscuro","Para fondo oscuro"],["claro","Para fondo claro"],["cualquiera","Para cualquier fondo"]]},
-  graficos:{t:"Elementos gráficos",d:"Texturas, marcos, flechas, íconos o stickers. Lo mejor es PNG con fondo transparente. Los pones en las láminas desde el editor de Tipos o de Carruseles.",campo:"uso",ops:[["fondo","Fondo o textura"],["marco","Marco"],["adorno","Adorno suelto"]]}
+  graficos:{t:"Elementos gráficos",d:"Texturas, marcos, flechas, íconos o stickers. Lo mejor es PNG con fondo transparente. Los pones en las láminas desde el editor de cada tipo o carrusel.",campo:"uso",ops:[["fondo","Fondo o textura"],["marco","Marco"],["adorno","Adorno suelto"]]}
 };
 document.head.insertAdjacentHTML("beforeend",`<style>
 .elg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px}
@@ -70,7 +70,7 @@ function secMarca(){
       ${gs?`${gs.uso==="adorno"?`<div class="sub" style="margin:8px 0">Arrástralo en la lámina para moverlo.</div>${rango("w","Tamaño",3,150,1,30)}${rango("giro","Giro",-180,180,1,0)}`:""}${rango("op","Opacidad",5,100,1,100)}
         ${gs.uso==="adorno"?`<div class="ctl"><span>Va</span><div class="seg"><button type="button" class="${s.tras?"":"on"}" onclick="elPon('tras',false);edPanel()">Encima del texto</button><button type="button" class="${s.tras?"on":""}" onclick="elPon('tras',true);edPanel()">Detrás del texto</button></div></div>`:""}`:""}
       <div class="fila" style="margin-top:8px"><button class="btn sec peq" onclick="elQuitar()">Quitar de la lámina</button>${edInternas().length>1?`<button class="btn sec peq" onclick="elCopiar(true)">Poner en las internas</button>`:""}<button class="btn sec peq" onclick="elCopiar(false)">Poner en todas</button></div>`:`<div class="sub">Ninguno.</div>`}
-    ${G.length?`<label class="l">Agregar</label><div class="bank" style="max-height:200px">${G.map(g=>`<button type="button" onclick="elAgregar('${g.id}')" title="${esc(g.nombre)}"><img loading="lazy" style="object-fit:contain;padding:6px" src="${elemUrl(m.id,g)}" alt="">${esc(g.nombre)}</button>`).join("")}</div>`:`<div class="sub" style="margin-top:8px">Sube tus elementos en Marcas → Editar kit.</div>`}`;
+    ${G.length?`<label class="l">Agregar</label><div class="bank" style="max-height:200px">${G.map(g=>`<button type="button" onclick="elAgregar('${g.id}')" title="${esc(g.nombre)}"><img loading="lazy" style="object-fit:contain;padding:6px" src="${elemUrl(m.id,g)}" alt="">${esc(g.nombre)}</button>`).join("")}</div>`:`<div class="sub" style="margin-top:8px">Sube tus elementos en Marcas → Identidad.</div>`}`;
 }
 function elAgregar(id){const l=edLam(),g=edGraf({id});if((l.elementos||[]).length>=12)return toast("Máximo 12 elementos por lámina");
   (l.elementos=l.elementos||[]).push(g.uso==="adorno"?{id,x:50,y:50,w:30,giro:0,op:100}:{id,op:g.uso==="fondo"&&!g.alfa?30:100});elSel=l.elementos.length-1;edCambio();edPanel()}

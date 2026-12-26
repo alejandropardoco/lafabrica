@@ -2,7 +2,7 @@
 // la fábrica. — productor de carruseles: plantillas (sacadas de referentes), piezas, fotos y su cola para el obrero.
 declare(strict_types=1);
 
-const TIPOS_MAX = 10; // tipos de contenido por marca y por formato (carrusel, reel, historia)
+const TIPOS_MAX = 10; // tipos por pilar (y otros 10 generales de la marca)
 const CAR_EDITABLE = ['revision', 'listo', 'publicado', 'error'];
 const PARTES_MAX = ['portada' => 1, 'interna' => 8, 'cierre' => 1]; // capturas por parte de un tipo
 const ELEM_CLASES = ['logos' => ['campo' => 'fondo', 'ops' => ['oscuro', 'claro', 'cualquiera'], 'max' => 12], 'graficos' => ['campo' => 'uso', 'ops' => ['fondo', 'marco', 'adorno'], 'max' => 40]];
@@ -58,9 +58,9 @@ function car_semillas(): array {
   ];
 }
 
-function tipos_cupo(string $marca, string $pieza = 'carrusel'): void {
-  $st = db()->prepare("SELECT COUNT(*) c FROM plantillas WHERE marca_id = ? AND pieza = ?"); $st->execute([$marca, $pieza]);
-  if ((int)$st->fetch()['c'] >= TIPOS_MAX) falla('Esta marca ya tiene ' . TIPOS_MAX . ' tipos. Borra uno que no uses para crear otro.');
+function tipos_cupo(string $marca, string $pilar = '', string $pieza = 'carrusel'): void {
+  $st = db()->prepare("SELECT COUNT(*) c FROM plantillas WHERE marca_id = ? AND COALESCE(pilar, '') = ? AND pieza = ?"); $st->execute([$marca, $pilar, $pieza]);
+  if ((int)$st->fetch()['c'] >= TIPOS_MAX) falla(($pilar ? 'Este pilar' : 'Esta marca') . ' ya tiene ' . TIPOS_MAX . ' tipos. Borra uno que no uses para crear otro.');
 }
 function plantilla(string $id): array {
   $st = db()->prepare("SELECT * FROM plantillas WHERE id = ?"); $st->execute([$id]);
@@ -205,8 +205,8 @@ function elem_accion(string $a, array $b): void {
 /** Lo que viaja en cada "estado" (liviano). */
 function car_estado(): array {
   car_tablas();
-  $p = array_map(fn($r) => filas_json($r, ['spec', 'refs', 'analisis']), db()->query("SELECT id, marca_id, pieza, nombre, nota, estado, spec, refs, analisis, version, error, creado, actualizado FROM plantillas ORDER BY creado DESC LIMIT 100")->fetchAll());
-  $c = db()->query("SELECT id, marca_id, pieza, plantilla_id, tema, link, formato, serie, estilo, laminas, estado, paso, version, error, creado, actualizado FROM piezas ORDER BY creado DESC LIMIT 60")->fetchAll();
+  $p = array_map(fn($r) => filas_json($r, ['spec', 'refs', 'analisis']), db()->query("SELECT id, marca_id, pilar, pieza, nombre, nota, estado, spec, refs, analisis, version, error, creado, actualizado FROM plantillas ORDER BY creado DESC LIMIT 300")->fetchAll());
+  $c = db()->query("SELECT id, marca_id, pilar, pieza, plantilla_id, tema, link, formato, serie, estilo, laminas, estado, paso, version, error, creado, actualizado FROM piezas ORDER BY creado DESC LIMIT 60")->fetchAll();
   foreach ($c as &$x) { $x = filas_json($x, ['estilo', 'laminas']); $x['total'] = count($x['laminas'] ?: []); $x['portada'] = $x['laminas'][0] ?? null; unset($x['laminas']); }
   return ['plantillas' => $p, 'carruseles' => $c];
 }
@@ -220,15 +220,15 @@ function car_siguiente(array $modelos): ?array {
   $p = db()->query("SELECT id FROM plantillas WHERE estado = 'pendiente' ORDER BY actualizado LIMIT 1")->fetch();
   if ($p && $tomar('plantillas', $p['id'], 'pendiente', 'analizando')) {
     $p = plantilla($p['id']); ajuste_set('obrero_trabajo', ['tipo' => 'plantilla', 'id' => $p['id']]);
-    return ['tipo' => 'plantilla', 'plantilla' => $p, 'marca' => marca($p['marca_id']), 'modelos' => $modelos];
+    return ['tipo' => 'plantilla', 'plantilla' => $p, 'marca' => marca_para(marca($p['marca_id']), $p['pilar'], 'carrusel'), 'modelos' => $modelos];
   }
   foreach ([['cola_textos', 'escribiendo', 'carrusel'], ['cola_ajuste', 'ajustando', 'carrusel_ajuste'], ['cola_final', 'exportando', 'carrusel_final']] as [$de, $a, $tipo]) {
     $c = db()->query("SELECT id FROM piezas WHERE estado = '$de' ORDER BY actualizado LIMIT 1")->fetch();
     if (!$c || !$tomar('piezas', $c['id'], $de, $a)) continue;
     $c = pieza($c['id']); ajuste_set('obrero_trabajo', ['tipo' => $tipo, 'id' => $c['id']]);
     $pl = db()->prepare("SELECT nombre, spec FROM plantillas WHERE id = ?"); $pl->execute([$c['plantilla_id']]); $pl = $pl->fetch() ?: [];
-    $sp = json_decode($pl['spec'] ?? '{}', true) ?: [];
-    return ['tipo' => $tipo, 'pieza' => $c, 'enfoque' => ['nombre' => $pl['nombre'] ?? '', 'texto' => $sp['enfoque'] ?? '', 'partes' => !empty($sp['partes']), 'internas' => (int)($sp['internas'] ?? 0)], 'marca' => marca($c['marca_id']), 'modelos' => $modelos];
+    $sp = json_decode($pl['spec'] ?? '{}', true) ?: []; $mm = marca($c['marca_id']); $pk = pilar_kit($mm['kit'], $c['pilar']);
+    return ['tipo' => $tipo, 'pieza' => $c, 'enfoque' => ['nombre' => $pl['nombre'] ?? '', 'texto' => trim(($sp['enfoque'] ?? '') . ($pk ? "\n\n" . pilar_texto($pk, 'carrusel') : '')), 'partes' => !empty($sp['partes']), 'internas' => (int)($sp['internas'] ?? 0)], 'marca' => marca_para($mm, $c['pilar'], 'carrusel'), 'modelos' => $modelos];
   }
   return null;
 }
@@ -260,11 +260,11 @@ function car_api(string $a): void {
     case 'plant_crear': {
       $m = marca((string)($b['marca_id'] ?? '')); $nombre = mb_substr(trim((string)($b['nombre'] ?? '')), 0, 120);
       if (!$nombre) falla('Ponle un nombre al tipo de carrusel');
-      tipos_cupo($m['id']);
+      $pil = pilar_valido($m, $b['pilar'] ?? ''); tipos_cupo($m['id'], $pil);
       $id = uid('t'); $d = dir_car($id); $po = car_refs('portada', 'portada', $d); $in = car_refs('internas', 'interna', $d); $ci = car_refs('cierre', 'cierre', $d);
       if (!$po || !$in) { borrar_dir($d); falla(!$po ? 'Falta la captura de la portada (JPG, PNG o WEBP)' : 'Falta al menos una captura de las internas (JPG, PNG o WEBP)'); }
-      db()->prepare("INSERT INTO plantillas (id, marca_id, nombre, nota, estado, spec, refs, creado, actualizado) VALUES (?,?,?,?, 'pendiente', ?, ?, ?, ?)")
-        ->execute([$id, $m['id'], $nombre, mb_substr(trim((string)($b['nota'] ?? '')), 0, 2000), je(spec_limpia(['partes' => true, 'internas' => $b['cuantas'] ?? 0])), je([...$po, ...$in, ...$ci]), ahora(), ahora()]);
+      db()->prepare("INSERT INTO plantillas (id, marca_id, pilar, nombre, nota, estado, spec, refs, creado, actualizado) VALUES (?,?,?,?,?, 'pendiente', ?, ?, ?, ?)")
+        ->execute([$id, $m['id'], $pil, $nombre, mb_substr(trim((string)($b['nota'] ?? '')), 0, 2000), je(spec_limpia(['partes' => true, 'internas' => $b['cuantas'] ?? 0])), je([...$po, ...$in, ...$ci]), ahora(), ahora()]);
       out(['ok' => true, 'id' => $id]);
     }
     case 'plant_refs': { // cambia la captura de una parte (o agrega diseños de internas) sin tocar las demás
@@ -292,12 +292,13 @@ function car_api(string $a): void {
     }
     case 'plant_reintentar': { $editableP($id); car_actualizar('plantillas', $id, ['estado' => 'pendiente', 'error' => null]); out(['ok' => true]); }
     case 'plant_duplicar': {
-      $p = $editableP($id); if (empty($p['spec']['laminas'])) falla('Todavía no hay nada para duplicar'); tipos_cupo($p['marca_id']); $n = uid('t');
+      $p = $editableP($id); if (empty($p['spec']['laminas'])) falla('Todavía no hay nada para duplicar'); tipos_cupo($p['marca_id'], (string)$p['pilar']); $n = uid('t');
       foreach (glob(dir_car($id) . '/*') as $f) if (is_file($f)) copy($f, dir_car($n) . '/' . basename($f));
-      db()->prepare("INSERT INTO plantillas (id, marca_id, nombre, nota, estado, spec, refs, creado, actualizado) VALUES (?,?,?,?, 'borrador', ?, ?, ?, ?)")
-        ->execute([$n, $p['marca_id'], mb_substr($p['nombre'], 0, 110) . ' (copia)', $p['nota'], je(spec_limpia($p['spec'])), je($p['refs'] ?: []), ahora(), ahora()]);
+      db()->prepare("INSERT INTO plantillas (id, marca_id, pilar, nombre, nota, estado, spec, refs, creado, actualizado) VALUES (?,?,?,?,?, 'borrador', ?, ?, ?, ?)")
+        ->execute([$n, $p['marca_id'], $p['pilar'], mb_substr($p['nombre'], 0, 110) . ' (copia)', $p['nota'], je(spec_limpia($p['spec'])), je($p['refs'] ?: []), ahora(), ahora()]);
       out(['ok' => true, 'id' => $n]);
     }
+    case 'plant_pilar': { $p = plantilla($id); $pil = pilar_valido(marca($p['marca_id']), $b['pilar'] ?? ''); if ($pil !== (string)$p['pilar']) { tipos_cupo($p['marca_id'], $pil); db()->prepare("UPDATE plantillas SET pilar = ? WHERE id = ?")->execute([$pil, $id]); } out(['ok' => true]); }
     case 'plant_borrar': { $editableP($id); db()->prepare("DELETE FROM plantillas WHERE id = ?")->execute([$id]); borrar_dir(dir_car($id)); out(['ok' => true]); }
 
     // ---------------- carruseles ----------------
@@ -311,8 +312,8 @@ function car_api(string $a): void {
       } elseif (!$tema) falla('Escribe el tema del carrusel');
       $id = uid('c'); $fotos = car_imagenes('fotos', dir_car($id));
       $lam = array_map(fn($l) => array_diff_key($l, ['foto' => 1, 'foto2' => 1, 'credito' => 1, 'credito2' => 1]), laminas_limpias($p['spec']['laminas']));
-      db()->prepare("INSERT INTO piezas (id, marca_id, plantilla_id, tema, link, notas, serie, formato, estilo, laminas, fotos, estado, paso, creado, actualizado) VALUES (?,?,?,?,?,?,?,?,?,?,?, 'cola_textos', 'En cola', ?, ?)")
-        ->execute([$id, $p['marca_id'], $p['id'], $tema, $link ?: null, mb_substr(trim((string)($b['notas'] ?? '')), 0, 12000), $p['spec']['serie'] ?? '', $p['spec']['formato'], je($p['spec']['estilo'] ?: (object)[]), je($lam), je($fotos), ahora(), ahora()]);
+      db()->prepare("INSERT INTO piezas (id, marca_id, pilar, plantilla_id, tema, link, notas, serie, formato, estilo, laminas, fotos, estado, paso, creado, actualizado) VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'cola_textos', 'En cola', ?, ?)")
+        ->execute([$id, $p['marca_id'], pilar_valido(marca($p['marca_id']), $b['pilar'] ?? '') ?: (pilar_kit(marca($p['marca_id'])['kit'], $p['pilar'])['id'] ?? ''), $p['id'], $tema, $link ?: null, mb_substr(trim((string)($b['notas'] ?? '')), 0, 12000), $p['spec']['serie'] ?? '', $p['spec']['formato'], je($p['spec']['estilo'] ?: (object)[]), je($lam), je($fotos), ahora(), ahora()]);
       out(['ok' => true, 'id' => $id]);
     }
     case 'car_get': out(['carrusel' => pieza($id)]);

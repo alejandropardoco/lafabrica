@@ -7,7 +7,7 @@ Panel para producir shorts verticales (YouTube Shorts, TikTok, Reels) para varia
 - Despliegue: cada push a `main` se instala solo (hPanel › Avanzado › Git › Implementación automática).
 
 ## Cómo funciona
-1. En el panel eliges marca y pilar, escribes el tema (o pides ideas) y le das **Generar video**.
+1. En **Crear** eliges marca, pilar y formato, escribes el tema (o pides ideas) y lo generas. Lo hecho queda en **Piezas**.
 2. El **obrero** (el PC de Alejandro, carpeta `Desktop\LA FABRICA\obrero`) pregunta al panel cada pocos segundos si hay trabajo:
    - **Ideas / guion / revisión final**: Claude Code con el plan Pro (sin API paga), con búsqueda web y fuentes.
    - **Voz**: edge-tts. **Imágenes**: Wikimedia, Pexels (opcional) o archivos subidos. **Animaciones**: kit propio en Remotion.
@@ -17,7 +17,9 @@ Panel para producir shorts verticales (YouTube Shorts, TikTok, Reels) para varia
 ## Archivos
 | Archivo | Para qué |
 |---|---|
-| `index.html` | La interfaz completa. |
+| `index.html` | La interfaz: inicio, ideas, detalle de un reel y ajustes. |
+| `crear.js` · `perfiles.js` · `carruseles.js` · `marca.js` | Crear y Piezas · perfil de marca y pilares · editor de láminas · logos y elementos. |
+| `app/perfiles.php` | Pilares de cada marca, migración y herencia marca → pilar → formato. |
 | `api.php` | API del panel (sesión) y del obrero (cabecera `X-Obrero` con el código). |
 | `install.php` | Instalación: conecta MySQL, guarda la configuración fuera de `public_html`, crea tablas, marcas iniciales y el admin. Solo sirve una vez. |
 | `app/db.php` | Conexión, tablas y utilidades. |
