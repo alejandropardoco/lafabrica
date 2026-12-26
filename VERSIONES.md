@@ -1,5 +1,9 @@
 # Versiones
 
+## v3.9.4 — 2026-12-25
+- Marcas › Identidad tiene cuatro casillas nuevas: Qué es, Lema, A quién le habla y Qué promete. La IA las lee en todo lo que escribe.
+- Ficha de Cultura Octano: tono picante y polémico, clips y memes virales permitidos con algo propio encima, reels contados con voz de 60 segundos o más y piezas virales desde 5. Respaldo en `ajustes.respaldo_kit_co_v393`.
+
 ## v3.9.3 — 2026-12-25
 - Cultura Octano queda con 7 pilares: Recién salido, Hoy en el motor, Bandera a cuadros, ¿Cuál te llevas?, Yo tuve uno, No te la creo y Frases y memes (nuevo). Lo hecho en Carro de película y Suena a motor pasa a No te la creo. Respaldo en `ajustes.respaldo_kit_co_v392`.
 

@@ -48,7 +48,9 @@ function editorMarca(){
 }
 
 /* ---------- identidad ---------- */
-function identidad(m){const k=m.kit;return`<div class="carta"><div class="grid dos"><div>
+const caja=(k,c,t,ej,alto)=>campo(t,`<textarea class="i" id="f_${c}" style="min-height:${alto||64}px" placeholder="${ej}" oninput="mk().${c}=this.value">${esc(k[c]||"")}</textarea>`);
+function identidad(m){const k=m.kit;return`<div class="carta" style="margin-bottom:14px"><h2>La marca en pocas palabras</h2><div class="sub">La IA lee esto antes de escribir cualquier pieza.</div><div class="grid dos"><div>${caja(k,"que_es","Qué es","Medio, tienda, marca personal… y de qué")}${caja(k,"lema","Lema","La frase de la marca")}</div><div>${caja(k,"publico","A quién le habla","Edad, dónde vive y qué le interesa")}${caja(k,"promesa","Qué promete","Qué se lleva quien la sigue")}</div></div></div>
+  <div class="carta"><div class="grid dos"><div>
     ${campo("Nombre",`<input class="i" value="${esc(m.nombre)}" oninput="marcaEdit.nombre=this.value">`)}
     ${campo("Nombre que sale en el video",`<input class="i" value="${esc(k.marca_video||"")}" oninput="mk().marca_video=this.value">`)}
     <div class="fila"><div style="flex:1">${campo("Color en el panel",`<input class="i" type="color" style="height:44px;padding:4px" value="${m.color}" oninput="marcaEdit.color=this.value">`)}</div>

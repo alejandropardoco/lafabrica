@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 const PERFIL_V = 4;
+const FICHA = ['que_es' => 'Qué es la marca', 'lema' => 'Lema', 'publico' => 'A quién le habla', 'promesa' => 'Qué promete'];
 const FORMATOS_PILAR = ['carrusel', 'reel', 'historia'];
 
 /** "PARTE: instrucción | PARTE: instrucción" → estructura. */
@@ -43,8 +44,8 @@ function perfiles_2026(): array {
       perfil('no-te-la-creo', '🤯', 'No te la creo', 'Historias increíbles, mitos y efemérides: qué pasó un día como hoy en el mundo motor.', 'Que lo vean hasta el final.', 'Lo increíble va primero y la prueba después. Dos fuentes para cada dato duro; en las efemérides se confirman el día, el mes y el año.', ['El carro más seguro del mundo… mataba a sus pilotos.', '¿Calentar la moto 10 minutos sirve de algo?', 'Un día como hoy cambió la historia de las motos.'],
         [[95, 145], 'animación + sello', 'HOOK: Lo increíble en una frase. | CONTEXTO: Quién, cuándo y dónde, contado como historia. | LA PRUEBA: El dato que lo confirma o lo tumba, con una comparación de la vida diaria. | VEREDICTO: Verdad, mito o a medias. | CTA: ¿Te la creías?'],
         'PORTADA: La afirmación como la dice la gente. | LO QUE SE DICE: Por qué tantos lo creen. | LA PRUEBA: El dato, con fuente. | VEREDICTO: Mito, verdad o a medias. | CIERRE: ¿Tú la creías?'),
-      perfil('frases-y-memes', '😂', 'Frases y memes', 'Frases, memes y situaciones de la cultura del automóvil y la moto, con ganas de volverse virales.', 'Que lo compartan y llegue gente que aún no nos sigue.', 'Humor amable y hecho por nosotros: no se usan memes, fotos ni videos de otros. Nada de burlarse de quien tiene un carro o una moto barata.', ['«Voy a lavar el carro»: cinco horas después…', 'Nadie: … Tú, mirando tu moto una última vez antes de entrar.', 'Los carros no se venden: se despiden.'],
-        [[95, 140], 'situación + texto grande', 'HOOK: La frase o la situación que todos han vivido. | EJEMPLOS: Dos o tres casos, cada uno más exagerado. | REMATE: Corto y sin explicar el chiste. | CTA: Etiqueta al que es así.'],
+      perfil('frases-y-memes', '😂', 'Frases y memes', 'Frases, memes y situaciones de la cultura del automóvil y la moto, con ganas de volverse virales.', 'Que lo compartan y llegue gente que aún no nos sigue.', 'Se valen clips y memes virales de otros, siempre con un texto, una opinión o un remate nuestro encima y el crédito a la vista. Nada de burlarse de quien tiene un carro o una moto barata.', ['«Voy a lavar el carro»: cinco horas después…', 'Nadie: … Tú, mirando tu moto una última vez antes de entrar.', 'Los carros no se venden: se despiden.'],
+        [[10, 60], 'situación + texto grande', 'HOOK: La frase o la situación que todos han vivido. | EJEMPLOS: Dos o tres casos, cada uno más exagerado. | REMATE: Corto y sin explicar el chiste. | CTA: Etiqueta al que es así.'],
         'PORTADA: La frase o la situación. | EJEMPLOS: Uno por lámina. | REMATE: El más exagerado. | CIERRE: Etiqueta al que es así.'),
     ]],
   'soymotero' => [
@@ -159,6 +160,36 @@ function perfiles_co_7(): void {
   }
   ajuste_set('pilares_co', 7);
 }
+/** Ficha de Cultura Octano que definió Alejandro el 2026-12-25. Se corre una vez y guarda el kit anterior. */
+function perfiles_co_ficha(): void {
+  if (ajuste('ficha_co') === 1) return;
+  $st = db()->prepare("SELECT kit FROM marcas WHERE id = 'cultura-octano'"); $st->execute();
+  if ($f = $st->fetch()) {
+    $k = json_decode($f['kit'], true) ?: [];
+    if (!ajuste('respaldo_kit_co_v393')) ajuste_set('respaldo_kit_co_v393', $k);
+    foreach ([
+      'que_es' => 'Medio de cultura motor en Colombia: carros, motos y todo lo que lleva motor.',
+      'lema' => 'Cultura Octano, donde vive todo lo que lleva motor.',
+      'publico' => 'Hombres y mujeres desde los 18 años en Colombia, Bogotá primero.',
+      'promesa' => 'La historia, el dato y la discusión detrás de los motores. No son fichas técnicas ni noticias copiadas.',
+    ] as $c => $v) if (empty($k[$c])) $k[$c] = $v;
+    $k['tono'] = 'Picante y polémico: el amigo que sabe mucho de motor, dice lo que otros no dicen, toma partido y aguanta la discusión. Provoca con argumentos y critica ideas, marcas y decisiones, no a las personas. Tutea. Español de Colombia. Explica todo como para un niño: comparaciones concretas, cero tecnicismos sin explicar.';
+    $k['cta'] = 'Un debate concreto entre dos opciones reales (ej.: «¿carro nuevo con garantía o usado con más motor?») + "sígueme para más historias de Cultura Octano".';
+    foreach ([
+      'Cada pieza lleva una opinión con su razón, no solo datos.',
+      'Se pueden reusar clips y memes virales de otros, siempre con algo nuestro encima (texto, opinión o remate) y con el crédito al autor.',
+      'La música en tendencia se agrega desde la aplicación al publicar, no dentro del video.',
+      'La duración depende de la pieza: un clip viral puede durar desde 5 segundos; un reel contado con voz dura 60 segundos o más.',
+    ] as $r) if (!in_array($r, $k['reglas'] ?? [], true)) $k['reglas'][] = $r;
+    $n = array_column(perfiles_2026()['cultura-octano']['pilares'], null, 'id')['frases-y-memes'];
+    foreach ($k['pilares'] ?? [] as $i => $p) {
+      if ($p['id'] === 'frases-y-memes') { $k['pilares'][$i]['regla'] = $n['regla']; $k['pilares'][$i]['formatos']['reel']['palabras'] = $n['formatos']['reel']['palabras']; }
+      elseif ((int)($p['formatos']['reel']['palabras'][1] ?? 0) < 195) $k['pilares'][$i]['formatos']['reel']['palabras'] = [195, 225];
+    }
+    db()->prepare("UPDATE marcas SET kit = ? WHERE id = 'cultura-octano'")->execute([je($k)]);
+  }
+  ajuste_set('ficha_co', 1);
+}
 /** Todo pilar debe poder hacer un carrusel: un tipo general por marca y, si la marca no tenía ninguno, unos básicos en sus colores. */
 function perfiles_tipos_base(string $marca, array $kit, array $base): void {
   $st = db()->prepare("SELECT nombre, pilar FROM plantillas WHERE marca_id = ?"); $st->execute([$marca]); $hay = $st->fetchAll();
@@ -211,6 +242,8 @@ function pilar_texto(array $p, string $formato, bool $estructura = true): string
 /** La marca como la entiende el obrero: pilares planos y, para una pieza, lo del formato y el pilar por encima de lo general. */
 function marca_para(array $m, ?string $pilar = null, string $formato = 'reel', bool $enTono = false): array {
   $k = $m['kit'] ?: []; $p = $pilar ? pilar_kit($k, $pilar) : null;
+  $ficha = []; foreach (FICHA as $c => $t) if (trim((string)($k[$c] ?? '')) !== '') $ficha[] = "$t: " . trim($k[$c]);
+  if ($ficha) $k['tono'] = trim(($k['tono'] ?? '') . "\n" . implode("\n", $ficha));
   if ($p) {
     $f = $p['formatos'][$formato] ?? [];
     if ($cta = ($f['cta'] ?? '') ?: ($p['cta'] ?? '')) $k['cta'] = $cta;
@@ -229,6 +262,6 @@ function marca_para(array $m, ?string $pilar = null, string $formato = 'reel', b
 /** Resumen para comprobar qué quedó cargado (sin datos de usuarios). */
 function perfiles_resumen(): array {
   $t = db()->query("SELECT marca_id, pilar, estado, COUNT(*) c FROM plantillas GROUP BY marca_id, pilar, estado")->fetchAll();
-  return array_map(function ($m) use ($t) { $k = json_decode($m['kit'], true) ?: []; return ['id' => $m['id'], 'nombre' => $m['nombre'], 'activo' => (int)$m['activo'], 'v' => $k['v'] ?? 0, 'pilares' => array_column($k['pilares'] ?? [], 'id'), 'formas' => count($k['formas'] ?? []), 'tipos' => array_values(array_filter($t, fn($x) => $x['marca_id'] === $m['id']))]; },
+  return array_map(function ($m) use ($t) { $k = json_decode($m['kit'], true) ?: []; return ['id' => $m['id'], 'nombre' => $m['nombre'], 'activo' => (int)$m['activo'], 'v' => $k['v'] ?? 0, 'ficha' => array_values(array_filter(array_keys(FICHA), fn($c) => !empty($k[$c]))), 'palabras' => array_map(fn($p) => $p['formatos']['reel']['palabras'] ?? null, $k['pilares'] ?? []), 'pilares' => array_column($k['pilares'] ?? [], 'id'), 'formas' => count($k['formas'] ?? []), 'tipos' => array_values(array_filter($t, fn($x) => $x['marca_id'] === $m['id']))]; },
     db()->query("SELECT id, nombre, activo, kit FROM marcas ORDER BY orden")->fetchAll());
 }
