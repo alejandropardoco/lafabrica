@@ -46,16 +46,29 @@ const TIPOS={
   veredicto:["ante","numero","cuerpo"],pregunta:["titulo","cuerpo"],ficha:["titulo","filas"],
   duelo:["titulo","a","b"],round:["ante","nombre_a","a","nombre_b","b"],
   enfrentados:["titulo","a","b"],tarjeta:["numero","ante","titulo","a","cuerpo","filas"],marcador:["nombre_a","nombre_b","filas"],
-  caja:["ante","titulo"],baraja:["titulo","cuerpo"]
+  caja:["ante","titulo"],baraja:["titulo","cuerpo"],
+  m_portada:["titulo","cuerpo"],m_lupa:["titulo","cuerpo"],m_texto:["ante","titulo","cuerpo"],m_numero:["numero","titulo","cuerpo"],m_ficha:["titulo","filas","a","b"],
+  m_paso:["ante","a","b","titulo","cuerpo"],m_frase:["titulo","cuerpo"],m_lados:["nombre_a","a","nombre_b","b"],m_voto:["titulo","a","b","cuerpo"],
+  m_duelo:["a","b","cuerpo"],m_tabla:["nombre_a","nombre_b","filas","cuerpo"],m_podio:["numero","ante","filas"],m_lista:["ante","titulo","filas"],m_cierre:["titulo","cuerpo"]
 };
 /* Cómo se llama cada campo cuando no significa lo de siempre. */
 const ROTULOS={tarjeta:{numero:"Código (1A, 1B…)",ante:"Clase (Naked bicilíndrica)",titulo:"Marca y modelo",a:"País",cuerpo:"Rivales, separados por coma",filas:"Datos (hasta 6)"},
   marcador:{nombre_a:"Vehículo de la izquierda",nombre_b:"Vehículo de la derecha",filas:"Datos: izquierda | derecha, con * en el que gana"},
-  caja:{ante:"Edición",titulo:"Nombre de la colección"},enfrentados:{a:"El de la izquierda",b:"El de la derecha"}};
+  caja:{ante:"Edición",titulo:"Nombre de la colección"},enfrentados:{a:"El de la izquierda",b:"El de la derecha"},
+  m_numero:{numero:"Cifra y unidad (104 km)"},m_ficha:{filas:"Datos (2 a 4): nombre y valor con su unidad",a:"Franja amarilla: texto",b:"Franja amarilla: precio"},
+  m_paso:{ante:"Pasos, separados por coma; el actual entre *asteriscos*",a:"Franja amarilla: texto",b:"Franja amarilla: precio",cuerpo:"Texto (una línea que empieza con - sale como viñeta)"},
+  m_lados:{nombre_a:"Título de la izquierda",a:"Argumentos de la izquierda, uno por línea",nombre_b:"Título de la derecha",b:"Argumentos de la derecha, uno por línea"},
+  m_voto:{a:"Opción A",b:"Opción B"},m_duelo:{a:"El de arriba",b:"El de abajo"},m_tabla:{nombre_a:"El de la izquierda",nombre_b:"El de la derecha",filas:"Datos: izquierda | derecha, con * en el que gana",cuerpo:"Nota de abajo"},
+  m_podio:{numero:"Categoría (MotoGP, Moto2 o Moto3)",ante:"Sesión (Carrera, Sprint o Clasificación)",filas:"Los tres primeros: piloto y tiempo"},m_lista:{filas:"Filas: «Viernes | Práctica» y la hora, con * en la que se resalta"}};
 const NOMBRES={portada:"Portada",texto:"Texto",numero:"Cifra o año",veredicto:"Veredicto",pregunta:"Pregunta final",ficha:"Ficha de datos",duelo:"Duelo: A contra B",round:"Duelo: round",
-  enfrentados:"Versus: enfrentados",tarjeta:"Tarjeta de colección",marcador:"Versus: cara a cara",caja:"Colección: la caja",baraja:"Colección: cierre"};
-const doble=t=>["duelo","round","enfrentados","marcador"].includes(t); // lleva dos fotos
-const especial=t=>["enfrentados","tarjeta","marcador","caja","baraja"].includes(t); // su diseño es fijo
+  enfrentados:"Versus: enfrentados",tarjeta:"Tarjeta de colección",marcador:"Versus: cara a cara",caja:"Colección: la caja",baraja:"Colección: cierre",
+  m_portada:"SoyMotero: portada",m_lupa:"SoyMotero: portada con detalle",m_texto:"SoyMotero: foto y texto",m_numero:"SoyMotero: cifra",m_ficha:"SoyMotero: ficha técnica",m_paso:"SoyMotero: guía por pasos",m_frase:"SoyMotero: frase resaltada",
+  m_lados:"SoyMotero: a favor y en contra",m_voto:"SoyMotero: vota A o B",m_duelo:"SoyMotero: VS",m_tabla:"SoyMotero: tabla del VS",m_podio:"SoyMotero: podio",m_lista:"SoyMotero: horarios o tabla",m_cierre:"SoyMotero: cierre"};
+const doble=t=>["duelo","round","enfrentados","marcador","m_lupa","m_duelo","m_tabla","m_podio"].includes(t); // lleva dos fotos
+const triple=t=>t==="m_podio"; // o tres
+const deSM=t=>/^m_/.test(t); // diseños propios de SoyMotero
+const especial=t=>deSM(t)||["enfrentados","tarjeta","marcador","caja","baraja"].includes(t); // su diseño es fijo
+const sitio=t=>({m_lupa:["Foto de fondo","Foto del círculo"],m_duelo:["Foto de arriba","Foto de abajo"],m_podio:["Primer puesto","Segundo puesto","Tercer puesto"]}[t]||(especial(t)?["Foto de la izquierda","Foto de la derecha"]:["Foto de arriba","Foto de abajo"]));
 const sinFoto=t=>t==="baraja";
 const recortada=t=>["enfrentados","marcador","caja"].includes(t); // el obrero le quita el fondo a la foto
 
@@ -137,6 +150,24 @@ const CSS=`
 .lam .tj .ri{flex:.8;min-height:0;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
 .lam .tj .ri .uno{width:100%;font-size:calc(var(--u,1)*22px);font-weight:600;display:flex;justify-content:space-between;gap:16px}
 .lam .vs{position:absolute;left:50%;transform:translate(-50%,-50%);background:var(--fondo);border-radius:99px;white-space:nowrap;font-family:var(--ft),sans-serif;font-weight:900}
+.lam.sm{--osc:#2d2d2f;font-family:var(--ft),sans-serif;color:#fff}
+.lam.sm .logo{position:absolute;right:72px;top:72px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.55))}.lam.sm .pp{position:absolute;left:72px;right:72px;bottom:44px;min-height:40px;display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:32px;line-height:40px}
+.lam.sm .t{font-weight:800;letter-spacing:-.01em;line-height:1.1;text-transform:uppercase;white-space:pre-line}
+.lam.sm .fr{line-height:1.36;letter-spacing:-.015em;text-wrap:wrap}.lam.sm .fr span,.lam.sm .gn span{background:var(--acento);color:var(--osc);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.lam.sm .fr span{padding:6px 18px 8px}.lam.sm .gn{line-height:1.22;letter-spacing:-.02em;text-shadow:0 3px 22px rgba(0,0,0,.6)}.lam.sm .gn span{padding:0 16px 4px;text-shadow:none}
+.lam.sm .c{font-weight:500;line-height:1.36;text-wrap:pretty}.lam.sm .c b{font-weight:800}.lam.sm .sb{font-weight:600;line-height:1.35;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.lam.sm .panel{position:absolute;left:0;width:1080px;border-top:8px solid var(--acento);overflow:hidden;background:var(--fondo)}.lam.sm .panel .marco{background:none;filter:blur(26px) grayscale(.6) brightness(.62);opacity:.38}
+.lam.sm .insig{position:absolute;border-radius:50%;background:var(--acento);color:var(--osc);display:grid;place-items:center;font-weight:900}
+.lam.sm .et{display:inline-block;max-width:100%;background:var(--acento);color:var(--osc);font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+.lam.sm .fj{margin-top:calc(var(--k)*14px);display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--acento);color:var(--osc);padding:calc(var(--k)*10px) 24px;font-weight:600;font-size:calc(var(--k)*34px);line-height:1.2}.lam.sm .fj b{font-weight:800;font-size:calc(var(--k)*58px);letter-spacing:-.02em;white-space:nowrap}
+.lam.sm .ps{position:absolute;left:72px;width:936px;height:64px;transform:translateY(-50%);display:flex}.lam.sm .ps i{flex:none;font-style:normal;font-weight:800;font-size:calc(var(--u,1)*34px);line-height:64px;padding:0 calc(var(--u,1)*40px) 0 calc(var(--u,1)*46px);margin-right:-18px;background:#3a3a3d;color:#bdbdc1;clip-path:polygon(0 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 100%,26px 50%)}
+.lam.sm .ps i:first-child{clip-path:polygon(0 0,calc(100% - 26px) 0,100% 50%,calc(100% - 26px) 100%,0 100%);padding-left:28px}.lam.sm .ps i.s{background:var(--acento);color:var(--osc)}
+.lam.sm .li{position:relative;padding-left:52px;font-weight:600;line-height:1.3;margin-top:calc(var(--k)*12px)}.lam.sm .li svg{position:absolute;left:0;top:.28em;width:34px}
+.lam.sm .dt{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--k)*14px) 40px;margin-top:calc(var(--k)*20px)}.lam.sm .dt>div{border-top:2px solid rgba(255,255,255,.28);padding-top:12px;min-width:0}.lam.sm .dt i{font-style:normal;font-weight:600;font-size:calc(var(--k)*32px);line-height:1.36;color:#cfcfd2;display:block}
+.lam.sm .dt b{display:block;font-weight:800;font-size:calc(var(--u,1)*var(--k)*74px);line-height:1.08;letter-spacing:-.03em;padding-bottom:.06em}.lam.sm .dt small,.lam.sm .nu small{font-size:.54em;letter-spacing:0;margin-left:.12em}
+.lam.sm .nu{font-weight:900;font-size:calc(var(--k)*176px);line-height:.95;letter-spacing:-.05em;color:var(--acento)}.lam.sm .nu small{font-size:.455em}
+.lam.sm .fl{display:grid;align-items:center;column-gap:20px;height:calc(var(--k)*104px);border-top:2px solid rgba(255,255,255,.24);font-weight:600;font-size:calc(var(--k)*40px);line-height:1.15}.lam.sm .fl b{font-weight:800}.lam.sm .fl.s{background:var(--acento);color:var(--osc);border-color:var(--acento);margin:0 -24px;padding:0 24px}
+.lam.sm .sb.zc{text-wrap:balance}
 `;
 /* Entre las versiones del logo escoge la que se pidió o la primera que se lea sobre este fondo (el texto claro delata un fondo oscuro). */
 function version(m,e){
@@ -264,6 +295,54 @@ function fija(tipo,l,i,ctx,tit,cue){
     <div class="zona" style="left:66px;width:600px;top:980px;height:190px;justify-content:flex-end"><div class="bl">${gordo(l.titulo,84)}</div></div>
     <div class="abs" style="right:0;bottom:0;width:190px;height:190px;background:#6B2BB5;clip-path:polygon(100% 0,100% 100%,0 100%)"></div>${papel(4)}</div>`;
 }
+/* ---------- SoyMotero: los diseños que aprobó Alejandro el 2026-12-26 (foto grande, panel gris y franja amarilla) ---------- */
+const FLE='<svg viewBox="0 0 72 48" width="68%"><g fill="#2d2d2f"><path d="M0 0h13l16 24-16 24H0l16-24z"/><path d="M21 0h13l16 24-16 24H21l16-24z"/><path d="M42 0h13l16 24-16 24H42l16-24z"/></g></svg>',UNA='<svg viewBox="0 0 30 48"><path fill="var(--acento)" d="M0 0h13l16 24-16 24H0l16-24z"/></svg>';
+function sm(tipo,l,i,ctx,e){
+  const ft=e.titulo.tam/66,fc=e.cuerpo.tam/39,W=1080,px=n=>`calc(var(--k)*${Math.round(n*10)/10}px)`,lim=t=>esc(String(t??"").replace(/\*/g,"")),fu=n=>e.pie.logo_tam/64*n;
+  const marc=(t,a,b)=>esc(t).replace(/\*([^*\n]{1,120})\*/g,(_,x)=>a+x+b);
+  const F=(k,st,def)=>{const n=l[k]||def&&l[def];return foto(n?ctx.url(n):"",l[k==="foto"?"enc":k==="foto2"?"enc2":"enc3"],e,st)};
+  const lg=w=>{if(!e.pie.logo)return"";const v=version(ctx.marca,e);return v?`<img src="${esc(v.url)}" alt="" style="display:block;width:${Math.round(fu(w))}px;max-height:${Math.round(fu(w)*.36)}px;object-fit:contain">`:`<div style="zoom:${(fu(w)/300).toFixed(2)}">${logoBase(ctx.marca,e)}</div>`};
+  const arriba=`<div class="logo">${lg(300)}</div>`,pie=`<div class="pp">${lg(236)||"<span></span>"}<span style="opacity:.8">${e.pie.paginador!=="ninguno"&&ctx.total>1?`${i+1}/${ctx.total}`:""}</span></div>`;
+  const vel=g=>`<div class="velo" style="background:${g}"></div>`,velo=vel("linear-gradient(180deg,rgba(15,15,17,.55) 0,rgba(15,15,17,0) 17%,rgba(15,15,17,0) 45%,rgba(15,15,17,.82) 82%,rgba(15,15,17,.96) 100%)");
+  const zona=(st,c,al="flex-start")=>`<div class="zona" style="${st};justify-content:${al}"><div class="bl" style="position:relative">${c}</div></div>`;
+  const tt=(t,n=52,col="var(--acento)",x="")=>t?`<div class="t" style="font-size:${px(n*ft)};color:${col};${x}">${lim(t)}</div>`:"";
+  const caja=(t,x="")=>t?`<div class="t fr" style="font-size:${px(66*ft)};${x}"><span>${lim(t)}</span></div>`:"";
+  const gran=(t,n=82)=>t?`<div class="t gn" style="font-size:${px(n*ft)}">${marc(t,"<span>","</span>")}</div>`:"";
+  const sub=(t,n=36,x="")=>t?`<div class="c sb" style="font-size:${px(n*fc)};margin-top:${px(22)};${x}">${marc(t,"<b>","</b>")}</div>`:"";
+  const lista=(t,m=18)=>{let h="",j=[];const sale=()=>{if(j.length)h+=`<div class="c" style="font-size:${px(39*fc)};margin-top:${px(h?14:m)}">${marc(j.join("\n"),"<b>","</b>")}</div>`;j=[]};
+    String(t||"").split("\n").forEach(x=>{const q=x.match(/^\s*[-•]\s+(.+)/);if(q){sale();h+=`<div class="li" style="font-size:${px(38*fc)}">${UNA}${marc(q[1],"<b>","</b>")}</div>`}else if(x.trim())j.push(x)});sale();return h};
+  const ant=(t,n=32)=>t?`<div class="et" style="font-size:${px(n)};line-height:1.3;padding:6px 18px;margin-bottom:${px(18)}">${lim(t)}</div>`:"";
+  const franja=l.a||l.b?`<div class="fj"><span>${lim(l.a)}</span><b>${lim(l.b)}</b></div>`:"",cifra=t=>{const m=String(t||"").trim().match(/^([^\s]*\d[^\s]*)\s+(.+)$/);return m?`${esc(m[1])}<small>${esc(m[2])}</small>`:esc(t)};
+  const filas=(Array.isArray(l.filas)?l.filas:[]).filter(x=>Array.isArray(x)&&(x[0]||x[1])).slice(0,6);
+  const panel=(y,c,extra="")=>`${F("foto",`left:0;top:0;width:${W}px;height:${y}px`)}<div class="panel" style="top:${y}px;height:${1350-y+400}px">${l.foto?F("foto",`left:-60px;top:-60px;width:1200px;height:${1350-y+120}px`):""}</div>${zona(`left:72px;width:936px;top:${y+54}px;bottom:110px`,c)}${extra}${pie}`;
+  const et=(t,x,y,al="left")=>`<div class="abs" style="left:72px;right:72px;top:${y}px;text-align:${al}"><div class="uno" style="display:inline-block;max-width:100%"><span class="et" style="font-size:calc(var(--u,1)*${x}px);line-height:1.22;padding:10px 26px 12px">${lim(t)}</span></div></div>`;
+  const portada=(fre,x="")=>`${F("foto","inset:0")}${velo}${arriba}${x}${zona("left:174px;right:72px;top:420px;bottom:120px",`${fre?`<div class="insig" style="left:-102px;top:4px;width:80px;height:80px">${FLE}</div>`:""}${caja(l.titulo)}${sub(l.cuerpo)}`,"flex-end")}`;
+  const linea=(st)=>`<div class="abs" style="background:var(--acento);${st}"></div>`;
+  switch(tipo){
+  case"m_portada":return portada(1);
+  case"m_lupa":return portada(1,`<div class="abs" style="left:72px;top:72px;width:300px;height:300px;border:12px solid var(--acento);border-radius:50%;overflow:hidden;box-shadow:0 12px 34px rgba(0,0,0,.45)">${foto(l.foto2||l.foto?ctx.url(l.foto2||l.foto):"",l.enc2||(l.foto2?null:{x:50,y:55,z:2.4}),e,"inset:0")}</div>`);
+  case"m_cierre":return`${F("foto","inset:0")}${velo}${arriba}${zona("left:72px;right:72px;top:420px;bottom:120px",caja(l.titulo,"text-wrap:balance")+sub(l.cuerpo,36,"text-wrap:balance"),"flex-end")}`;
+  case"m_texto":return panel(l.ante?860:900,ant(l.ante)+tt(l.titulo)+lista(l.cuerpo));
+  case"m_numero":return panel(860,`<div class="nu">${cifra(l.numero)}</div>${tt(l.titulo,52,"var(--acento)",`margin-top:${px(14)}`)}${lista(l.cuerpo,14)}`);
+  case"m_ficha":return panel(filas.length>2?640:780,`${tt(l.titulo)}<div class="dt">${filas.slice(0,4).map(x=>`<div><i>${esc(x[0])}</i><b class="uno">${cifra(x[1])}</b></div>`).join("")}</div>${franja}`);
+  case"m_paso":{const P=String(l.ante||"").split(",").map(t=>t.trim()).filter(Boolean).slice(0,6);
+    return panel(900,`${franja?`<div style="margin-top:${px(-14)}">${franja}</div>`:""}${tt(l.titulo,52,"var(--acento)",franja?`margin-top:${px(20)}`:"")}${lista(l.cuerpo)}`,P.length?`<div class="ps uno" style="top:904px">${P.map(t=>`<i class="${t.includes("*")?"s":""}">${lim(t)}</i>`).join("")}</div>`:"")}
+  case"m_frase":return`${F("foto","inset:0")}${velo}${vel("rgba(15,15,17,.18)")}${zona("left:72px;right:72px;top:420px;bottom:170px",gran(l.titulo)+sub(l.cuerpo),"flex-end")}${pie}`;
+  case"m_lados":{const L=(n,t,x)=>`<div class="abs" style="left:${x}px;top:760px;width:540px;height:990px;border-top:8px solid var(--acento);${x?"border-left:4px solid var(--acento);":""}background:rgba(30,30,32,.93)"></div>${zona(`left:${x+44}px;width:460px;top:802px;bottom:110px`,tt(n,50,"#fff")+String(t||"").split("\n").filter(q=>q.trim()).map(q=>`<div class="c" style="font-size:${px(37*fc)};line-height:1.28;margin-top:${px(18)};padding-top:${px(18)};border-top:2px solid rgba(255,255,255,.25)">${marc(q.replace(/^\s*[-•]\s*/,""),"<b>","</b>")}</div>`).join(""))}`;
+    return F("foto","left:0;top:0;width:1080px;height:760px")+L(l.nombre_a,l.a,0)+L(l.nombre_b,l.b,540)+pie}
+  case"m_voto":{const O=(k,t,y)=>`<div class="abs" style="left:72px;right:72px;top:${y}px;height:150px;display:flex;align-items:center;gap:34px;background:rgba(30,30,32,.92);border:5px solid var(--acento);font-weight:800;text-transform:uppercase"><b style="flex:none;align-self:stretch;width:150px;background:var(--acento);color:var(--osc);display:grid;place-items:center;font-size:92px;font-weight:800">${k}</b><div class="uno" style="flex:1;min-width:0;padding-right:24px;font-size:calc(var(--u,1)*66px)">${lim(t)}</div></div>`;
+    return`${F("foto","inset:0")}${velo}${vel("rgba(15,15,17,.35)")}${zona("left:72px;right:72px;top:150px;bottom:750px",gran(l.titulo,92),"flex-end")}${O("A",l.a,650)}${O("B",l.b,830)}${zona("left:72px;right:72px;top:990px;bottom:120px",sub(l.cuerpo,42))}${pie}`}
+  case"m_duelo":return`${F("foto","left:0;top:0;width:1080px;height:600px")}${F("foto2","left:0;top:608px;width:1080px;height:742px")}${linea("left:0;top:600px;width:1080px;height:8px")}${vel("linear-gradient(180deg,transparent 74%,rgba(15,15,17,.92) 92%)")}<div class="insig" style="left:820px;top:514px;width:180px;height:180px;font-size:84px;letter-spacing:-.04em">VS</div>${et(l.a,60,56)}${et(l.b,60,640)}${zona("left:72px;right:72px;top:960px;bottom:120px",sub(l.cuerpo,42),"flex-end")}${pie}`;
+  case"m_tabla":{const h=Math.min(112,Math.floor(465/Math.max(1,filas.length))),g3="display:grid;grid-template-columns:minmax(0,1fr) 250px minmax(0,1fr);align-items:center;text-align:center",cel=v=>{const g=v.includes("*");return`<div class="uno" style="font-weight:800;font-size:calc(var(--u,1)*${Math.min(52,h*.5)}px);letter-spacing:-.02em;${g?"color:var(--acento)":""}">${lim(v)}</div>`};
+    return`${F("foto","left:0;top:0;width:536px;height:520px")}${F("foto2","left:544px;top:0;width:536px;height:520px")}${linea("left:536px;top:0;width:8px;height:520px")}${linea("left:0;top:520px;width:1080px;height:8px")}<div class="abs" style="left:72px;right:72px;top:560px"><div style="${g3};height:90px;font-size:34px;font-weight:800;text-transform:uppercase"><div class="uno" style="font-size:calc(var(--u,1)*38px)">${lim(l.nombre_a)}</div><i></i><div class="uno" style="font-size:calc(var(--u,1)*38px)">${lim(l.nombre_b)}</div></div>
+      ${filas.map(x=>{const[a="",b=""]=String(x[1]||"").split("|").map(t=>t.trim());return`<div style="${g3};height:${h}px;border-top:2px solid rgba(255,255,255,.24)">${cel(a)}<div style="font-weight:600;font-size:33px;line-height:1.1;color:#cfcfd2">${esc(x[0])}</div>${cel(b)}</div>`}).join("")}</div>${zona("left:72px;right:72px;top:1130px;bottom:104px",l.cuerpo?`<div class="c" style="font-size:${px(34*fc)}">${marc(l.cuerpo,"<b>","</b>")}</div>`:"")}${pie}`}
+  case"m_podio":{const T=(k,n)=>{const f=filas[n]||[],y=n*453,c=n?"#fff":"var(--acento)";return`${F(k,`left:0;top:${y}px;width:1080px;height:444px`)}<div class="abs" style="left:0;top:${y}px;width:1080px;height:444px;background:linear-gradient(90deg,rgba(15,15,17,.92) 0,rgba(15,15,17,.72) 26%,rgba(15,15,17,0) 58%)"></div><div class="abs" style="left:72px;width:620px;top:${y+97+(n?0:32)}px"><div style="font-weight:900;font-size:150px;line-height:.95;letter-spacing:-.05em;color:${c}">P${n+1}</div><div class="uno" style="font-weight:800;font-size:calc(var(--u,1)*40px);line-height:1.36;text-transform:uppercase;margin-top:6px">${lim(f[0])}</div><div style="font-weight:600;font-size:36px;line-height:1.36;color:#e4e4e6">${lim(f[1])}</div></div>`};
+    return`${T("foto",0)}${T("foto2",1)}${T("foto3",2)}${linea("left:0;top:444px;width:1080px;height:9px")}${linea("left:0;top:897px;width:1080px;height:9px")}<div class="abs" style="left:72px;top:40px">${lg(250)}</div><div class="abs" style="right:0;top:40px;text-align:right">${l.numero?`<span class="et" style="font-size:66px;line-height:1.22;padding:12px 72px 14px 32px;text-transform:none">${lim(l.numero)}</span><br>`:""}${l.ante?`<span style="display:inline-block;background:#1d1d1f;color:#fff;font-weight:800;font-size:40px;line-height:1.22;text-transform:uppercase;padding:9px 72px 11px 28px">${lim(l.ante)}</span>`:""}</div>`}
+  case"m_lista":{const Q=filas.map(x=>{const c=String(x[0]).split("|").map(t=>t.trim());return{s:/\*/.test(x[0]+x[1]),a:c.length>1?c[0]:"",b:c.length>1?c.slice(1).join(" "):c[0],v:x[1]}}),an=Math.max(0,...Q.map(q=>lim(q.a).length)),col=an?`${an>3?236:110}px minmax(0,1fr) auto`:"minmax(0,1fr) auto";
+    return`${F("foto","inset:0")}${vel("rgba(20,20,22,.8)")}${zona("left:48px;right:48px;top:150px;bottom:120px",`<div style="padding:0 24px">${ant(l.ante,36)}${gran(l.titulo)}</div><div style="margin-top:${px(50)};padding:0 24px">${Q.map(q=>/^[.·…\s]*$/.test(q.a+q.b+q.v)?`<div class="fl" style="height:${px(58)};color:#cfcfd2">···</div>`:`<div class="fl${q.s?" s":""}" style="grid-template-columns:${col}">${an?`<b>${lim(q.a)}</b>`:""}<span>${lim(q.b)}</span><b style="font-size:${px(an>3||!an?54:46)}">${lim(q.v)}</b></div>`).join("")}</div>`)}${pie}`}
+  }
+  return"";
+}
 /* ctx: {formato, estilo (de la plantilla), marca:{id,nombre,logo,logos:[{id,url,fondo}],graficos:{id:{url,uso}}}, serie, total, url:archivo=>ruta} */
 function html(l,i,ctx){
   const [W,H]=FORMATOS[ctx.formato]||FORMATOS["4:5"], e=limpiar(mezclar(ctx.estilo||{},l.estilo||{}));
@@ -289,6 +368,7 @@ function html(l,i,ctx){
 
   if(especial(tipo)){
     const z=Math.min(1,(H-arribaSeg-abajoSeg)/1350),y=arribaSeg+(H-arribaSeg-abajoSeg-1350*z)/2;
+    if(deSM(tipo))return`<div class="lam sm" style="${est}">${tras}<div class="lienzo" style="top:${Math.round(y)}px;transform:scale(${z})">${sm(tipo,l,i,ctx,e)}</div>${frente}</div>`;
     const liso=!(l.elementos||[]).some(x=>x&&((ctx.marca&&ctx.marca.graficos)||{})[x.id]?.uso==="fondo");
     return`<div class="lam esp" style="${est}${liso&&tipo==="enfrentados"?`;background:linear-gradient(108deg,${e.acento} 50%,${e.fondo} 50.4%)`:""}">${tras}<div class="lienzo" style="top:${Math.round(y)}px;transform:scale(${z})">${fija(tipo,l,i,ctx,tit,cue)}</div>${pieHTML.replace('class="pie" style="','class="pie sombra" style="')}${logoArr}${frente}</div>`;
   }
@@ -358,5 +438,5 @@ function ajustar(nodo){
   nodo.querySelectorAll(".uno").forEach(x=>{let u=1;x.style.setProperty("--u",1);while(x.scrollWidth>x.clientWidth+1&&u>.35){u-=.03;x.style.setProperty("--u",u.toFixed(2))}});
   return peor;
 }
-raiz.Laminas={FORMATOS,FUENTES,BASE,OPC,TIPOS,NOMBRES,CSS,html,ajustar,limpiar,mezclar,urlFuentes,doble,especial,sinFoto,recortada,ROTULOS};
+raiz.Laminas={FORMATOS,FUENTES,BASE,OPC,TIPOS,NOMBRES,CSS,html,ajustar,limpiar,mezclar,urlFuentes,doble,triple,especial,deSM,sitio,sinFoto,recortada,ROTULOS};
 })(typeof window!=="undefined"?window:globalThis);

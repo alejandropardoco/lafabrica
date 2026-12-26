@@ -1,5 +1,11 @@
 # Versiones
 
+## v3.13.0 — 2026-12-26
+- SoyMotero: sus propios diseños de carrusel, aprobados por Alejandro: Noticia desde el link, Ficha técnica, Guía por pasos, Encuesta, Frase resaltada, VS, Podio, Fin de semana de carrera y Así le fue a David Alonso, cada uno en sus pilares. Reemplazan los básicos que nadie había usado; copia en `ajustes.respaldo_tipos_sm_v3122`.
+- 14 láminas nuevas en `laminas.js` (tipos `m_…`), que en el editor solo se ofrecen en SoyMotero. El podio lleva tres fotos (`foto3`), categoría y sesión.
+- Logos 2027 de SoyMotero en siete versiones; los anteriores quedan como quitados. Copia del perfil en `ajustes.respaldo_kit_sm_v3122`.
+- El obrero necesita `laminas.py` del 2026-12-26 para escribir estos diseños.
+
 ## v3.12.2 — 2026-12-26
 - SoyMotero: pilar 12, Competición, con David Alonso como protagonista. Se suma al final; los otros 11 no cambian. Copia del perfil anterior en `ajustes.respaldo_kit_sm_v3121`. El mismo pilar está en SMNCO v1.55.
 

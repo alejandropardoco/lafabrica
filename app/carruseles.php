@@ -6,7 +6,7 @@ const TIPOS_MAX = 10; // tipos por pilar (y otros 10 generales de la marca)
 const CAR_EDITABLE = ['revision', 'listo', 'publicado', 'error'];
 const PARTES_MAX = ['portada' => 1, 'interna' => 8, 'cierre' => 1]; // capturas por parte de un tipo
 const ELEM_CLASES = ['logos' => ['campo' => 'fondo', 'ops' => ['oscuro', 'claro', 'cualquiera'], 'max' => 12], 'graficos' => ['campo' => 'uso', 'ops' => ['fondo', 'marco', 'adorno'], 'max' => 40]];
-const CAR_CAMPOS = ['parte', 'tipo', 'nombre', 'guia', 'ante', 'numero', 'titulo', 'cuerpo', 'a', 'b', 'nombre_a', 'nombre_b', 'foto', 'foto2', 'buscar', 'buscar2', 'credito', 'credito2'];
+const CAR_CAMPOS = ['parte', 'tipo', 'nombre', 'guia', 'ante', 'numero', 'titulo', 'cuerpo', 'a', 'b', 'nombre_a', 'nombre_b', 'foto', 'foto2', 'foto3', 'buscar', 'buscar2', 'buscar3', 'credito', 'credito2', 'credito3'];
 
 function car_tablas(): void {
   $m = is_sqlite() ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
@@ -89,9 +89,9 @@ function laminas_limpias($ls): array {
     if (!is_array($l)) continue;
     $n = [];
     foreach (CAR_CAMPOS as $k) if (isset($l[$k]) && is_scalar($l[$k]) && (string)$l[$k] !== '') $n[$k] = mb_substr((string)$l[$k], 0, 900);
-    foreach (['foto', 'foto2'] as $k) if (isset($n[$k])) $n[$k] = basename($n[$k]);
+    foreach (['foto', 'foto2', 'foto3'] as $k) if (isset($n[$k])) $n[$k] = basename($n[$k]);
     if (!empty($l['filas']) && is_array($l['filas'])) $n['filas'] = array_map(fn($f) => [mb_substr((string)($f[0] ?? ''), 0, 80), mb_substr((string)($f[1] ?? ''), 0, 200)], array_slice(array_values(array_filter($l['filas'], 'is_array')), 0, 6));
-    foreach (['enc', 'enc2'] as $k) if (!empty($l[$k]) && is_array($l[$k])) $n[$k] = array_map('floatval', array_intersect_key($l[$k], ['x' => 1, 'y' => 1, 'z' => 1]));
+    foreach (['enc', 'enc2', 'enc3'] as $k) if (!empty($l[$k]) && is_array($l[$k])) $n[$k] = array_map('floatval', array_intersect_key($l[$k], ['x' => 1, 'y' => 1, 'z' => 1]));
     if (!empty($l['estilo']) && is_array($l['estilo'])) $n['estilo'] = $l['estilo'];
     if (!empty($l['elementos']) && is_array($l['elementos'])) foreach (array_slice(array_values(array_filter($l['elementos'], 'is_array')), 0, 12) as $e) {
       if (!preg_match('/^e[0-9a-f]{4,30}$/', (string)($e['id'] ?? ''))) continue;
@@ -311,7 +311,7 @@ function car_api(string $a): void {
         if (strlen($link) > 2000 || !filter_var(preg_replace('/[^\x21-\x7e]/', '_', $link), FILTER_VALIDATE_URL) || !str_contains((string)parse_url($link, PHP_URL_HOST), '.')) falla('Ese link no está completo. Cópialo desde la barra del navegador.');
       } elseif (!$tema) falla('Escribe el tema del carrusel');
       $id = uid('c'); $fotos = car_imagenes('fotos', dir_car($id));
-      $lam = array_map(fn($l) => array_diff_key($l, ['foto' => 1, 'foto2' => 1, 'credito' => 1, 'credito2' => 1]), laminas_limpias($p['spec']['laminas']));
+      $lam = array_map(fn($l) => array_diff_key($l, ['foto' => 1, 'foto2' => 1, 'foto3' => 1, 'credito' => 1, 'credito2' => 1, 'credito3' => 1] + (str_starts_with((string)($l['tipo'] ?? ''), 'm_') ? ['enc' => 1, 'enc2' => 1, 'enc3' => 1] : [])), laminas_limpias($p['spec']['laminas']));
       db()->prepare("INSERT INTO piezas (id, marca_id, pilar, plantilla_id, tema, link, notas, serie, formato, estilo, laminas, fotos, estado, paso, creado, actualizado) VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'cola_textos', 'En cola', ?, ?)")
         ->execute([$id, $p['marca_id'], pilar_valido(marca($p['marca_id']), $b['pilar'] ?? '') ?: (pilar_kit(marca($p['marca_id'])['kit'], $p['pilar'])['id'] ?? ''), $p['id'], $tema, $link ?: null, mb_substr(trim((string)($b['notas'] ?? '')), 0, 12000), $p['spec']['serie'] ?? '', $p['spec']['formato'], je($p['spec']['estilo'] ?: (object)[]), je($lam), je($fotos), ahora(), ahora()]);
       out(['ok' => true, 'id' => $id]);
@@ -351,7 +351,7 @@ function car_api(string $a): void {
     }
     case 'car_fotos_libres': { // cambia las fotos que vinieron del link por otras con licencia libre
       $c = $editable($id); $del = array_column(array_filter($c['fotos'] ?: [], fn($f) => !empty($f['link'])), 'archivo'); $l = $c['laminas']; $n = 0;
-      foreach ($l as &$x) foreach ([['foto', 'credito', 'enc'], ['foto2', 'credito2', 'enc2']] as [$f, $cr, $en]) if (in_array($x[$f] ?? '', $del, true)) { unset($x[$f], $x[$cr], $x[$en]); $n++; }
+      foreach ($l as &$x) foreach ([['foto', 'credito', 'enc'], ['foto2', 'credito2', 'enc2'], ['foto3', 'credito3', 'enc3']] as [$f, $cr, $en]) if (in_array($x[$f] ?? '', $del, true)) { unset($x[$f], $x[$cr], $x[$en]); $n++; }
       unset($x); if (!$n) falla('Ninguna lámina usa fotos del link');
       car_actualizar('piezas', $id, ['laminas' => $l, 'estado' => 'cola_ajuste', 'feedback' => '__fotos_libres__', 'paso' => 'En cola (fotos)', 'error' => null]); out(['ok' => true]);
     }

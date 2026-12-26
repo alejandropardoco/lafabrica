@@ -50,7 +50,7 @@ function fuentes(...n){n=n.filter(x=>L.FUENTES[x]&&!cargadas.has(x));if(!n.lengt
 document.fonts.addEventListener("loadingdone",()=>ajustarTodo(document));
 const urlCar=(id,n)=>n.startsWith("muestras/")?n:`api.php?a=car_archivo&id=${id}&n=${encodeURIComponent(n)}`;
 function ctxDe(x,marca,total){const m=marcaDe(marca);return{formato:x.formato,estilo:x.estilo||{},serie:x.serie,total,laminas:x.laminas||[],marca:{id:marca,nombre:m.nombre,logo:m.kit?.logo?logoUrl(m):"",logos:(m.kit?.logos||[]).map(e=>({id:e.id,fondo:e.fondo,quitado:e.quitado,url:elemUrl(marca,e)})),graficos:Object.fromEntries((m.kit?.graficos||[]).map(e=>[e.id,{uso:e.uso,url:elemUrl(marca,e)}]))},url:n=>urlCar(x.id,n)}}
-const conMuestra=(l,i)=>({...l,foto:l.foto||`muestras/${i%2?"b":"a"}.jpg`,foto2:l.foto2||`muestras/${i%2?"a":"b"}.jpg`});
+const conMuestra=(l,i)=>({...l,foto:l.foto||`muestras/${i%2?"b":"a"}.jpg`,foto2:l.foto2||(l.tipo==="m_lupa"?"":`muestras/${i%2?"a":"b"}.jpg`),foto3:l.foto3||`muestras/${i%2?"b":"a"}.jpg`});
 function mini(l,i,ctx,w){
   const [W,H]=L.FORMATOS[ctx.formato]||L.FORMATOS["4:5"],s=w/W,e=L.limpiar(L.mezclar(ctx.estilo,l.estilo||{}));
   fuentes("Archivo",e.fuente_titulo,e.fuente_cuerpo);
@@ -128,7 +128,7 @@ function edPintar(){
       ${E.analisis.resumen?`<p style="font-size:14px;margin:12px 0 0">${esc(E.analisis.resumen)}</p>`:""}${(E.analisis.no_se_pudo||[]).length?`<p style="font-size:14px"><b>Lo que esta versión no puede imitar:</b> ${E.analisis.no_se_pudo.map(esc).join(" · ")}</p>`:""}</div>`:""}`;
   if(E.laminas.length){edGran();edTira();ocup?$("#edPanel").remove():edPanel();edArrastre()}
 }
-const edDelLink=()=>{const d=new Set((E.fotos||[]).filter(f=>f.link).map(f=>f.archivo));return new Set(E.laminas.flatMap(l=>[l.foto,l.foto2]).filter(a=>d.has(a))).size};
+const edDelLink=()=>{const d=new Set((E.fotos||[]).filter(f=>f.link).map(f=>f.archivo));return new Set(E.laminas.flatMap(l=>[l.foto,l.foto2,l.foto3]).filter(a=>d.has(a))).size};
 const edBotRef=(k,t,mas)=>`<label class="btn sec peq">${t}<input type="file" aria-label="${t}: ${k}" accept="image/jpeg,image/png,image/webp" ${k==="interna"?"multiple":""} onchange="edRefs(this,'${k}',${mas})"></label>`;
 async function edRefs(inp,parte,mas){
   const a=[...inp.files];if(!a.length)return;if(a.length>8)return toast("Máximo 8 capturas");
@@ -172,16 +172,16 @@ const edAlcance=()=>`<div class="ctl"><span>Aplicar a</span><div class="seg"><bu
 function edPanel(){
   if(!puede(3)){$("#edPanel").innerHTML=`<h2>Copy de la publicación</h2><div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px">${esc(edCopy()||"Todavía no hay copy.")}</div><button class="btn sec peq" style="margin-top:10px" onclick="copiar(edCopy())">Copiar con créditos</button>
     ${puede(2)?`<label class="l" for="edPide">Pedir un ajuste escrito</label><textarea class="i" id="edPide" placeholder="Ej.: en la 3 usa otra foto y acorta el texto"></textarea><button class="btn" style="margin-top:8px" onclick="edPedir()">Pedir ajuste</button>`:""}`;return}
-  const l=edLam(),car=E.modo==="car",dob=L.doble(l.tipo),esp=L.especial(l.tipo),rot=L.ROTULOS[l.tipo]||{},e=edAhora();
-  const campo=k=>`<label class="l" for="ed_${k}">${k==="ante"&&l.tipo==="round"?"Nombre del round":rot[k]||TXT[k]}</label>${["cuerpo","titulo"].includes(k)?`<textarea class="i" id="ed_${k}" style="min-height:${k==="cuerpo"?84:58}px" oninput="edTxt('${k}',this.value)">${esc(l[k])}</textarea>`:`<input class="i" id="ed_${k}" value="${esc(l[k])}" oninput="edTxt('${k}',this.value)">`}`;
+  const l=edLam(),car=E.modo==="car",dob=L.doble(l.tipo),esp=L.especial(l.tipo),lug=L.sitio(l.tipo),rot=L.ROTULOS[l.tipo]||{},e=edAhora();
+  const campo=k=>`<label class="l" for="ed_${k}">${k==="ante"&&l.tipo==="round"?"Nombre del round":rot[k]||TXT[k]}</label>${(["cuerpo","titulo"].includes(k)||(l.tipo==="m_lados"&&["a","b"].includes(k)))?`<textarea class="i" id="ed_${k}" style="min-height:${k==="cuerpo"?84:58}px" oninput="edTxt('${k}',this.value)">${esc(l[k])}</textarea>`:`<input class="i" id="ed_${k}" value="${esc(l[k])}" oninput="edTxt('${k}',this.value)">`}`;
   const filas=()=>`<label class="l">${rot.filas||"Datos"}</label>${(l.filas||[]).map((f,i)=>`<div class="fila" style="flex-wrap:nowrap;margin-bottom:6px"><input class="i" style="flex:1;min-width:0" aria-label="Dato ${i+1}, nombre" value="${esc(f[0])}" oninput="edFila(${i},0,this.value)"><input class="i" style="flex:2;min-width:0" aria-label="Dato ${i+1}, valor" value="${esc(f[1])}" oninput="edFila(${i},1,this.value)"><button class="btn sec peq" aria-label="Quitar dato" onclick="edLam().filas.splice(${i},1);edCambio();edPanel()">×</button></div>`).join("")}<button class="btn sec peq" onclick="(edLam().filas=edLam().filas||[]).push(['','']);edPanel()">＋ Dato</button>`;
   const fotoCtl=(f,enc,bus,cred,t)=>{const x=l[enc]||{};return`${t?`<label class="l">${t}</label>`:""}<div class="fila"><label class="btn sec peq">Subir foto<input type="file" hidden accept="image/jpeg,image/png,image/webp" onchange="edSubir(this,'${f}')"></label>${l[f]?`<button class="btn sec peq" onclick="edQuitarFoto('${f}')">Quitar</button>`:""}</div>
     <div class="fila" style="margin-top:8px;flex-wrap:nowrap"><input class="i" style="min-width:0" id="q_${f}" aria-label="Buscar foto con licencia libre" value="${esc(l[bus]||"")}" placeholder="Ej.: Yamaha RX 115" onkeydown="if(event.key==='Enter')edBuscar('${f}')"><button class="btn peq" onclick="edBuscar('${f}')">Buscar</button></div><div id="r_${f}"></div>
     ${l[f]?`${[["x","Horizontal",0,100,1,50],["y","Vertical",0,100,1,50],["z","Zoom",1,4,.05,1]].map(([k,n,a,b,p,d])=>`<div class="ctl"><label>${n}</label><input type="range" aria-label="${n}" id="${enc}_${k}" min="${a}" max="${b}" step="${p}" value="${x[k]??d}" oninput="edEnc('${enc}','${k}',+this.value)"></div>`).join("")}${l[cred]?`<div class="sub">Crédito: ${esc(l[cred])}</div>`:""}`:""}`};
   const otras=E.fotos?.length?`<label class="l">Fotos ya cargadas</label><div class="bank" style="max-height:190px">${E.fotos.map((f,i)=>`<button type="button" aria-label="Usar foto ${i+1}" title="${esc(f.credito||f.original||"")}" onclick="edPoner(${i})"><img loading="lazy" src="${urlCar(E.id,f.archivo)}" alt="">${f.link?"Del link":""}</button>`).join("")}</div>`:"";
-  $("#edPanel").innerHTML=(car?"":sec("enf","Cómo cuenta este tipo",`<textarea class="i" aria-label="Forma de contar" style="min-height:130px" oninput="E.enfoque=this.value;edSucio()">${esc(E.enfoque)}</textarea><div class="sub" style="margin-top:6px">Tono, gancho y remate. La fábrica lo sigue en cada carrusel de este tipo.</div>`))+`<div class="fila"><h2 style="margin:0">${edTitulo()}</h2><select class="i ml" style="width:auto" aria-label="Tipo de lámina" onchange="edLam().tipo=this.value;edCambio(true);edPanel()">${Object.keys(L.TIPOS).map(t=>`<option value="${t}" ${t===l.tipo?"selected":""}>${L.NOMBRES[t]}</option>`).join("")}</select></div>
+  $("#edPanel").innerHTML=(car?"":sec("enf","Cómo cuenta este tipo",`<textarea class="i" aria-label="Forma de contar" style="min-height:130px" oninput="E.enfoque=this.value;edSucio()">${esc(E.enfoque)}</textarea><div class="sub" style="margin-top:6px">Tono, gancho y remate. La fábrica lo sigue en cada carrusel de este tipo.</div>`))+`<div class="fila"><h2 style="margin:0">${edTitulo()}</h2><select class="i ml" style="width:auto" aria-label="Tipo de lámina" onchange="edLam().tipo=this.value;edCambio(true);edPanel()">${Object.keys(L.TIPOS).filter(t=>t===l.tipo||!L.deSM(t)||E.marca==="soymotero").map(t=>`<option value="${t}" ${t===l.tipo?"selected":""}>${L.NOMBRES[t]}</option>`).join("")}</select></div>
     ${sec("txt","Texto",L.TIPOS[l.tipo].map(k=>k==="filas"?filas():campo(k)).join("")+(car?"":`<label class="l" for="edGuia">Qué debe decir esta lámina (guía para la fábrica)</label><textarea class="i" id="edGuia" style="min-height:58px" oninput="edLam().guia=this.value;edSucio()">${esc(l.guia)}</textarea>`))}
-    ${car&&!L.sinFoto(l.tipo)?sec("foto","Foto",(L.recortada(l.tipo)||(!esp&&e.foto.modo==="recorte")?`<div class="sub">El fondo se quita solo al sacar la versión final. Si subes un PNG ya recortado, se usa tal cual.</div>`:"")+fotoCtl("foto","enc","buscar","credito",dob?(esp?"Foto de la izquierda":"Foto de arriba"):"")+(dob?fotoCtl("foto2","enc2","buscar2","credito2",esp?"Foto de la derecha":"Foto de abajo"):"")+otras):""}
+    ${car&&!L.sinFoto(l.tipo)?sec("foto","Foto",(L.recortada(l.tipo)||(!esp&&e.foto.modo==="recorte")?`<div class="sub">El fondo se quita solo al sacar la versión final. Si subes un PNG ya recortado, se usa tal cual.</div>`:"")+fotoCtl("foto","enc","buscar","credito",dob?lug[0]:"")+(dob?fotoCtl("foto2","enc2","buscar2","credito2",lug[1]):"")+(L.triple(l.tipo)?fotoCtl("foto3","enc3","buscar3","credito3",lug[2]):"")+otras):""}
     ${sec("dis","Diseño",`${edAlcance()}
       ${cR("titulo.tam","Tamaño del título",28,200,2)}${cR("cuerpo.tam","Tamaño del texto",20,64,1)}${["numero","veredicto"].includes(l.tipo)?cR("cifra.tam","Tamaño de la cifra",60,420,4):""}
       ${dob||esp?"":cS("bloque.pos","Texto",[["arriba","Arriba"],["centro","Centro"],["abajo","Abajo"]])+cS("bloque.alinea","Alineación",[["izq","Izquierda"],["centro","Centrada"]])+cS("bloque.caja","Caja del texto",[["ninguna","Sin caja"],["fondo","Oscura"],["clara","Blanca"],["acento","Acento"]])+cS("foto.modo","Foto",[["fondo","Completa"],["arriba","Arriba"],["abajo","Abajo"],["tarjeta","Enmarcada arriba"],["tarjeta_abajo","Enmarcada abajo"],["recorte","Sin fondo"],["ninguna","Sin foto"]])}
@@ -199,14 +199,14 @@ function edPanel(){
 function edTxt(k,v){edLam()[k]=v;edCambio()}
 function edFila(i,j,v){edLam().filas[i][j]=v;edCambio()}
 function edEnc(enc,k,v){const l=edLam();l[enc]={x:50,y:50,z:1,...l[enc],[k]:v};edCambio()}
-const edCopy=()=>{const c=[...new Set(E.laminas.flatMap(l=>[l.foto&&l.credito,l.foto2&&l.credito2]).filter(Boolean))];return E.copy+(c.length?"\n\nFotos:\n"+c.map(x=>"- "+x).join("\n"):"")};
+const edCopy=()=>{const c=[...new Set(E.laminas.flatMap(l=>[l.foto&&l.credito,l.foto2&&l.credito2,l.foto3&&l.credito3]).filter(Boolean))];return E.copy+(c.length?"\n\nFotos:\n"+c.map(x=>"- "+x).join("\n"):"")};
 function edMover(d){const j=E.i+d;if(j<0||j>=E.laminas.length)return;if(edFijo()&&(edParte()!=="interna"||edParte(j)!=="interna"))return toast("La portada y el cierre no cambian de puesto");[E.laminas[E.i],E.laminas[j]]=[E.laminas[j],E.laminas[E.i]];E.i=j;edCambio(true);edPanel()}
 const edFijo=()=>E.modo==="plant"&&E.partes;
 function edDuplicarLam(){if(edFijo()&&edParte()!=="interna")return toast("Solo se duplican las internas");if(edFijo()&&edInternas().length>=8)return toast("Máximo 8 diseños de internas");if(E.laminas.length>=20)return toast("Máximo 20 láminas");{const c=JSON.parse(JSON.stringify(edLam()));if(c.parte)c.parte="interna";E.laminas.splice(E.i+1,0,c)}E.i++;edCambio(true);edPanel()}
 function edQuitarLam(){if(edFijo()&&(edParte()==="portada"||(edParte()==="interna"&&edInternas().length<2)))return toast("Un tipo necesita portada y al menos una interna");if(E.laminas.length<2)return toast("Debe quedar al menos una");if(!confirm("¿Quitar esta lámina?"))return;E.laminas.splice(E.i,1);E.i=Math.min(E.i,E.laminas.length-1);edCambio(true);edPanel()}
 
 /* fotos */
-const EN={foto:["enc","credito","buscar"],foto2:["enc2","credito2","buscar2"]};
+const EN={foto:["enc","credito","buscar"],foto2:["enc2","credito2","buscar2"],foto3:["enc3","credito3","buscar3"]};
 function edAsignar(f,archivo,credito,l=edLam()){const [enc,cred]=EN[f];l[f]=archivo;delete l[enc];if(credito)l[cred]=credito;else delete l[cred];edCambio(true);edPanel()}
 function edQuitarFoto(f){const l=edLam();EN[f].concat(f).forEach(k=>delete l[k]);edCambio(true);edPanel()}
 async function edSubir(inp,f){const a=inp.files[0];if(!a)return;const x=E,l=edLam(),d=new FormData();d.append("id",E.id);d.append("foto",a);toast("Subiendo…");await edGuardar();const r=await api("car_foto",d);if(E!==x)return;E.fotos.push({archivo:r.archivo,original:a.name});edAsignar(f,r.archivo,"",l)}
@@ -214,15 +214,15 @@ async function edBuscar(f){const q=$("#q_"+f).value.trim(),c=$("#r_"+f);if(!q)re
   try{carFotos=(await api("car_buscar",{q})).fotos}catch(e){c.innerHTML="";return}
   c.innerHTML=carFotos.length?`<div class="bank">${carFotos.map((x,i)=>`<button type="button" onclick="edUsar(${i},'${f}')" title="${esc(x.credito)}"><img loading="lazy" src="${esc(x.mini)}" alt="${esc(x.titulo.replace(/^File:/,""))}" onerror="this.style.display='none'">${esc(x.medidas)}</button>`).join("")}</div>`:`<div class="sub" style="padding:10px 0">No hay fotos libres con ese nombre. Prueba en inglés o con menos palabras.</div>`}
 async function edUsar(i,f){const x=carFotos[i],ed=E,l=edLam();toast("Trayendo la foto…");await edGuardar();const r=await api("car_usar_foto",{id:E.id,ref:x.ref});if(E!==ed)return;E.fotos.push({archivo:r.archivo,original:x.titulo,credito:x.credito});edAsignar(f,r.archivo,x.credito,l)}
-function edPoner(i){const f=E.fotos[i],l=edLam();let c=f.credito;E.laminas.forEach(x=>{if(x.foto===f.archivo)c=c||x.credito;if(x.foto2===f.archivo)c=c||x.credito2});
-  edAsignar(L.doble(l.tipo)&&l.foto&&!l.foto2?"foto2":"foto",f.archivo,c)}
+function edPoner(i){const f=E.fotos[i],l=edLam();let c=f.credito;E.laminas.forEach(x=>{if(x.foto===f.archivo)c=c||x.credito;if(x.foto2===f.archivo)c=c||x.credito2;if(x.foto3===f.archivo)c=c||x.credito3});
+  edAsignar(L.doble(l.tipo)&&l.foto&&!l.foto2?"foto2":L.triple(l.tipo)&&l.foto&&!l.foto3?"foto3":"foto",f.archivo,c)}
 function edArrastre(){
   const g=$("#edGran");if(!puede(3)||OCUPADO.includes(E.estado))return;let p=null;
   g.onpointerdown=e=>{const l=edLam(),r=g.firstElementChild.getBoundingClientRect();
     const k=e.target.closest?.("[data-el]")?.dataset.el;
     if(k!==undefined){const o=l.elementos[k];if(elSel!==+k){elSel=+k;edPanel()}p={el:o,x:e.clientX,y:e.clientY,i:{x:o.x??50,y:o.y??50},w:r.width,h:r.height};g.setPointerCapture(e.pointerId);g.classList.add("mov");return}
     if(E.modo!=="car")return;
-    const f=L.doble(l.tipo)&&(L.especial(l.tipo)?e.clientX>r.left+r.width/2:e.clientY>r.top+r.height/2)?"foto2":"foto";if(!l[f])return;
+    const py=(e.clientY-r.top)/r.height,px=(e.clientX-r.left)/r.width,f=l.tipo==="m_podio"?(py<.33?"foto":py<.67?"foto2":"foto3"):l.tipo==="m_lupa"?(px<.36&&py<.29?"foto2":"foto"):L.doble(l.tipo)&&(L.especial(l.tipo)&&l.tipo!=="m_duelo"?e.clientX>r.left+r.width/2:e.clientY>r.top+r.height/2)?"foto2":"foto";if(!l[f])return;
     p={x:e.clientX,y:e.clientY,enc:EN[f][0],i:{x:50,y:50,z:1,...l[EN[f][0]]},w:r.width,h:r.height};g.setPointerCapture(e.pointerId);g.classList.add("mov")};
   g.onpointermove=e=>{if(!p)return;if(p.el){const v=(a,d)=>Math.round(Math.min(120,Math.max(-20,a+d*100))*10)/10;p.el.x=v(p.i.x,(e.clientX-p.x)/p.w);p.el.y=v(p.i.y,(e.clientY-p.y)/p.h);return edCambio()}const v=(a,d)=>Math.round(Math.min(100,Math.max(0,a-d*130))*10)/10,l=edLam();l[p.enc]={x:v(p.i.x,(e.clientX-p.x)/p.w),y:v(p.i.y,(e.clientY-p.y)/p.h),z:p.i.z};
     ["x","y"].forEach(k=>{const s=$(`#${p.enc}_${k}`);if(s)s.value=l[p.enc][k]});edCambio()};
@@ -234,7 +234,7 @@ async function edIrA(a,d,estado,msg){await edGuardar();await api(a,{id:E.id,...d
 async function edLibres(){if(confirm("¿Cambiar todas las fotos del link? Las del link quedan guardadas por si quieres volver a ponerlas."))await edIrA("car_fotos_libres",{},"cola_ajuste","Buscando fotos libres")}
 async function edPedir(){const t=$("#edPide").value.trim();if(!t)return toast("Escribe qué hay que cambiar");await edIrA(E.modo==="car"?"car_pedir":"plant_pedir",{feedback:t},E.modo==="car"?"cola_ajuste":"pendiente","Ajuste en cola")}
 async function edFinal(){
-  const sin=E.laminas.map((l,i)=>{const m=L.limpiar(L.mezclar(E.estilo,l.estilo||{})).foto.modo;return (L.sinFoto(l.tipo)?false:L.doble(l.tipo)?!l.foto||!l.foto2:m!=="ninguna"&&!l.foto)?i+1:0}).filter(Boolean);
+  const sin=E.laminas.map((l,i)=>{const m=L.limpiar(L.mezclar(E.estilo,l.estilo||{})).foto.modo;return (L.sinFoto(l.tipo)?false:l.tipo==="m_lupa"?!l.foto:L.doble(l.tipo)?!l.foto||!l.foto2||(L.triple(l.tipo)&&!l.foto3):m!=="ninguna"&&!l.foto)?i+1:0}).filter(Boolean);
   if(sin.length){edIr(sin[0]-1);return toast(`Falta la foto en la lámina ${sin.join(", ")}`)}
   await edIrA("car_final",{},"cola_final","Generando la versión final")}
 async function edReintentar(){const a=E.modo==="car";await api(a?"car_reintentar":"plant_reintentar",{id:E.id});D=await api("estado");if(a)await abrirCar(E.id);else abrirPlant(E.id)}

@@ -347,6 +347,39 @@ function perfiles_sm_competicion(): void {
   $p['formatos']['carrusel']['notas'] = 'Antes de la carrera, horarios. Al terminar, podio y «Así le fue a David».';
   $k['pilares'][] = $p; db()->prepare("UPDATE marcas SET kit = ? WHERE id = 'soymotero'")->execute([je($k)]);
 }
+/** Los diseños de carrusel de SoyMotero que aprobó Alejandro el 2026-12-26 y los logos de 2027. Se corre una vez.
+ *  Los tipos básicos que nadie usó ni tocó se retiran, con copia en ajustes.respaldo_tipos_sm_v3122; los logos anteriores quedan como quitados. */
+function perfiles_sm_formatos(): void {
+  if (ajuste('formatos_sm') === 1) return;
+  $m = 'soymotero'; $D = RAIZ . "/semillas/$m"; $S = json_decode((string)@file_get_contents("$D/formatos.json"), true); if (!$S) return;
+  $st = db()->prepare("SELECT kit FROM marcas WHERE id = ?"); $st->execute([$m]); $f = $st->fetch();
+  ajuste_set('formatos_sm', 1); if (!$f) return; // primero la marca: dos visitas a la vez no pueden cargarlo dos veces
+  $k = json_decode($f['kit'], true) ?: []; if (!ajuste('respaldo_kit_sm_v3122')) ajuste_set('respaldo_kit_sm_v3122', $k);
+  $nuevos = [];
+  foreach ([['completo-oscuro', 'Completo 2027 para fondo oscuro', 'oscuro'], ['completo-claro', 'Completo 2027 para fondo claro', 'claro'], ['completo-amarillo', 'Completo 2027 para fondo amarillo', 'claro'], ['simbolo-oscuro', 'Símbolo 2027 amarillo', 'oscuro'],
+    ['circulo-gris', 'Símbolo 2027 en círculo gris', 'claro'], ['circulo-amarillo', 'Símbolo 2027 en círculo amarillo', 'oscuro'], ['circulo-blanco', 'Símbolo 2027 en círculo blanco', 'oscuro']] as [$a, $n, $fondo]) {
+    $o = "$D/logos27/$a.png"; $id = uid('e'); if (!is_file($o) || !copy($o, dir_marca($m) . "/$id.png")) continue;
+    [$w, $h] = getimagesize($o); $nuevos[] = ['id' => $id, 'archivo' => "$id.png", 'nombre' => $n, 'fondo' => $fondo, 'w' => $w, 'h' => $h, 'alfa' => true];
+  }
+  if (count($nuevos) === 7) {
+    foreach ($k['logos'] ?? [] as $i => $l) if (in_array($l['nombre'] ?? '', ['Completo claro', 'Completo oscuro', 'Símbolo amarillo', 'Símbolo en círculo gris'], true)) $k['logos'][$i]['quitado'] = true;
+    $k['logos'] = [...$nuevos, ...($k['logos'] ?? [])];
+    db()->prepare("UPDATE marcas SET kit = ? WHERE id = ?")->execute([je($k), $m]);
+  }
+  $st = db()->prepare("SELECT * FROM plantillas WHERE marca_id = ? AND nota = 'Tipo básico para arrancar' AND version = 1 AND creado = actualizado AND id NOT IN (SELECT plantilla_id FROM piezas WHERE plantilla_id IS NOT NULL)");
+  $st->execute([$m]); $viejos = $st->fetchAll();
+  if ($viejos) { ajuste_set('respaldo_tipos_sm_v3122', $viejos); foreach ($viejos as $v) db()->prepare("DELETE FROM plantillas WHERE id = ?")->execute([$v['id']]); }
+  foreach ($S['tipos'] as $i => $t) {
+    $id = uid('t'); $dir = dir_car($id); $sp = $t['spec']; $fotos = [];
+    foreach ($sp['laminas'] as &$l) foreach (['foto', 'foto2', 'foto3'] as $c) if (!empty($l[$c])) {
+      $b = $l[$c]; if (!isset($fotos[$b])) { $n = uid('f') . '.webp'; $fotos[$b] = @copy("$D/fotos/$b.webp", "$dir/$n") ? $n : ''; }
+      if ($fotos[$b]) $l[$c] = $fotos[$b]; else unset($l[$c]);
+    } unset($l);
+    $cuando = date('Y-m-d H:i:s', strtotime(ahora()) - $i); // el primero queda de primero
+    db()->prepare("INSERT INTO plantillas (id, marca_id, pilar, nombre, nota, estado, spec, refs, creado, actualizado) VALUES (?,?,?,?,?, 'aprobada', ?, '[]', ?, ?)")
+      ->execute([$id, $m, $t['pilar'], $t['nombre'], $t['nota'], je(spec_limpia($sp)), $cuando, $cuando]);
+  }
+}
 /** Lo que se guarda en videos.montaje: vacío es el narrado de siempre. Sin elección, el primero del pilar. */
 function montaje_de(array $marca, string $pilar, $pedido = null): string {
   $m = in_array($pedido, MONTAJES, true) ? $pedido : (string)(pilar_kit($marca['kit'], $pilar)['formatos']['reel']['montajes'][0] ?? '');

@@ -1,0 +1,1892 @@
+{
+ "tipos": [
+  {
+   "pilar": "lo-nuevo",
+   "nombre": "Noticia desde el link",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Es una noticia contada para el celular: quien pasa las láminas queda enterado sin abrir el artículo, y quien quiera más va a la nota.\nTITULAR DE PORTADA, medio clickbait: máximo 8 palabras. Abre una pregunta con lo más raro, lo más fuerte o lo que toca el bolsillo, y se guarda la respuesta para adentro. Reglas para que no sea engaño: lo que promete se responde en las láminas; un rumor se dice como rumor; nada de «no vas a creer», «impactante» ni «esto pasó»; no repite el título del artículo.\nTitulares buenos: «Le quitaron el motor al scooter estrella», «Hero registró una moto que nadie esperaba», «Tu próxima multa puede costar el doble».\nRESUMEN: una idea por lámina, máximo 25 palabras de cuerpo, frases cortas y con el dato exacto. Primero lo que pasó, luego el número que manda, luego qué cambia para el motero en Colombia y al final lo que todavía no se sabe.\nLa marca informa: no opina a favor ni en contra.",
+    "laminas": [
+     {
+      "tipo": "m_portada",
+      "nombre": "Portada",
+      "guia": "El titular medio clickbait. titulo: máximo 8 palabras, sin punto final. cuerpo: una promesa de máximo 10 palabras.",
+      "titulo": "Yamaha le cambió el corazón al NMAX",
+      "cuerpo": "Y ya no pide gasolina.",
+      "foto": "nmax5",
+      "enc": {
+       "x": 52,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_texto",
+      "nombre": "Qué pasó",
+      "guia": "La noticia en una frase. ante: 1 a 3 palabras. titulo: 2 a 5 palabras. cuerpo: máximo 25 palabras.",
+      "ante": "Qué pasó",
+      "titulo": "Ahora es eléctrico",
+      "cuerpo": "Yamaha presentó el NMAX E 2027: 100 % eléctrico, con *10 hp y 33,3 Nm* de torque.",
+      "foto": "nmax2",
+      "enc": {
+       "x": 62,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_numero",
+      "nombre": "El dato",
+      "guia": "La cifra que manda, con su unidad separada por un espacio (máximo 9 caracteres). Sin titulo. cuerpo: qué mide y qué hay que saber, máximo 25 palabras.",
+      "numero": "104 km",
+      "cuerpo": "*De autonomía máxima.* La cifra real depende de tu manejo, tu peso y la topografía.",
+      "foto": "nmax1",
+      "enc": {
+       "x": 45,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_texto",
+      "nombre": "Qué cambia para ti",
+      "guia": "Qué significa para el motero en Colombia, solo con lo que dice la nota. cuerpo: máximo 25 palabras.",
+      "ante": "Para ti",
+      "titulo": "Se carga en casa",
+      "cuerpo": "Va a un tomacorriente doméstico y pasa *de 0 a 100 % en unas cinco horas y media.*",
+      "foto": "nmax3",
+      "enc": {
+       "x": 40,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_texto",
+      "nombre": "Lo que falta por saber",
+      "guia": "Precio, fecha o llegada a Colombia sin confirmar. Si todo está confirmado, el dato que nadie mira.",
+      "ante": "Ojo",
+      "titulo": "Lo que falta",
+      "cuerpo": "Todavía no hay *precio ni fecha de llegada* confirmados para Colombia.",
+      "foto": "nmax4",
+      "enc": {
+       "x": 56,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_cierre",
+      "nombre": "Cierre",
+      "guia": "titulo: una pregunta que se responda en una palabra o con dos opciones, máximo 6 palabras. cuerpo: qué hacer, máximo 10 palabras. Termina con: Nota completa en soymotero.net/co",
+      "titulo": "¿Te pasarías al NMAX eléctrico?",
+      "cuerpo": "Comenta sí o no. Nota completa en soymotero.net/co",
+      "foto": "nmax2",
+      "enc": {
+       "x": 66,
+       "y": 50,
+       "z": 1.15
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pilar": "mundo-electrico",
+   "nombre": "Noticia desde el link",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Es una noticia contada para el celular: quien pasa las láminas queda enterado sin abrir el artículo, y quien quiera más va a la nota.\nTITULAR DE PORTADA, medio clickbait: máximo 8 palabras. Abre una pregunta con lo más raro, lo más fuerte o lo que toca el bolsillo, y se guarda la respuesta para adentro. Reglas para que no sea engaño: lo que promete se responde en las láminas; un rumor se dice como rumor; nada de «no vas a creer», «impactante» ni «esto pasó»; no repite el título del artículo.\nTitulares buenos: «Le quitaron el motor al scooter estrella», «Hero registró una moto que nadie esperaba», «Tu próxima multa puede costar el doble».\nRESUMEN: una idea por lámina, máximo 25 palabras de cuerpo, frases cortas y con el dato exacto. Primero lo que pasó, luego el número que manda, luego qué cambia para el motero en Colombia y al final lo que todavía no se sabe.\nLa marca informa: no opina a favor ni en contra.",
+    "laminas": [
+     {
+      "tipo": "m_portada",
+      "nombre": "Portada",
+      "guia": "El titular medio clickbait. titulo: máximo 8 palabras, sin punto final. cuerpo: una promesa de máximo 10 palabras.",
+      "titulo": "Yamaha le cambió el corazón al NMAX",
+      "cuerpo": "Y ya no pide gasolina.",
+      "foto": "nmax5",
+      "enc": {
+       "x": 52,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_texto",
+      "nombre": "Qué pasó",
+      "guia": "La noticia en una frase. ante: 1 a 3 palabras. titulo: 2 a 5 palabras. cuerpo: máximo 25 palabras.",
+      "ante": "Qué pasó",
+      "titulo": "Ahora es eléctrico",
+      "cuerpo": "Yamaha presentó el NMAX E 2027: 100 % eléctrico, con *10 hp y 33,3 Nm* de torque.",
+      "foto": "nmax2",
+      "enc": {
+       "x": 62,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_numero",
+      "nombre": "El dato",
+      "guia": "La cifra que manda, con su unidad separada por un espacio (máximo 9 caracteres). Sin titulo. cuerpo: qué mide y qué hay que saber, máximo 25 palabras.",
+      "numero": "104 km",
+      "cuerpo": "*De autonomía máxima.* La cifra real depende de tu manejo, tu peso y la topografía.",
+      "foto": "nmax1",
+      "enc": {
+       "x": 45,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_texto",
+      "nombre": "Qué cambia para ti",
+      "guia": "Qué significa para el motero en Colombia, solo con lo que dice la nota. cuerpo: máximo 25 palabras.",
+      "ante": "Para ti",
+      "titulo": "Se carga en casa",
+      "cuerpo": "Va a un tomacorriente doméstico y pasa *de 0 a 100 % en unas cinco horas y media.*",
+      "foto": "nmax3",
+      "enc": {
+       "x": 40,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_texto",
+      "nombre": "Lo que falta por saber",
+      "guia": "Precio, fecha o llegada a Colombia sin confirmar. Si todo está confirmado, el dato que nadie mira.",
+      "ante": "Ojo",
+      "titulo": "Lo que falta",
+      "cuerpo": "Todavía no hay *precio ni fecha de llegada* confirmados para Colombia.",
+      "foto": "nmax4",
+      "enc": {
+       "x": 56,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_cierre",
+      "nombre": "Cierre",
+      "guia": "titulo: una pregunta que se responda en una palabra o con dos opciones, máximo 6 palabras. cuerpo: qué hacer, máximo 10 palabras. Termina con: Nota completa en soymotero.net/co",
+      "titulo": "¿Te pasarías al NMAX eléctrico?",
+      "cuerpo": "Comenta sí o no. Nota completa en soymotero.net/co",
+      "foto": "nmax2",
+      "enc": {
+       "x": 66,
+       "y": 50,
+       "z": 1.15
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pilar": "lo-nuevo",
+   "nombre": "Ficha técnica",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Presenta una moto con tres datos y ya. La portada dice qué es y qué promete. Después van cilindraje, potencia y precio; luego lo que la hace distinta de verdad, con la foto de esa parte; y al final se pregunta si la comprarían. Potencia en hp y cilindraje en cc. Precio de lista en Colombia solo si está confirmado; si no, «Por confirmar».",
+    "laminas": [
+     {
+      "tipo": "m_lupa",
+      "nombre": "Portada con detalle",
+      "guia": "La moto y lo que se va a contar. titulo: máximo 8 palabras, sin punto final. cuerpo: una promesa de máximo 10 palabras. En el círculo va un detalle: farola, tablero o llanta (buscar2).",
+      "titulo": "Himalayan 450: esto trae y esto vale",
+      "cuerpo": "Royal Enfield, en tres datos.",
+      "foto": "himalayan",
+      "enc": {
+       "x": 52,
+       "y": 50,
+       "z": 1
+      },
+      "foto2": "himalayan-detalle",
+      "enc2": {
+       "x": 50,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_ficha",
+      "nombre": "En números",
+      "guia": "titulo: 2 palabras. filas: 2 a 4 datos con su unidad, los que de verdad mandan. a: «Precio desde» o «Precio de lista». b: el precio en Colombia o «Por confirmar».",
+      "titulo": "En números",
+      "filas": [
+       [
+        "Cilindraje",
+        "451,65 cc"
+       ],
+       [
+        "Potencia",
+        "40 hp"
+       ]
+      ],
+      "a": "Precio desde",
+      "b": "$25.990.000",
+      "foto": "himalayan",
+      "enc": {
+       "x": 55,
+       "y": 60,
+       "z": 1.25
+      }
+     },
+     {
+      "tipo": "m_texto",
+      "nombre": "Lo distinto",
+      "guia": "Lo que la separa de las demás. titulo: 2 a 4 palabras. cuerpo: máximo 18 palabras. Foto de esa parte de la moto.",
+      "titulo": "Lo distinto",
+      "cuerpo": "Suspensiones de largo recorrido, pensadas para *montaña y caminos rurales.*",
+      "foto": "himalayan",
+      "enc": {
+       "x": 57,
+       "y": 55,
+       "z": 2.1
+      }
+     },
+     {
+      "tipo": "m_cierre",
+      "nombre": "Cierre",
+      "guia": "titulo: una pregunta que se responda en una palabra o con dos opciones, máximo 6 palabras. cuerpo: qué hacer, máximo 10 palabras.",
+      "titulo": "¿Te la comprarías?",
+      "cuerpo": "Dinos sí o no, y por qué.",
+      "foto": "himalayan",
+      "enc": {
+       "x": 40,
+       "y": 55,
+       "z": 1.1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pilar": "la-prueba",
+   "nombre": "Ficha técnica",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Presenta una moto con tres datos y ya. La portada dice qué es y qué promete. Después van cilindraje, potencia y precio; luego lo que la hace distinta de verdad, con la foto de esa parte; y al final se pregunta si la comprarían. Potencia en hp y cilindraje en cc. Precio de lista en Colombia solo si está confirmado; si no, «Por confirmar».",
+    "laminas": [
+     {
+      "tipo": "m_lupa",
+      "nombre": "Portada con detalle",
+      "guia": "La moto y lo que se va a contar. titulo: máximo 8 palabras, sin punto final. cuerpo: una promesa de máximo 10 palabras. En el círculo va un detalle: farola, tablero o llanta (buscar2).",
+      "titulo": "Himalayan 450: esto trae y esto vale",
+      "cuerpo": "Royal Enfield, en tres datos.",
+      "foto": "himalayan",
+      "enc": {
+       "x": 52,
+       "y": 50,
+       "z": 1
+      },
+      "foto2": "himalayan-detalle",
+      "enc2": {
+       "x": 50,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_ficha",
+      "nombre": "En números",
+      "guia": "titulo: 2 palabras. filas: 2 a 4 datos con su unidad, los que de verdad mandan. a: «Precio desde» o «Precio de lista». b: el precio en Colombia o «Por confirmar».",
+      "titulo": "En números",
+      "filas": [
+       [
+        "Cilindraje",
+        "451,65 cc"
+       ],
+       [
+        "Potencia",
+        "40 hp"
+       ]
+      ],
+      "a": "Precio desde",
+      "b": "$25.990.000",
+      "foto": "himalayan",
+      "enc": {
+       "x": 55,
+       "y": 60,
+       "z": 1.25
+      }
+     },
+     {
+      "tipo": "m_texto",
+      "nombre": "Lo distinto",
+      "guia": "Lo que la separa de las demás. titulo: 2 a 4 palabras. cuerpo: máximo 18 palabras. Foto de esa parte de la moto.",
+      "titulo": "Lo distinto",
+      "cuerpo": "Suspensiones de largo recorrido, pensadas para *montaña y caminos rurales.*",
+      "foto": "himalayan",
+      "enc": {
+       "x": 57,
+       "y": 55,
+       "z": 2.1
+      }
+     },
+     {
+      "tipo": "m_cierre",
+      "nombre": "Cierre",
+      "guia": "titulo: una pregunta que se responda en una palabra o con dos opciones, máximo 6 palabras. cuerpo: qué hacer, máximo 10 palabras.",
+      "titulo": "¿Te la comprarías?",
+      "cuerpo": "Dinos sí o no, y por qué.",
+      "foto": "himalayan",
+      "enc": {
+       "x": 40,
+       "y": 55,
+       "z": 1.1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pilar": "cual-me-compro",
+   "nombre": "Guía por pasos",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Ayuda a decidir como lo haría un amigo que sabe. La portada habla de la persona y su necesidad, no del producto. Cada lámina es un paso y la franja de arriba muestra en cuál va: los nombres de los pasos son los mismos en todas y solo cambia el que lleva los asteriscos. Se cierra pidiendo que se lo manden a quien le sirve. Sirve para una moto o para un accesorio: si es un accesorio, el segundo paso se llama «Producto». Nada de llamar mala a la otra opción.",
+    "laminas": [
+     {
+      "tipo": "m_portada",
+      "nombre": "Portada",
+      "guia": "La necesidad de la persona. titulo: máximo 8 palabras, sin punto final. cuerpo: una promesa de máximo 10 palabras.",
+      "titulo": "Quieres viajar y no gastar de más",
+      "cuerpo": "Hay una moto para ti.",
+      "foto": "viaje1",
+      "enc": {
+       "x": 46,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "Para quién",
+      "guia": "ante: los pasos «Perfil, Moto, Por qué, Precio» con el actual entre asteriscos. Cómo es la persona: qué recorre y qué cuida. titulo: 2 a 4 palabras. cuerpo: máximo 20 palabras.",
+      "titulo": "¿Eres tú?",
+      "cuerpo": "Ciudad entre semana. *Carretera y destapado* el fin de semana. Y un presupuesto que cuidar.",
+      "foto": "viaje2",
+      "enc": {
+       "x": 70,
+       "y": 60,
+       "z": 1
+      },
+      "ante": "*Perfil*, Moto, Por qué, Precio"
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "La recomendada",
+      "guia": "ante: los pasos «Perfil, Moto, Por qué, Precio» con el actual entre asteriscos. titulo: marca y modelo. cuerpo: por qué encaja, máximo 18 palabras. Si es un accesorio, el paso se llama Producto en vez de Moto en todas las láminas.",
+      "titulo": "AKT TT200 Rally",
+      "cuerpo": "Una sola moto para el trabajo del lunes y el paseo del domingo.",
+      "foto": "tt200",
+      "enc": {
+       "x": 55,
+       "y": 40,
+       "z": 1
+      },
+      "ante": "Perfil, *Moto*, Por qué, Precio"
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "Las razones",
+      "guia": "ante: los pasos «Perfil, Moto, Por qué, Precio» con el actual entre asteriscos. titulo: 2 palabras. cuerpo: 2 o 3 renglones que empiezan con «- », máximo 9 palabras cada uno, con datos confirmados.",
+      "titulo": "Dos razones",
+      "cuerpo": "- Llantas de enduro para el destapado\n- Exploradoras LED para ver y que te vean",
+      "foto": "tt200",
+      "enc": {
+       "x": 60,
+       "y": 62,
+       "z": 1.9
+      },
+      "ante": "Perfil, Moto, *Por qué*, Precio"
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "El precio",
+      "guia": "ante: los pasos «Perfil, Moto, Por qué, Precio» con el actual entre asteriscos. a: los datos clave cortos. b: el precio en Colombia o «Por confirmar». Sin titulo. cuerpo: pide que se lo manden a alguien, máximo 16 palabras.",
+      "a": "197 cc · 16,5 hp",
+      "b": "$10.390.000",
+      "cuerpo": "¿Conoces a alguien así? *Mándaselo antes de que compre.*",
+      "foto": "viaje3",
+      "enc": {
+       "x": 60,
+       "y": 70,
+       "z": 1
+      },
+      "ante": "Perfil, Moto, Por qué, *Precio*"
+     }
+    ]
+   }
+  },
+  {
+   "pilar": "mundo-electrico",
+   "nombre": "Guía por pasos",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Ayuda a decidir como lo haría un amigo que sabe. La portada habla de la persona y su necesidad, no del producto. Cada lámina es un paso y la franja de arriba muestra en cuál va: los nombres de los pasos son los mismos en todas y solo cambia el que lleva los asteriscos. Se cierra pidiendo que se lo manden a quien le sirve. Sirve para una moto o para un accesorio: si es un accesorio, el segundo paso se llama «Producto». Nada de llamar mala a la otra opción.",
+    "laminas": [
+     {
+      "tipo": "m_portada",
+      "nombre": "Portada",
+      "guia": "La duda que tiene todo el mundo. titulo: máximo 8 palabras, sin punto final. cuerpo: una promesa de máximo 10 palabras.",
+      "titulo": "¿Te sirve una moto eléctrica?",
+      "cuerpo": "Cuatro cosas para saberlo.",
+      "foto": "nmax5",
+      "enc": {
+       "x": 52,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "El uso",
+      "guia": "ante: los pasos «Uso, Carga, Costo, Ojo» con el actual entre asteriscos. Para qué recorridos sirve. titulo: 2 a 4 palabras. cuerpo: máximo 20 palabras.",
+      "titulo": "Tu recorrido",
+      "cuerpo": "Suma los kilómetros de un día normal y *compáralos con la autonomía.*",
+      "foto": "nmax2",
+      "enc": {
+       "x": 62,
+       "y": 50,
+       "z": 1
+      },
+      "ante": "*Uso*, Carga, Costo, Ojo"
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "La carga",
+      "guia": "ante: los pasos «Uso, Carga, Costo, Ojo» con el actual entre asteriscos. Dónde y cuánto demora, con dato confirmado.",
+      "titulo": "El enchufe",
+      "cuerpo": "Mira si tienes dónde cargarla *en la casa o en el trabajo.*",
+      "foto": "nmax3",
+      "enc": {
+       "x": 40,
+       "y": 50,
+       "z": 1
+      },
+      "ante": "Uso, *Carga*, Costo, Ojo"
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "El costo",
+      "guia": "ante: los pasos «Uso, Carga, Costo, Ojo» con el actual entre asteriscos. a y b: solo si hay un precio confirmado; si no, déjalos vacíos. cuerpo: máximo 20 palabras.",
+      "titulo": "Lo que pagas",
+      "cuerpo": "Compra, matrícula, SOAT y energía. *Haz la cuenta completa.*",
+      "foto": "nmax1",
+      "enc": {
+       "x": 45,
+       "y": 50,
+       "z": 1
+      },
+      "ante": "Uso, Carga, *Costo*, Ojo"
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "El ojo",
+      "guia": "ante: los pasos «Uso, Carga, Costo, Ojo» con el actual entre asteriscos. Lo que casi nadie pregunta, y pedir que se lo manden a alguien.",
+      "titulo": "Antes de firmar",
+      "cuerpo": "Pregunta por la garantía de la batería. *Mándaselo a quien esté por comprar.*",
+      "foto": "nmax4",
+      "enc": {
+       "x": 56,
+       "y": 50,
+       "z": 1
+      },
+      "ante": "Uso, Carga, Costo, *Ojo*"
+     }
+    ]
+   }
+  },
+  {
+   "pilar": "rutas-y-destinos",
+   "nombre": "Guía por pasos",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Una ruta contada para guardarla. La portada promete el plan. Los pasos son siempre los mismos y solo cambia el que lleva los asteriscos. Kilómetros, tiempos y estado de la vía solo si están confirmados y con la fecha; la seguridad va siempre. Se cierra pidiendo que la guarden o que etiqueten al parche.",
+    "laminas": [
+     {
+      "tipo": "m_portada",
+      "nombre": "Portada",
+      "guia": "El plan y de dónde sale. titulo: máximo 8 palabras, sin punto final. cuerpo: una promesa de máximo 10 palabras.",
+      "titulo": "Un plan para salir este domingo",
+      "cuerpo": "Guárdalo y arma el parche.",
+      "foto": "viaje1",
+      "enc": {
+       "x": 46,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "La ruta",
+      "guia": "ante: los pasos «Ruta, Parada, Vía, Lleva» con el actual entre asteriscos. De dónde a dónde, kilómetros y tiempo. titulo: 2 a 5 palabras. cuerpo: máximo 20 palabras.",
+      "titulo": "De dónde a dónde",
+      "cuerpo": "Los kilómetros y *el tiempo real* contando las paradas.",
+      "foto": "viaje2",
+      "enc": {
+       "x": 70,
+       "y": 60,
+       "z": 1
+      },
+      "ante": "*Ruta*, Parada, Vía, Lleva"
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "La parada",
+      "guia": "ante: los pasos «Ruta, Parada, Vía, Lleva» con el actual entre asteriscos. El lugar que vale la pena y por qué.",
+      "titulo": "Donde sí hay que parar",
+      "cuerpo": "Comida, mirador o pueblo. *Una sola recomendación, pero buena.*",
+      "foto": "viaje3",
+      "enc": {
+       "x": 60,
+       "y": 70,
+       "z": 1
+      },
+      "ante": "Ruta, *Parada*, Vía, Lleva"
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "La vía",
+      "guia": "ante: los pasos «Ruta, Parada, Vía, Lleva» con el actual entre asteriscos. Cómo está y qué cuidar, con la fecha del dato.",
+      "titulo": "Cómo está la vía",
+      "cuerpo": "Pavimento, destapado y curvas. *Revisa el estado antes de salir.*",
+      "foto": "tt200",
+      "enc": {
+       "x": 55,
+       "y": 40,
+       "z": 1
+      },
+      "ante": "Ruta, Parada, *Vía*, Lleva"
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "Qué llevar",
+      "guia": "ante: los pasos «Ruta, Parada, Vía, Lleva» con el actual entre asteriscos. 2 o 3 renglones que empiezan con «- ». Después, un renglón que pida guardarla o etiquetar al parche.",
+      "titulo": "Antes de salir",
+      "cuerpo": "- Papeles y SOAT al día\n- Impermeable y agua\n- Etiqueta al parche",
+      "foto": "viaje1",
+      "enc": {
+       "x": 46,
+       "y": 50,
+       "z": 1
+      },
+      "ante": "Ruta, Parada, Vía, *Lleva*"
+     }
+    ]
+   }
+  },
+  {
+   "pilar": "el-experto",
+   "nombre": "Guía por pasos",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Explica una cosa de la moto como un mecánico amigo: fácil, sin regañar y sin tecnicismos sin explicar. La portada es el problema que siente el motero. Los pasos son siempre los mismos y solo cambia el que lleva los asteriscos. Si algo depende del manual, se dice. Se cierra pidiendo que lo guarden.",
+    "laminas": [
+     {
+      "tipo": "m_portada",
+      "nombre": "Portada",
+      "guia": "El problema, como lo diría el motero. titulo: máximo 8 palabras, sin punto final. cuerpo: una promesa de máximo 10 palabras.",
+      "titulo": "Tu moto te está avisando",
+      "cuerpo": "Y casi nadie le hace caso.",
+      "foto": "tt200",
+      "enc": {
+       "x": 55,
+       "y": 40,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "La señal",
+      "guia": "ante: los pasos «Señal, Causa, Qué hacer, Evítalo» con el actual entre asteriscos. Qué se siente, se oye o se ve. titulo: 2 a 4 palabras. cuerpo: máximo 20 palabras.",
+      "titulo": "Así se nota",
+      "cuerpo": "Lo que oyes o sientes *cuando apenas empieza la falla.*",
+      "foto": "tt200",
+      "enc": {
+       "x": 60,
+       "y": 62,
+       "z": 1.9
+      },
+      "ante": "*Señal*, Causa, Qué hacer, Evítalo"
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "La causa",
+      "guia": "ante: los pasos «Señal, Causa, Qué hacer, Evítalo» con el actual entre asteriscos. Por qué pasa, sin tecnicismos.",
+      "titulo": "Por qué pasa",
+      "cuerpo": "La explicación *en palabras de todos los días.*",
+      "foto": "himalayan",
+      "enc": {
+       "x": 57,
+       "y": 55,
+       "z": 2.1
+      },
+      "ante": "Señal, *Causa*, Qué hacer, Evítalo"
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "Qué hacer",
+      "guia": "ante: los pasos «Señal, Causa, Qué hacer, Evítalo» con el actual entre asteriscos. 2 o 3 renglones que empiezan con «- ».",
+      "titulo": "Qué hacer",
+      "cuerpo": "- Lo que puedes revisar en casa\n- Cuándo ir al taller",
+      "foto": "viaje2",
+      "enc": {
+       "x": 70,
+       "y": 60,
+       "z": 1
+      },
+      "ante": "Señal, Causa, *Qué hacer*, Evítalo"
+     },
+     {
+      "tipo": "m_paso",
+      "nombre": "Cómo evitarlo",
+      "guia": "ante: los pasos «Señal, Causa, Qué hacer, Evítalo» con el actual entre asteriscos. El hábito que lo evita, y pedir que lo guarden.",
+      "titulo": "Que no te vuelva a pasar",
+      "cuerpo": "El hábito que lo evita. *Guárdalo para cuando te toque.*",
+      "foto": "viaje3",
+      "enc": {
+       "x": 60,
+       "y": 70,
+       "z": 1
+      },
+      "ante": "Señal, Causa, Qué hacer, *Evítalo*"
+     }
+    ]
+   }
+  },
+  {
+   "pilar": "la-comunidad-opina",
+   "nombre": "Encuesta",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Un debate con los dos lados en el mismo peso: misma cantidad de argumentos, mismo tono y sin adjetivos. La marca no opina. La portada es la pregunta; después el contexto en una lámina, los argumentos frente a frente y el voto con A o B.",
+    "laminas": [
+     {
+      "tipo": "m_portada",
+      "nombre": "Portada",
+      "guia": "La pregunta del debate, neutral. titulo: máximo 8 palabras, sin punto final. cuerpo: una promesa de máximo 10 palabras.",
+      "titulo": "¿Motos en el reversible?",
+      "cuerpo": "Los dos lados, con el mismo peso.",
+      "foto": "juvinao",
+      "enc": {
+       "x": 50,
+       "y": 40,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_texto",
+      "nombre": "De qué hablamos",
+      "guia": "El contexto para quien no sabe. titulo: 2 a 4 palabras. cuerpo: máximo 25 palabras.",
+      "titulo": "¿De qué hablamos?",
+      "cuerpo": "El reversible es el carril que *cambia de sentido* en hora pico. ¿Deberían usarlo las motos?",
+      "foto": "reversible",
+      "enc": {
+       "x": 35,
+       "y": 60,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_lados",
+      "nombre": "Los dos lados",
+      "guia": "nombre_a y nombre_b: «A favor» y «En contra» u otras dos posturas. a y b: 2 argumentos cada uno, uno por línea, máximo 9 palabras.",
+      "nombre_a": "A favor",
+      "a": "Menos tiempo en el trancón.\nSe desocupan los otros carriles.",
+      "nombre_b": "En contra",
+      "b": "El tráfico de frente queda muy cerca.\nMotos y carros van a distinto ritmo.",
+      "foto": "votacion",
+      "enc": {
+       "x": 50,
+       "y": 60,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_voto",
+      "nombre": "Vota",
+      "guia": "titulo: 2 o 3 palabras con una entre asteriscos. a y b: las dos opciones, máximo 3 palabras. cuerpo: pide comentar A o B y por qué.",
+      "titulo": "Tú *decides*",
+      "a": "Sí",
+      "b": "No",
+      "cuerpo": "Comenta A o B y cuéntanos por qué.",
+      "foto": "juvinao",
+      "enc": {
+       "x": 50,
+       "y": 55,
+       "z": 1.15
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pilar": "esto-no-lo-sabias",
+   "nombre": "Frase resaltada",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Un dato que sorprende, contado con frases enormes sobre la foto. Cada lámina es una sola frase de máximo 6 palabras, con lo más fuerte entre *asteriscos*, y un renglón de apoyo abajo. La portada abre la curiosidad sin dar el dato. Todo dato va con su fecha si puede cambiar.",
+    "laminas": [
+     {
+      "tipo": "m_portada",
+      "nombre": "Portada",
+      "guia": "La curiosidad, sin la respuesta. titulo: máximo 8 palabras, sin punto final. cuerpo: una promesa de máximo 10 palabras.",
+      "titulo": "El más fabricado no es un carro",
+      "cuerpo": "El vehículo récord es una moto.",
+      "foto": "cub5",
+      "enc": {
+       "x": 42,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_frase",
+      "nombre": "El dato",
+      "guia": "titulo: máximo 4 palabras, con el dato entre asteriscos. cuerpo: máximo 14 palabras.",
+      "titulo": "*100 millones*",
+      "cuerpo": "de Honda Super Cub fabricadas a octubre de 2017.",
+      "foto": "cub19",
+      "enc": {
+       "x": 62,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_frase",
+      "nombre": "El contexto",
+      "guia": "titulo: máximo 5 palabras, una parte entre asteriscos. cuerpo: máximo 14 palabras.",
+      "titulo": "Nació en *1958*",
+      "cuerpo": "Le tomó 59 años llegar a esa cifra.",
+      "foto": "cub0",
+      "enc": {
+       "x": 35,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_frase",
+      "nombre": "Cierre",
+      "guia": "Una pregunta corta y pedir que se lo manden a alguien.",
+      "titulo": "¿Lo *sabías?*",
+      "cuerpo": "Mándaselo al que cree que sabe todo de motos.",
+      "foto": "cub12",
+      "enc": {
+       "x": 50,
+       "y": 40,
+       "z": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pilar": "soymotera",
+   "nombre": "Frase resaltada",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "La historia de una motera contada con sus propias palabras: frases cortas, textuales, enormes sobre su foto. Lo importante es lo que hace y cómo rueda, nunca su apariencia ni que sea «raro» que una mujer monte moto. Citas solo si ella las dijo; nunca inventadas. Usa las fotos que dé el dueño.",
+    "laminas": [
+     {
+      "tipo": "m_portada",
+      "nombre": "Portada",
+      "guia": "Quién es y qué hace. titulo: máximo 8 palabras, sin punto final. cuerpo: una promesa de máximo 10 palabras.",
+      "titulo": "Aprendió a los 40 y no ha parado",
+      "cuerpo": "Texto de ejemplo: aquí va su historia.",
+      "foto": "viaje1",
+      "enc": {
+       "x": 46,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_frase",
+      "nombre": "Su frase",
+      "guia": "titulo: una frase suya, textual, máximo 9 palabras, entre comillas angulares y con una parte entre asteriscos. cuerpo: su nombre y ciudad.",
+      "titulo": "«La primera curva me *cambió la vida*»",
+      "cuerpo": "Nombre, ciudad y moto.",
+      "foto": "viaje3",
+      "enc": {
+       "x": 60,
+       "y": 70,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_frase",
+      "nombre": "Lo que hace",
+      "guia": "titulo: máximo 5 palabras con el dato entre asteriscos. cuerpo: máximo 14 palabras.",
+      "titulo": "*20.000 km* este año",
+      "cuerpo": "El dato que resume su historia.",
+      "foto": "tt200",
+      "enc": {
+       "x": 55,
+       "y": 40,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_frase",
+      "nombre": "Cierre",
+      "guia": "Invita a etiquetar a una motera o a contar la historia propia.",
+      "titulo": "¿Y *la tuya?*",
+      "cuerpo": "Etiqueta a la motera que debería estar aquí.",
+      "foto": "viaje1",
+      "enc": {
+       "x": 46,
+       "y": 50,
+       "z": 1.2
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pilar": "vs",
+   "nombre": "VS",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Compara dos motos sin declarar ganadora: la marca ayuda a escoger, no toma partido ni habla mal de ninguna. La tabla usa los mismos datos para las dos y marca con * el mejor de cada fila; si no es ventaja clara, sin *. Después, para quién es cada una, con el mismo peso. Se cierra preguntando con cuál se quedan. Solo versiones que se venden hoy en Colombia y precios de lista confirmados.",
+    "laminas": [
+     {
+      "tipo": "m_duelo",
+      "nombre": "Portada",
+      "guia": "a y b: marca y modelo cortos, máximo 16 letras. cuerpo: para qué son y la pregunta, máximo 12 palabras. buscar y buscar2: cada moto.",
+      "a": "V-Strom 250 SX",
+      "b": "Himalayan 450",
+      "cuerpo": "Dos para recorrer el país. ¿Cuál te llevas?",
+      "foto": "vstrom",
+      "enc": {
+       "x": 55,
+       "y": 34,
+       "z": 1
+      },
+      "foto2": "hima",
+      "enc2": {
+       "x": 50,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_tabla",
+      "nombre": "Los datos",
+      "guia": "nombre_a y nombre_b como en la portada. 4 filas «izquierda | derecha» con unidad y * en el mejor: cilindraje, potencia, torque y precio. cuerpo: la aclaración de los precios. buscar y buscar2 iguales a los de la portada.",
+      "nombre_a": "V-Strom 250",
+      "nombre_b": "Himalayan 450",
+      "filas": [
+       [
+        "Cilindraje",
+        "249 cc | 452 cc"
+       ],
+       [
+        "Potencia",
+        "26,1 hp | 40 hp*"
+       ],
+       [
+        "Torque",
+        "22,2 Nm | 40 Nm*"
+       ],
+       [
+        "Precio",
+        "$20.990.000* | $25.990.000"
+       ]
+      ],
+      "cuerpo": "Precios de lista. No incluyen SOAT ni matrícula.",
+      "foto": "vstrom",
+      "enc": {
+       "x": 50,
+       "y": 50,
+       "z": 1
+      },
+      "foto2": "hima",
+      "enc2": {
+       "x": 48,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_texto",
+      "nombre": "Escoge la primera si",
+      "guia": "ante: «Escoge esta si». titulo: 2 a 4 palabras. cuerpo: máximo 20 palabras con su mejor dato. buscar: la primera.",
+      "ante": "Escoge esta si",
+      "titulo": "Cuidas el bolsillo",
+      "cuerpo": "Viajas por carretera, con algo de destapado. *Cuesta $5.000.000 menos.*",
+      "foto": "vstrom",
+      "enc": {
+       "x": 60,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_texto",
+      "nombre": "Escoge la segunda si",
+      "guia": "Igual a la anterior, con la segunda, y un último renglón que pregunta con cuál se quedan. buscar: la segunda.",
+      "ante": "Escoge esta si",
+      "titulo": "Quieres más fuerza",
+      "cuerpo": "Te sobra motor para cargar y subir. *Son 40 hp contra 26,1.*\n*¿Suzuki o Royal Enfield? Comenta.*",
+      "foto": "hima",
+      "enc": {
+       "x": 50,
+       "y": 50,
+       "z": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pilar": "competicion",
+   "nombre": "Podio",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Una sola imagen con los tres primeros, para publicar apenas termina la sesión. Resultados, tiempos, puntos y horarios se confirman con la fuente oficial del campeonato; lo que no esté confirmado no va. Horarios siempre en hora de Colombia.",
+    "laminas": [
+     {
+      "tipo": "m_podio",
+      "nombre": "Podio",
+      "guia": "numero: la categoría exacta (MotoGP, Moto2 o Moto3). ante: la sesión (Carrera, Sprint o Clasificación). filas: los tres primeros en orden, [nombre del piloto, tiempo]; el primero con su tiempo y los otros con la diferencia (+0.000). buscar, buscar2 y buscar3: nombre de cada piloto y «MotoGP».",
+      "numero": "MotoGP",
+      "ante": "Carrera",
+      "filas": [
+       [
+        "Piloto 1",
+        "0:00.000"
+       ],
+       [
+        "Piloto 2",
+        "+0.000"
+       ],
+       [
+        "Piloto 3",
+        "+0.000"
+       ]
+      ],
+      "buscar": "Marc Marquez MotoGP",
+      "buscar2": "Alex Marquez MotoGP",
+      "buscar3": "Fermin Aldeguer MotoGP",
+      "foto": "marc",
+      "enc": {
+       "x": 60,
+       "y": 25,
+       "z": 1
+      },
+      "foto2": "alex",
+      "enc2": {
+       "x": 60,
+       "y": 40,
+       "z": 1
+      },
+      "foto3": "aldeguer",
+      "enc3": {
+       "x": 60,
+       "y": 40,
+       "z": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pilar": "competicion",
+   "nombre": "Fin de semana de carrera",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Se publica antes de la carrera para que nadie se pierda a David Alonso. Resultados, tiempos, puntos y horarios se confirman con la fuente oficial del campeonato; lo que no esté confirmado no va. Horarios siempre en hora de Colombia.",
+    "laminas": [
+     {
+      "tipo": "m_portada",
+      "nombre": "Portada",
+      "guia": "La pregunta que todos hacen antes de la carrera. titulo: máximo 8 palabras, sin punto final. cuerpo: una promesa de máximo 10 palabras.",
+      "titulo": "¿A qué hora corre el Parce?",
+      "cuerpo": "Los horarios de David Alonso, en hora de Colombia.",
+      "foto": "dav7",
+      "enc": {
+       "x": 38,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_lista",
+      "nombre": "Horarios",
+      "guia": "ante: «MotoGP · Hora Colombia». titulo: el nombre del gran premio. filas: «Día | Sesión» y la hora; el * va en la carrera.",
+      "ante": "MotoGP · Hora Colombia",
+      "titulo": "Gran Premio de Ejemplo",
+      "filas": [
+       [
+        "Viernes | Práctica",
+        "00:00"
+       ],
+       [
+        "Sábado | Clasificación",
+        "00:00"
+       ],
+       [
+        "Sábado | Sprint",
+        "00:00"
+       ],
+       [
+        "Domingo | Carrera",
+        "00:00*"
+       ]
+      ],
+      "foto": "dav2",
+      "enc": {
+       "x": 50,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_lista",
+      "nombre": "Así va la tabla",
+      "guia": "ante: el campeonato. titulo: máximo 4 palabras. filas: «puesto | piloto» y puntos: los tres primeros, una fila «...» y David con *. Si David está entre los tres, van los cinco primeros sin la fila «...».",
+      "ante": "Campeonato MotoGP",
+      "titulo": "Así va el Parce",
+      "filas": [
+       [
+        "1 | Piloto 1",
+        "000"
+       ],
+       [
+        "2 | Piloto 2",
+        "000"
+       ],
+       [
+        "3 | Piloto 3",
+        "000"
+       ],
+       [
+        "...",
+        "..."
+       ],
+       [
+        "00 | David Alonso",
+        "000*"
+       ]
+      ],
+      "foto": "dav4",
+      "enc": {
+       "x": 50,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_cierre",
+      "nombre": "Cierre",
+      "guia": "titulo: una pregunta que se responda en una palabra o con dos opciones, máximo 6 palabras. cuerpo: qué hacer, máximo 10 palabras.",
+      "titulo": "¿En qué puesto termina?",
+      "cuerpo": "Comenta el número. El domingo vemos quién acertó.",
+      "foto": "dav1",
+      "enc": {
+       "x": 62,
+       "y": 50,
+       "z": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pilar": "competicion",
+   "nombre": "Así le fue a David Alonso",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Se publica después de la sesión. Cuenta con hechos cómo le fue a David: primero lo más fuerte, luego su puesto y su tiempo, contra quién corrió y una frase suya. Si le fue mal se dice, con el contexto y sin disculpas. Citas solo textuales y con fuente. Resultados, tiempos, puntos y horarios se confirman con la fuente oficial del campeonato; lo que no esté confirmado no va. Horarios siempre en hora de Colombia.",
+    "laminas": [
+     {
+      "tipo": "m_portada",
+      "nombre": "Portada",
+      "guia": "Lo más fuerte del fin de semana de David. titulo: máximo 8 palabras, sin punto final. cuerpo: una promesa de máximo 10 palabras.",
+      "titulo": "Debutó y dejó atrás a dos campeones",
+      "cuerpo": "Así le fue a David Alonso en su primer test oficial de MotoGP.",
+      "foto": "dav2",
+      "enc": {
+       "x": 50,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_numero",
+      "nombre": "Su puesto",
+      "guia": "numero: P y el puesto (P15). Sin titulo. cuerpo: tiempo, circuito y diferencia con el primero, máximo 22 palabras.",
+      "numero": "P15",
+      "cuerpo": "Marcó *1:30.323* en Valencia, a 1,052 segundos de Fabio Quartararo, el más rápido.",
+      "foto": "dav1",
+      "enc": {
+       "x": 60,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_texto",
+      "nombre": "El contexto",
+      "guia": "ante: 1 a 3 palabras. titulo: 2 a 5 palabras. cuerpo: qué significa ese resultado, máximo 22 palabras.",
+      "ante": "Detrás de él",
+      "titulo": "Martín y Mir",
+      "cuerpo": "Campeones de MotoGP en 2024 y 2020. Fue un test, pero *no es poca cosa.*",
+      "foto": "dav5",
+      "enc": {
+       "x": 45,
+       "y": 60,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_frase",
+      "nombre": "Su frase",
+      "guia": "titulo: cita textual de David entre comillas angulares, máximo 8 palabras, con una parte entre asteriscos. cuerpo: cuándo la dijo. Si no hay cita confirmada, el mejor dato.",
+      "titulo": "«No he dejado de *sonreír*»",
+      "cuerpo": "David Alonso, al bajarse de la Honda.",
+      "foto": "dav6",
+      "enc": {
+       "x": 50,
+       "y": 40,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_cierre",
+      "nombre": "Cierre",
+      "guia": "titulo: una pregunta que se responda en una palabra o con dos opciones, máximo 6 palabras. cuerpo: qué hacer, máximo 10 palabras.",
+      "titulo": "¿Hasta dónde llega en 2027?",
+      "cuerpo": "Top 5, top 10 o top 15. Comenta el tuyo.",
+      "foto": "dav7",
+      "enc": {
+       "x": 38,
+       "y": 50,
+       "z": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pilar": "",
+   "nombre": "Una idea por lámina",
+   "nota": "Diseño de SoyMotero",
+   "refs": [],
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFD933",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Sigue el orden del pilar: cada lámina desarrolla una sola parte y deja ganas de pasar a la siguiente.",
+    "laminas": [
+     {
+      "tipo": "m_portada",
+      "nombre": "Portada",
+      "guia": "El gancho del pilar. titulo: máximo 8 palabras, sin punto final. cuerpo: una promesa de máximo 10 palabras.",
+      "titulo": "El gancho va aquí",
+      "cuerpo": "Texto de ejemplo",
+      "foto": "viaje1",
+      "enc": {
+       "x": 46,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_texto",
+      "nombre": "Idea 1",
+      "guia": "La segunda parte del orden del pilar. titulo: 2 a 5 palabras. cuerpo: máximo 25 palabras.",
+      "titulo": "Una idea en pocas palabras",
+      "cuerpo": "Aquí va la explicación, *en dos líneas.*",
+      "foto": "viaje2",
+      "enc": {
+       "x": 70,
+       "y": 60,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_texto",
+      "nombre": "Idea 2",
+      "guia": "La tercera parte. titulo: 2 a 5 palabras. cuerpo: máximo 25 palabras.",
+      "titulo": "Una idea en pocas palabras",
+      "cuerpo": "Aquí va la explicación, *en dos líneas.*",
+      "foto": "viaje3",
+      "enc": {
+       "x": 60,
+       "y": 70,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_texto",
+      "nombre": "Idea 3",
+      "guia": "La cuarta parte, o el dato que remata. titulo: 2 a 5 palabras. cuerpo: máximo 25 palabras.",
+      "titulo": "Una idea en pocas palabras",
+      "cuerpo": "Aquí va la explicación, *en dos líneas.*",
+      "foto": "tt200",
+      "enc": {
+       "x": 55,
+       "y": 40,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_cierre",
+      "nombre": "Cierre",
+      "guia": "El cierre del pilar con su llamado a la acción. titulo: una pregunta que se responda en una palabra o con dos opciones, máximo 6 palabras. cuerpo: qué hacer, máximo 10 palabras.",
+      "titulo": "¿Tú qué opinas?",
+      "cuerpo": "Cuéntalo en los comentarios.",
+      "foto": "viaje1",
+      "enc": {
+       "x": 46,
+       "y": 50,
+       "z": 1
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
