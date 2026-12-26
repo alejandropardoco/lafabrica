@@ -177,7 +177,7 @@ textarea.i{min-height:84px;resize:vertical;line-height:1.45}
 </head>
 <body>
 <div id="raiz"></div>
-<script src="laminas.js?v=3.10.0"></script>
+<script src="laminas.js?v=3.11.0"></script>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -523,14 +523,15 @@ function pintarDetalle(){
       const E=edit.guion, puedeEditar=["revision","listo","publicado","error"].includes(v.estado);
       const pal=E.escenas.reduce((a,e)=>a+(e.voz||"").split(/\s+/).filter(Boolean).length,0);
       cuerpo=`${v.estado==="revision"?`<div class="aviso" style="margin-bottom:12px"><b>Revisa y aprueba.</b> Puedes editar el texto aquí mismo, o pedir cambios y Claude lo reescribe.</div>`:""}
+      ${v.estado==="error"&&v.error?`<div class="aviso" style="margin-bottom:12px"><b>No se pudo armar:</b> ${esc(v.error)}</div>`:""}
       ${v.feedback?`<div class="aviso" style="margin-bottom:12px">Correcciones pedidas: ${esc(v.feedback)}</div>`:""}
-      <div class="fila sub" style="margin-bottom:10px">${pal} palabras · ≈ ${Math.round(pal/2.6)} s de voz · ${E.escenas.length} escenas</div>
-      ${E.escenas.map((e,i)=>`<div class="esc"><div class="cab"><span class="tag">${esc(e.parte||"")}</span>
+      <div class="fila sub" style="margin-bottom:10px">${E.montaje?nomMontaje(E.montaje)+" · ":""}${pal?`${pal} palabras · ≈ ${Math.round(pal/2.6)} s de voz · ${E.escenas.length} escenas`:"sin voz"}</div>
+      ${E.montaje?guionMontaje(E,puedeEditar):E.escenas.map((e,i)=>`<div class="esc"><div class="cab"><span class="tag">${esc(e.parte||"")}</span>
         <span class="tag v">${esc(descVisual(e.visual))}</span>${e.hablante==="b"?`<span class="tag v">voz 2</span>`:""}</div>
         <textarea class="i" ${puedeEditar?"":"disabled"} oninput="edit.guion.escenas[${i}].voz=this.value">${esc(e.voz)}</textarea>
         <input class="i" style="margin-top:6px;font-weight:700" ${puedeEditar?"":"disabled"} placeholder="Texto grande en pantalla" value="${esc(e.texto||"")}" oninput="edit.guion.escenas[${i}].texto=this.value"></div>`).join("")}
       ${(v.fuentes||[]).length?`<div class="carta fuentes" style="margin-top:12px"><h3 style="margin-bottom:6px">Fuentes que usó Claude</h3>${v.fuentes.map(f=>`<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.titulo||f.url)}</a>`).join("")}</div>`:""}
-      ${v.estado==="revision"?`<div class="carta" style="margin-top:12px">
+      ${v.estado==="revision"||(v.estado==="error"&&v.paso==="error_render")?`<div class="carta" style="margin-top:12px">
         <div class="fila"><button class="btn rojo" onclick="aprobar()">✔ Aprobar y renderizar</button><button class="btn sec" onclick="guardarGuion()">Guardar cambios</button></div>
         <label class="l">¿Algo no te gusta? Pide cambios</label><textarea class="i" id="fb" placeholder="Ej: el hook está flojo, empieza con el dato de los 100 millones. Quita la escena 4."></textarea>
         <button class="btn sec" style="margin-top:8px" onclick="corregir()">Pedir cambios a Claude</button></div>`:""}`;
@@ -559,8 +560,8 @@ function pintarDetalle(){
       <div class="fila" style="margin-top:16px"><button class="btn sec peq" onclick="borrarVideo()" style="color:#a31d0e">Borrar video</button></div>`;
   }
   const media=v.version?`<video controls playsinline preload="metadata" src="${arch(v.id,"preview")}&r=${v.version}"></video>`
-    :`<div class="carta" style="aspect-ratio:9/16;display:grid;place-items:center;text-align:center"><div><div style="font-size:46px">${p.emoji}</div><div class="sub">${esc(v.paso||"")}</div></div></div>`;
-  const voz=g&&v.estado==="revision"?`<label class="l">Escucha la voz</label><audio controls style="width:100%" src="${arch(v.id,"voz")}&r=${encodeURIComponent(v.actualizado)}"></audio>`:"";
+    :`<div class="carta" style="aspect-ratio:9/16;display:grid;place-items:center;text-align:center"><div><div style="font-size:46px">${p.emoji}</div><div class="sub">${esc({error_guion:"No se pudo escribir",error_render:"No se pudo armar"}[v.paso]||v.paso||"")}</div></div></div>`;
+  const voz=g&&v.estado==="revision"&&(!g.montaje||g.escenas.some(e=>e.voz))?`<label class="l">Escucha la voz</label><audio controls style="width:100%" src="${arch(v.id,"voz")}&r=${encodeURIComponent(v.actualizado)}"></audio>`:"";
   $("#hoja").innerHTML=`<div class="fila"><span class="mdot" style="background:${m.color}"></span><span class="sub">${esc(m.nombre)} · ${p.emoji} ${esc(p.nombre)}${v.version?" · v"+v.version:""}</span>
     <button class="btn sec peq ml" onclick="cerrar()">✕</button></div>
     <h2 style="font-size:24px;letter-spacing:-.6px;margin:8px 0 0">${esc(titulo(v))}</h2>
@@ -606,10 +607,10 @@ async function arrancar(){
   setInterval(()=>{if(!document.hidden)cargar(true).catch(()=>{})},4000);
 }
 </script>
-<script src="carruseles.js?v=3.10.0"></script>
-<script src="marca.js?v=3.10.0"></script>
-<script src="perfiles.js?v=3.10.0"></script>
-<script src="crear.js?v=3.10.0"></script>
+<script src="carruseles.js?v=3.11.0"></script>
+<script src="marca.js?v=3.11.0"></script>
+<script src="perfiles.js?v=3.11.0"></script>
+<script src="crear.js?v=3.11.0"></script>
 <script>arrancar();</script>
 </body>
 </html>

@@ -161,7 +161,7 @@ function guardar_subidas(string $campo, string $destino): array {
   return $guardados;
 }
 
-const LIGERO = "id, marca_id, pilar, tema, estado, paso, progreso, version, duracion, drive, error, creado, actualizado, publicado_el, publicar, uso, revisar";
+const LIGERO = "id, marca_id, pilar, montaje, tema, estado, paso, progreso, version, duracion, drive, error, creado, actualizado, publicado_el, publicar, uso, revisar";
 
 /** Última vez que a un radar le tocaba salir (diario o semanal) hasta este momento. */
 function radar_turno(array $c): int {
@@ -230,7 +230,7 @@ function repo_datos(string $url): array {
 
 $a = $_GET['a'] ?? '';
 try {
-  if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); perfiles_co_ficha(); perfiles_co_logos(); perfiles_co_formatos(); }
+  if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); perfiles_co_ficha(); perfiles_co_logos(); perfiles_co_formatos(); perfiles_montajes(); }
   car_api($a);
   switch ($a) {
     // ---------------- sesión ----------------
@@ -278,9 +278,9 @@ try {
       $pil = pilar_valido(marca((string)($b['marca_id'] ?? '')), $b['pilar'] ?? '');
       $id = uid('v');
       $medios = array_merge(guardar_subidas('medios', dir_video($id) . '/medios'), clips_red((string)($b['clips'] ?? '')));
-      db()->prepare("INSERT INTO videos (id, marca_id, pilar, tema, referencia, notas, revisar, estado, paso, progreso, version, medios, log, creado, actualizado)
-                     VALUES (?,?,?,?,?,?,?, 'cola_guion', 'En cola', 0, 0, ?, '[]', ?, ?)")
-        ->execute([$id, $b['marca_id'], $pil, $tema, trim((string)($b['referencia'] ?? '')), trim((string)($b['notas'] ?? '')),
+      db()->prepare("INSERT INTO videos (id, marca_id, pilar, montaje, tema, referencia, notas, revisar, estado, paso, progreso, version, medios, log, creado, actualizado)
+                     VALUES (?,?,?,?,?,?,?,?, 'cola_guion', 'En cola', 0, 0, ?, '[]', ?, ?)")
+        ->execute([$id, $b['marca_id'], $pil, montaje_de(marca((string)$b['marca_id']), $pil, $b['montaje'] ?? null), $tema, trim((string)($b['referencia'] ?? '')), trim((string)($b['notas'] ?? '')),
                    (int)(($b['revisar'] ?? '1') !== '0' && ($b['revisar'] ?? true) !== false), je($medios), ahora(), ahora()]);
       out(['ok' => true, 'id' => $id]);
     }
@@ -344,8 +344,8 @@ try {
       $s = filas_json($s, ['resultado']);
       $idea = $s['resultado']['ideas'][(int)$b['i']] ?? null; if (!$idea) falla('Esa idea no existe');
       $id = uid('v');
-      db()->prepare("INSERT INTO videos (id, marca_id, pilar, tema, notas, revisar, estado, paso, progreso, version, log, creado, actualizado) VALUES (?,?,?,?,?,?, 'cola_guion', 'En cola', 0, 0, '[]', ?, ?)")
-        ->execute([$id, $s['marca_id'], pilar_id(marca($s['marca_id'])['kit'], $idea['pilar'] ?? $s['pilar']), $idea['tema'], ($idea['gancho'] ?? '') . "\n" . ($idea['por_que'] ?? '') . (empty($idea['fuente']) ? '' : "\nVisto en: " . $idea['fuente']), (int)($b['revisar'] ?? 1), ahora(), ahora()]);
+      db()->prepare("INSERT INTO videos (id, marca_id, pilar, montaje, tema, notas, revisar, estado, paso, progreso, version, log, creado, actualizado) VALUES (?,?,?,?,?,?,?, 'cola_guion', 'En cola', 0, 0, '[]', ?, ?)")
+        ->execute([$id, $s['marca_id'], $pil = pilar_id(marca($s['marca_id'])['kit'], $idea['pilar'] ?? $s['pilar']), montaje_de(marca($s['marca_id']), $pil), $idea['tema'], ($idea['gancho'] ?? '') . "\n" . ($idea['por_que'] ?? '') . (empty($idea['fuente']) ? '' : "\nVisto en: " . $idea['fuente']), (int)($b['revisar'] ?? 1), ahora(), ahora()]);
       $s['resultado']['ideas'][(int)$b['i']]['usada'] = $id;
       db()->prepare("UPDATE solicitudes SET resultado = ?, actualizado = ? WHERE id = ?")->execute([je($s['resultado']), ahora(), $s['id']]);
       out(['ok' => true, 'id' => $id]);
@@ -599,7 +599,8 @@ try {
       // Solo un obrero que sepa hacer carruseles los recibe (el viejo los dejaría colgados).
       if (!empty($_GET['carruseles']) && ($c = car_siguiente($modelos))) out($c);
       foreach ([['cola_guion', 'escribiendo', 'guion'], ['cola_render', 'renderizando', 'render']] as [$de, $a3, $tipo]) {
-        $v = db()->query("SELECT id FROM videos WHERE estado = '$de' ORDER BY actualizado LIMIT 1")->fetch();
+        // Un obrero viejo no sabe armar los montajes nuevos: no los recibe.
+        $v = db()->query("SELECT id FROM videos WHERE estado = '$de'" . (empty($_GET['montajes']) ? " AND (montaje IS NULL OR montaje = '')" : '') . " ORDER BY actualizado LIMIT 1")->fetch();
         if (!$v) continue;
         $u = db()->prepare("UPDATE videos SET estado = ?, tomado_en = ?, actualizado = ? WHERE id = ? AND estado = ?"); $u->execute([$a3, ahora(), ahora(), $v['id'], $de]);
         if (!$u->rowCount()) continue;

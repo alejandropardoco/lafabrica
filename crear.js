@@ -20,6 +20,14 @@ function crPasos(){
     <label class="l">2 · Formato</label><div class="seg">${[["carrusel","Carrusel"],["reel","Reel"]].map(([k,t])=>`<button type="button" class="${crFmt===k?"on":""}" aria-pressed="${crFmt===k}" onclick="crFmt='${k}';localStorage.formato='${k}';crPasos();crForm()">${t}</button>`).join("")}</div>
     ${crFmt==="reel"?`<div class="seg" style="margin-top:8px">${[["fabrica","Lo arma la fábrica"],["grabar","Guion para grabar"]].map(([k,t])=>`<button type="button" class="${modoDe()===k?"on":""}" aria-pressed="${modoDe()===k}" onclick="crModo='${k}';crPasos();crForm()">${t}</button>`).join("")}</div>`:""}`;
 }
+/* Montajes de reel que arma la fábrica: id, nombre, qué es. "narrado" es el de siempre. */
+const MONTAJES=[["narrado","Narrado","Voz, fotos, clips y cifras animadas"],["frase","Una frase","Una toma con ambiente y la frase. Sin voz"],["suma","Frases que se suman","Se acumulan una a una. Sin voz"],["titular","Titular fijo","Titular arriba y el clip completo, con su sonido"],["versus","Versus animado","Dos rivales en un ring, con voz"],["explicado","Explicado animado","Dibujos, velocímetros y barras, con voz"]];
+const nomMontaje=k=>(MONTAJES.find(x=>x[0]===(k||"narrado"))||MONTAJES[0])[1];
+let crMont=null,crMontP="";
+function crMontajes(){const c=$("#cMt");if(!c)return;const id=repoMarca(),p=pilarDe(id,pilarSel),fav=(p.formatos?.reel?.montajes||[]).filter(k=>MONTAJES.some(x=>x[0]===k)),l=[...fav,...MONTAJES.map(x=>x[0]).filter(k=>!fav.includes(k))];
+  if(crMontP!==id+pilarSel||!crMont){crMontP=id+pilarSel;crMont=l[0]}
+  c.innerHTML=l.map(k=>{const[,t,d]=MONTAJES.find(x=>x[0]===k);return`<button type="button" class="${k===crMont?"sel":""}" aria-pressed="${k===crMont}" onclick="crMont='${k}';crMontajes()"><img loading="lazy" alt="" src="muestras/montajes/${k}.webp" width="132" height="235" style="display:block;border-radius:8px;background:#111"><div style="width:132px;font-size:12.5px;font-weight:700;margin-top:6px">${t}</div><div class="sub" style="width:132px;font-size:11.5px;white-space:normal">${d}</div></button>`}).join("");
+  $("#crTema").placeholder={frase:"Ej.: el orgullo de tener un carro viejo",suma:"Ej.: madrugar un domingo a rodar",titular:"Ej.: el récord que rompió este carro",versus:"Ej.: MT-03 contra 390 Duke",explicado:"Ej.: por qué a 120 gastas más que a 90"}[crMont]||"Ej.: "+((p.ganchos||[])[0]||"¿De qué se trata?")}
 /* El formulario solo se rehace si cambia la forma; al cambiar de pilar se conserva lo escrito. */
 function crForm(){
   const c=$("#crForm"),f=crForma(),t=$("#crTema")?.value||"",n=$("#crNotas")?.value||"",id=repoMarca(),p=pilarDe(id,pilarSel);
@@ -32,12 +40,12 @@ function crForm(){
       ${tema("3 · Tema")}<label class="l">Diseño</label><div class="tira" id="cPl"></div>
       <div class="grid dos"><div>${notas("Datos, enfoque u opinión que debe llevar")}</div><div><label class="l" for="cFotos">Tus fotos (opcional)</label><input class="i" type="file" id="cFotos" accept="image/jpeg,image/png,image/webp" multiple><div class="sub" style="margin-top:6px" id="cFotosN"></div></div></div>
       <button class="btn rojo" style="margin-top:16px" id="cCrear" onclick="crearCar()">Crear vista previa</button>`
-    :f==="fabrica"?`${tema("3 · Tema")}${notas("Enfoque, datos que quieres que diga, qué evitar…")}
+    :f==="fabrica"?`${tema("3 · Tema")}<label class="l">Montaje</label><div class="tira" id="cMt"></div>${notas("Enfoque, datos que quieres que diga, qué evitar…")}
       <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Agregar link, fotos o clips</summary>
         <label class="l" for="cRef">Noticia o publicación de la que sale</label><input class="i" id="cRef" placeholder="https://…">
         <label class="l" for="cMedios">Tus fotos o clips</label><input class="i" id="cMedios" type="file" multiple accept="image/*,video/*">
         <label class="l" for="cClips">Clips de redes · un link por línea</label><textarea class="i" id="cClips" style="min-height:60px" placeholder="https://www.tiktok.com/@…/video/… 0:12-0:15 la moto saliendo del taller"></textarea>
-        <div class="sub" style="margin-top:6px">Máximo 4 s por clip y sin su audio. Alguno puede recibir reclamo.</div></details>
+        <div class="sub" style="margin-top:6px">Máximo 4 s por clip y sin su audio; en Titular fijo corre completo, hasta 30 s. Alguno puede recibir reclamo.</div></details>
       <div class="fila" style="margin-top:18px"><label class="sw"><input type="checkbox" id="cRev" checked><i></i>Revisar el guion antes del render</label><button class="btn rojo" style="margin-left:auto" id="bCrear" onclick="crear()">Generar reel</button></div>`
     :`${tema("3 · ¿De qué va el video?")}
       <div class="fila" style="gap:8px"><label class="l">Intención<select class="i" id="wInt"><option value="comunidad">Comunidad</option><option value="marca">Marca</option><option value="vender">Vender</option></select></label>
@@ -51,7 +59,7 @@ function crForm(){
   }
   $("#crTema").placeholder=f==="carrusel"&&carLink?"Ej.: céntrate en el precio y en si vale la pena":"Ej.: "+((p.ganchos||[])[0]||"¿De qué se trata?");
   if($("#wCta"))$("#wCta").placeholder=p.formatos?.reel?.cta||p.cta||"Si lo dejas vacío, lo propone según la intención";
-  if(f==="carrusel")crTipos();
+  if(f==="carrusel")crTipos();else if(f==="fabrica")crMontajes();
 }
 function crTipos(){
   const id=repoMarca(),ok=p=>p.estado==="aprobada",T=[...tiposDe(id,pilarSel).filter(ok),...tiposDe(id,"").filter(ok)],c=$("#cPl");
@@ -72,7 +80,7 @@ async function crearCar(){
 }
 async function crear(){
   if(!$("#crTema").value.trim())return toast("Escribe el tema");
-  const f=new FormData();f.append("marca_id",repoMarca());f.append("pilar",pilarSel);f.append("tema",$("#crTema").value);f.append("referencia",$("#cRef").value);
+  const f=new FormData();f.append("marca_id",repoMarca());f.append("pilar",pilarSel);f.append("montaje",crMont||"");f.append("tema",$("#crTema").value);f.append("referencia",$("#cRef").value);
   f.append("notas",$("#crNotas").value);f.append("revisar",$("#cRev").checked?"1":"0");f.append("clips",$("#cClips").value);for(const x of $("#cMedios").files)f.append("medios[]",x);
   await enviando($("#bCrear"),"Subiendo…",async()=>{await api("video_crear",f);D=await api("estado")});creado("En cola. La fábrica arranca sola.","reel")
 }
@@ -87,7 +95,7 @@ const cartaCar=c=>`<div class="carta cc" role="button" tabindex="0" onclick="abr
   ${c.portada?mini(["cola_textos","escribiendo"].includes(c.estado)?conMuestra(c.portada,0):c.portada,0,ctxDe(c,c.marca_id,c.total),anchoMini()):""}<h3>${esc(nomCar(c))}</h3>${pzPie(c,"Carrusel",cEstado(c.estado))}</div>`;
 const cartaVid=v=>`<div class="carta cc" role="button" tabindex="0" onclick="abrir('${v.id}')" onkeydown="if(event.key==='Enter')abrir('${v.id}')">
   ${v.miniatura?`<img loading="lazy" alt="" src="${arch(v.id,"miniatura")}&r=${v.version}" style="width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block">`:`<div style="aspect-ratio:4/5;display:grid;place-items:center;font-size:42px;border-radius:10px;background:var(--papel)">${esc(pilarDe(v.marca_id,v.pilar).emoji||"•")}</div>`}
-  <h3>${esc(titulo(v))}</h3>${["escribiendo","renderizando"].includes(v.estado)?`<div class="barra" style="margin-bottom:8px"><i style="width:${v.progreso}%"></i></div>`:""}${pzPie(v,"Reel"+(v.duracion?` ${Math.round(v.duracion)} s`:""),`<span class="estado e-${v.estado}">${ESTADOS[v.estado]}</span>`)}</div>`;
+  <h3>${esc(titulo(v))}</h3>${["escribiendo","renderizando"].includes(v.estado)?`<div class="barra" style="margin-bottom:8px"><i style="width:${v.progreso}%"></i></div>`:""}${pzPie(v,(v.montaje?nomMontaje(v.montaje):"Reel")+(v.duracion?` ${Math.round(v.duracion)} s`:""),`<span class="estado e-${v.estado}">${ESTADOS[v.estado]}</span>`)}</div>`;
 const pzPie=(x,t,e)=>`<div class="fila">${e}</div><div class="sub" style="margin-top:6px"><span class="mdot" style="display:inline-block;width:8px;height:8px;background:${marcaDe(x.marca_id).color}"></span> ${t}${x.pilar?" · "+esc(pilarDe(x.marca_id,x.pilar).nombre):""} · ${hace(x.actualizado||x.creado)}</div>`;
 function vPiezas(auto){
   const una=marcaSel!=="todas";if(!una||!(marcaDe(marcaSel).kit.pilares||[]).some(p=>p.id===pzPilar))pzPilar="";
@@ -107,3 +115,29 @@ function vPiezas(auto){
   }
   if(pzTab==="grabar")vGuion(G);
 }
+
+/* =================== revisar el guion de un montaje =================== */
+const ACC={cara_a_cara:"se miden",barras:"barras",balanza:"balanza",golpe:"embestida",comer:"se lo come",dato:"dato grande",fuera:"sale uno",ganador:"ganador"};
+const DIB={vehiculo:"vehículo rodando",dos_vehiculos:"dos vehículos",tanques:"dos tanques",velocimetro:"velocímetro",gasolina:"aguja de gasolina",barras:"barras",motor:"motor por dentro",carretera:"carretera desde arriba",cantidad:"iconos",formula:"esto produce aquello",sello:"sello",foto:"foto real",cifra:"cifra grande"};
+function guionMontaje(E,ok){
+  const dis=ok?"":"disabled",ed=(ruta,val,ph,x="")=>`<input class="i" ${x} ${dis} placeholder="${ph}" value="${esc(val??"")}" oninput="edit.guion.${ruta}=this.value">`;
+  const imgs=(det.medios||[]).filter(m=>m.tipo!=="audio"),nom=m=>m.tipo==="red"?"Clip "+m.archivo.replace("red",""):m.original;
+  /* de dónde sale la imagen: un archivo suyo o lo que se busca */
+  const origen=(ruta,o,l)=>`<label class="l">${l}</label><div class="fila" style="flex-wrap:nowrap;gap:8px">${imgs.length?`<select class="i" style="flex:1;min-width:0" ${dis} aria-label="Archivo" onchange="ponOrigen('${ruta}',this.value)"><option value="">Buscar foto</option>${imgs.map(m=>`<option value="${esc(m.archivo)}" ${o?.archivo===m.archivo?"selected":""}>${esc(nom(m))}</option>`).join("")}</select>`:""}${o?.archivo?"":ed(ruta+".buscar",o?.buscar,"Qué foto se busca",'style="flex:2;min-width:0" aria-label="Qué foto se busca"')}</div>`;
+  const m=E.montaje,tit=`Encierra entre *asteriscos* lo que va en naranja.`;let h="";
+  if(m==="versus")h=["a","b"].map(l=>`<div class="esc"><div class="cab"><span class="tag">${l==="a"?"Izquierda":"Derecha"}</span></div>${ed(l+".nombre",E[l].nombre,"Nombre corto",'style="font-weight:700" aria-label="Nombre"')}${origen(l,E[l],"Foto")}<label class="sw" style="margin-top:10px"><input type="checkbox" ${dis} ${E[l].espejo?"checked":""} onchange="edit.guion.${l}.espejo=this.checked"><i></i>Voltear la foto</label></div>`).join("");
+  else if(m!=="explicado")h=`<div class="esc">${m==="titular"?`<label class="l" style="margin-top:0">Etiqueta</label>${ed("etiqueta",E.etiqueta,"RÉCORD")}`:""}
+    <label class="l" ${m==="titular"?"":'style="margin-top:0"'}>${{frase:"La frase",suma:"Encabezado",titular:"Titular"}[m]}</label><textarea class="i" style="font-weight:700" ${dis} oninput="edit.guion.titulo=this.value">${esc(E.titulo||"")}</textarea>
+    ${m==="suma"?`<label class="l">Frases, una por línea</label><textarea class="i" style="min-height:130px" ${dis} oninput="edit.guion.lineas=this.value.split('\\n').map(x=>x.trim()).filter(Boolean)">${esc((E.lineas||[]).join("\n"))}</textarea><label class="l">Remate</label>${ed("remate",E.remate,"La que rompe el patrón")}`:""}
+    <div class="sub" style="margin-top:6px">${tit}</div>${m==="frase"?`<label class="l">Duración en segundos</label><input class="i" type="number" min="6" max="15" ${dis} value="${esc(E.segundos||10)}" style="width:110px" oninput="edit.guion.segundos=+this.value">`:""}</div>`;
+  if(m==="titular"&&E.escenas[0]?.visual?.tipo!=="propio")h+=`<div class="aviso" style="margin-bottom:12px">Falta el clip. Sin él va una foto quieta en el centro.</div>`;
+  if(ok)h+=`<label class="btn sec peq" style="margin-bottom:12px;cursor:pointer">Subir fotos o clips<input type="file" multiple accept="image/*,video/*" style="position:absolute;opacity:0;width:1px;height:1px" onchange="subirMedios(this)"></label>`;
+  return h+E.escenas.map((e,i)=>{
+    if(e.visual)return`<div class="esc"><div class="cab"><span class="tag">${esc(e.parte)}</span></div>${origen(`escenas[${i}].visual`,e.visual,"Imagen")}</div>`;
+    const k=e.accion?"accion":"dibujo",x=e[k]||{},R=x.tipo==="dato"||x.tipo==="cifra"?[["grande","Texto grande"],["pequeno","Texto pequeño"]]:x.tipo==="barras"&&k==="accion"?[["dato","Qué se compara"]]:[["rotulo","Rótulo"]];
+    return`<div class="esc"><div class="cab"><span class="tag">${esc(e.parte||"")}</span><span class="tag v">${esc((ACC[x.tipo]&&k==="accion"?ACC:DIB)[x.tipo]||x.tipo||"")}${x.va!=null?`: ${esc(x.va)} contra ${esc(x.vb)} ${esc(x.unidad||"")}`:x.gana?`: ${x.gana==="empate"?"empate":esc(E[x.gana]?.nombre||"")}`:""}</span></div>
+      <textarea class="i" ${dis} oninput="edit.guion.escenas[${i}].voz=this.value">${esc(e.voz||"")}</textarea>
+      <div class="fila" style="flex-wrap:nowrap;gap:8px;margin-top:6px">${R.map(([c,l])=>ed(`escenas[${i}].${k}.${c}`,x[c],l,`aria-label="${l}" style="font-weight:700;min-width:0"`)).join("")}</div>${x.tipo==="foto"?origen(`escenas[${i}].dibujo`,x,"Foto"):""}</div>`}).join("");
+}
+function ponOrigen(ruta,a){const o=ruta.replace(/\[(\d+)\]/g,".$1").split(".").reduce((x,k)=>x[k],edit.guion);if(a)o.archivo=a;else delete o.archivo;if(ruta.endsWith("visual"))o.tipo=a?"propio":"foto";pintarDetalle()}
+async function subirMedios(i){if(!i.files.length)return;const f=new FormData();f.append("id",abierto);for(const x of i.files)f.append("medios[]",x);toast("Subiendo…");await api("video_medios",f);det.medios=(await api("video_get&id="+abierto)).video.medios;pintarDetalle();toast("Listo: escógelo en la imagen que quieras")}

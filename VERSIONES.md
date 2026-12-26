@@ -1,5 +1,11 @@
 # Versiones
 
+## v3.11.0 — 2026-12-25
+- Montajes de reel: Narrado (el de siempre), Una frase, Frases que se suman, Titular fijo, Versus animado y Explicado animado. Se escogen al crear, con una muestra de cada uno. Necesitan el obrero v3.9; uno más viejo no los recibe.
+- Cada pilar guarda sus montajes en orden (Marcas › pilar › Reel). Los de Cultura Octano ya quedan puestos según sus referentes.
+- La revisión del guion muestra los campos de cada montaje: la frase, los rivales, los rótulos y de dónde sale cada imagen.
+- Desde la revisión se pueden subir fotos o clips. Si un video falla al armarse, se ve la razón y se puede corregir y aprobar otra vez.
+
 ## v3.10.0 — 2026-12-25
 - Formatos nuevos de carrusel: Versus (enfrentados, tarjetas y cara a cara), Colección (caja, cartas y cierre), Noticia, Ficha técnica, Póster y Frase resaltada. Se ven igual en el panel y en el PNG final.
 - El editor suma foto sin fondo, barra al lado del texto, palabras resaltadas entre *asteriscos* y logo de un solo color.

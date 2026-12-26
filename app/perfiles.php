@@ -5,6 +5,7 @@ declare(strict_types=1);
 const PERFIL_V = 4;
 const FICHA = ['que_es' => 'Qué es la marca', 'lema' => 'Lema', 'publico' => 'A quién le habla', 'promesa' => 'Qué promete'];
 const FORMATOS_PILAR = ['carrusel', 'reel', 'historia'];
+const MONTAJES = ['narrado', 'frase', 'suma', 'titular', 'versus', 'explicado']; // los nombres están en crear.js y el armado en obrero/motor/montajes.py
 
 /** "PARTE: instrucción | PARTE: instrucción" → estructura. */
 function partes_txt(string $t): array {
@@ -244,6 +245,25 @@ function perfiles_co_formatos(): void {
     db()->prepare("INSERT INTO referencias (id, marca_id, pilar, tipo, url, nota, estado, analisis, creado, actualizado) VALUES (?,?,?, 'link', ?, ?, 'lista', ?, ?, ?)")
       ->execute([$id, $m, $r['pilar'], $r['url'], $r['nota'], je($r['analisis']), $cuando, $cuando]);
   }
+}
+/** Montajes de reel: la columna de cada video y los que le tocan a cada pilar de Cultura Octano según sus referentes. Se corre una vez. */
+function perfiles_montajes(): void {
+  if (ajuste('montajes_v') === 1) return;
+  perfil_columna('videos', 'montaje');
+  $st = db()->prepare("SELECT kit FROM marcas WHERE id = 'cultura-octano'"); $st->execute();
+  if ($f = $st->fetch()) {
+    $k = json_decode($f['kit'], true) ?: [];
+    $M = ['recien-salido' => ['narrado', 'titular'], 'hoy-en-el-motor' => ['narrado', 'explicado', 'titular'], 'bandera-a-cuadros' => ['narrado', 'titular'], 'cual-te-llevas' => ['versus', 'narrado'],
+      'yo-tuve-uno' => ['narrado'], 'no-te-la-creo' => ['explicado', 'narrado'], 'frases-y-memes' => ['frase', 'suma', 'titular']];
+    foreach ($k['pilares'] ?? [] as $i => $p) if (isset($M[$p['id']]) && empty($p['formatos']['reel']['montajes'])) { $p = pilar_norm($p); $p['formatos']['reel']['montajes'] = $M[$p['id']]; $k['pilares'][$i] = $p; }
+    db()->prepare("UPDATE marcas SET kit = ? WHERE id = 'cultura-octano'")->execute([je($k)]);
+  }
+  ajuste_set('montajes_v', 1);
+}
+/** Lo que se guarda en videos.montaje: vacío es el narrado de siempre. Sin elección, el primero del pilar. */
+function montaje_de(array $marca, string $pilar, $pedido = null): string {
+  $m = in_array($pedido, MONTAJES, true) ? $pedido : (string)(pilar_kit($marca['kit'], $pilar)['formatos']['reel']['montajes'][0] ?? '');
+  return $m === 'narrado' || !in_array($m, MONTAJES, true) ? '' : $m;
 }
 /** Todo pilar debe poder hacer un carrusel: un tipo general por marca y, si la marca no tenía ninguno, unos básicos en sus colores. */
 function perfiles_tipos_base(string $marca, array $kit, array $base): void {
