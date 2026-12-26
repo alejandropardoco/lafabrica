@@ -1,5 +1,8 @@
 # Versiones
 
+## v3.9.3 — 2026-12-25
+- Cultura Octano queda con 7 pilares: Recién salido, Hoy en el motor, Bandera a cuadros, ¿Cuál te llevas?, Yo tuve uno, No te la creo y Frases y memes (nuevo). Lo hecho en Carro de película y Suena a motor pasa a No te la creo. Respaldo en `ajustes.respaldo_kit_co_v392`.
+
 ## v3.9.2 — 2026-12-25
 - En Crear las marcas salen como tarjetas, con el logo grande y el nombre debajo.
 

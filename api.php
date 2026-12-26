@@ -230,7 +230,7 @@ function repo_datos(string $url): array {
 
 $a = $_GET['a'] ?? '';
 try {
-  if (app_config(false)) perfiles_migrar();
+  if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); }
   car_api($a);
   switch ($a) {
     // ---------------- sesión ----------------

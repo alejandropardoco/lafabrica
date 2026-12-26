@@ -22,33 +22,30 @@ function perfiles_2026(): array {
   $g = 'grabar';
   return [
   'cultura-octano' => [
-    'alias' => ['contradiccion' => 'no-te-la-creo', 'sabias' => 'no-te-la-creo', 'noticia' => 'hoy-en-el-motor', 'origen' => 'no-te-la-creo', 'mito' => 'no-te-la-creo', 'duelo' => 'cual-te-llevas', 'top3' => 'no-te-la-creo', 'pantalla' => 'carro-de-pelicula'],
-    'tipos' => ['Duelo' => 'cual-te-llevas', 'Mito o verdad' => 'no-te-la-creo', 'Historia' => 'yo-tuve-uno', 'Lanzamiento' => 'recien-salido', 'Pantalla y música' => 'carro-de-pelicula'],
+    'alias' => ['contradiccion' => 'no-te-la-creo', 'sabias' => 'no-te-la-creo', 'noticia' => 'hoy-en-el-motor', 'origen' => 'no-te-la-creo', 'mito' => 'no-te-la-creo', 'duelo' => 'cual-te-llevas', 'top3' => 'no-te-la-creo', 'pantalla' => 'no-te-la-creo', 'carro-de-pelicula' => 'no-te-la-creo', 'suena-a-motor' => 'no-te-la-creo'],
+    'tipos' => ['Duelo' => 'cual-te-llevas', 'Mito o verdad' => 'no-te-la-creo', 'Historia' => 'yo-tuve-uno', 'Lanzamiento' => 'recien-salido', 'Pantalla y música' => 'no-te-la-creo'],
     'pilares' => [
-      perfil('recien-salido', '🚀', 'Recién salido', 'Lanzamientos de carros y motos.', 'Que lleguen los que buscan el modelo nuevo.', 'Precio solo si está confirmado para Colombia; si no lo hay, se dice. Opinión honesta, sin tono publicitario.', ['Llegó a Colombia: ¿vale lo que piden?'],
+      perfil('recien-salido', '🚀', 'Recién salido', 'Lanzamientos y filtraciones de carros, motos, tecnología y accesorios.', 'Que lleguen los que buscan lo nuevo.', 'Una filtración se presenta como filtración, nunca como hecho. Precio solo si está confirmado para Colombia; si no lo hay, se dice. Opinión honesta, sin tono publicitario.', ['Llegó a Colombia: ¿vale lo que piden?', 'Se filtró antes de tiempo: así sería la nueva.', 'Este accesorio promete algo que tu moto no trae.'],
         [[85, 130], 'fotos + contador', 'HOOK: Qué llegó y el dato más fuerte. | LO QUE TRAE: Dos o tres claves, sin recitar la ficha. | PRECIO Y RIVAL: Cuánto vale y contra quién compite. | ¿VALE LA PENA?: Opinión corta: a quién le sirve y a quién no. | CTA: ¿La comprarías?'],
         'PORTADA: Modelo y lo más fuerte que trae. | PRECIO: Confirmado en Colombia, o decir que aún no hay. | CLAVES: Motor, equipamiento y rival. | ¿VALE LA PENA?: Para quién sí y para quién no. | CIERRE: ¿La comprarías?'),
-      perfil('hoy-en-el-motor', '📰', 'Hoy en el motor', 'Actualidad del mundo motor con opinión.', 'Llegar cuando todos están buscando el tema.', 'Se hace el mismo día. Los hechos van confirmados y aparte de la opinión.', ['Cambiaron la norma: ¿esto está bien o mal?'],
+      perfil('hoy-en-el-motor', '📰', 'Hoy en el motor', 'Noticias locales con opinión: normas, prohibiciones, alzas de la gasolina y todo lo que afecte a quien conduce.', 'Aprovechar el tema del día.', 'Se hace el mismo día. Los hechos van confirmados y aparte de la opinión.', ['Cambiaron la norma: ¿esto está bien o mal?', 'Subió la gasolina: esto te cuesta de más llenar el tanque.', 'Desde ahora esto te puede costar una multa.'],
         [[85, 130], 'fotos + animación', 'HOOK: Qué pasó, en una frase. | A QUIÉN AFECTA: Qué cambia para quien maneja. | DETALLES: Dos o tres datos confirmados. | OPINIÓN: Una postura con su razón. | CTA: ¿Bien o mal?'],
         'PORTADA: La noticia en una frase. | QUÉ PASÓ: Los hechos. | A QUIÉN AFECTA: Qué cambia en la vida diaria. | OPINIÓN: Una postura con su razón. | CIERRE: Pregunta que divida.'),
-      perfil('bandera-a-cuadros', '🏁', 'Bandera a cuadros', 'F1 y MotoGP: pilotos, rivalidades, fichajes e historia.', 'Que la hinchada tome partido.', 'Nunca se usan videos de carreras: solo fotos con licencia, animación y datos.', ['Márquez o Rossi: uno de los dos era mejor.'],
+      perfil('bandera-a-cuadros', '🏁', 'Bandera a cuadros', 'Deportes de autos y motos en general: F1, MotoGP, rally, motocross y más. Pilotos, rivalidades, fichajes e historia.', 'Que la hinchada tome partido.', 'Nunca se usan videos de carreras: solo fotos con licencia, animación y datos.', ['Márquez o Rossi: uno de los dos era mejor.'],
         [[95, 140], 'versus + animación', 'HOOK: La rivalidad o el dato que enciende la discusión. | CONTEXTO: Quién, cuándo y qué había en juego. | EL DATO: La cifra que inclina la balanza. | TOMA DE PARTIDO: De qué lado se pone la cuenta y por qué. | CTA: ¿Tú con quién?'],
         'PORTADA: La rivalidad o la pregunta. | LADO A: Su mejor argumento, con dato. | LADO B: Su mejor argumento, con dato. | EL DATO QUE DECIDE: La cifra clave. | CIERRE: ¿Tú con quién?'),
-      perfil('cual-te-llevas', '🥊', '¿Cuál te llevas?', 'Duelos: dos vehículos y hay que elegir uno.', 'Comentarios: cada quien defiende el suyo.', 'Rivales que la gente de verdad compara. Cada round lleva un dato.', ['RX 115 o AX 100: solo una es la reina.'],
+      perfil('cual-te-llevas', '🥊', '¿Cuál te llevas?', 'Duelos: moto contra moto o carro contra carro, y hay que elegir uno.', 'Comentarios: cada quien defiende el suyo.', 'Rivales que la gente de verdad compara. Cada round lleva un dato.', ['RX 115 o AX 100: solo una es la reina.'],
         [[100, 145], 'versus + marcador', 'HOOK: Presenta el duelo como una pelea. | ROUND 1: Primera comparación, con dato. | ROUND 2: Segunda comparación. | ROUND 3: Tercera comparación. | GANADOR: Quién gana y por qué, o empate honesto. | CTA: ¿Tú cuál?'],
         'PORTADA: Los dos rivales. | ROUND 1: Una comparación con dato. | ROUND 2: Otra comparación. | ROUND 3: La que más duele. | CIERRE: ¿Con cuál te quedas?'),
       perfil('yo-tuve-uno', '📼', 'Yo tuve uno', 'Nostalgia de los carros y motos que rodaron en Colombia.', 'Que etiqueten a quien tuvo uno y lo compartan.', 'En segunda persona y con recuerdos concretos. Nada de tono de enciclopedia.', ['Si tu papá tuvo un Renault 4, esto te va a doler.'],
         [[95, 140], 'línea de tiempo + fotos de época', 'HOOK: El recuerdo que todos tienen. | CÓMO LLEGÓ: Cuándo y por qué se volvió común en Colombia. | EL DETALLE: Eso que solo sabe quien lo tuvo. | QUÉ PASÓ: Por qué desapareció o cuánto vale hoy. | CTA: ¿Cuál fue el tuyo?'],
         'PORTADA: El vehículo y el recuerdo. | CÓMO LLEGÓ: Año y contexto. | LA ÉPOCA: Cuando estaba en todas partes. | HOY: Dónde quedó y cómo se consigue. | CIERRE: ¿Cuál fue el tuyo?'),
-      perfil('no-te-la-creo', '🤯', 'No te la creo', 'Historias increíbles, contradicciones y mitos del mundo motor.', 'Que lo vean hasta el final y lo discutan.', 'Lo increíble va primero y la prueba después. Dos fuentes para cada dato duro.', ['El carro más seguro del mundo… mataba a sus pilotos.', '¿Calentar la moto 10 minutos sirve de algo?'],
+      perfil('no-te-la-creo', '🤯', 'No te la creo', 'Historias increíbles, mitos y efemérides: qué pasó un día como hoy en el mundo motor.', 'Que lo vean hasta el final.', 'Lo increíble va primero y la prueba después. Dos fuentes para cada dato duro; en las efemérides se confirman el día, el mes y el año.', ['El carro más seguro del mundo… mataba a sus pilotos.', '¿Calentar la moto 10 minutos sirve de algo?', 'Un día como hoy cambió la historia de las motos.'],
         [[95, 145], 'animación + sello', 'HOOK: Lo increíble en una frase. | CONTEXTO: Quién, cuándo y dónde, contado como historia. | LA PRUEBA: El dato que lo confirma o lo tumba, con una comparación de la vida diaria. | VEREDICTO: Verdad, mito o a medias. | CTA: ¿Te la creías?'],
         'PORTADA: La afirmación como la dice la gente. | LO QUE SE DICE: Por qué tantos lo creen. | LA PRUEBA: El dato, con fuente. | VEREDICTO: Mito, verdad o a medias. | CIERRE: ¿Tú la creías?'),
-      perfil('carro-de-pelicula', '🎬', 'Carro de película', 'El vehículo de la película o la serie.', 'Juntar el recuerdo con la curiosidad.', 'Todo entra por el vehículo. Sin clips de la película: la escena se describe o se dibuja.', ['La moto de Terminator 2 no era la que crees.'],
-        [[95, 140], 'fotos + texto', 'HOOK: La escena que todos recuerdan. | EL VEHÍCULO REAL: Qué modelo era de verdad. | EL SECRETO: Lo que casi nadie sabe del rodaje. | CTA: ¿Qué otra película quieres?'],
-        'PORTADA: La película y su vehículo. | FICHA: Película, vehículo y quién lo maneja. | EL SECRETO: Lo que no se vio. | CIERRE: ¿Cuál falta?'),
-      perfil('suena-a-motor', '🎸', 'Suena a motor', 'Canciones y artistas con su carro o su moto.', 'Que comenten «falta esta».', 'La canción se nombra, nunca se pone. Todo entra por el vehículo.', ['Janis Joplin pidió un Mercedes… y ya tenía un Porsche.'],
-        [[85, 130], 'fotos + texto', 'HOOK: La canción o el artista. | SU VEHÍCULO: Cuál era y cómo llegó a él. | LA HISTORIA: El dato que casi nadie sabe. | CTA: ¿Cuál canción falta?'],
-        'PORTADA: La canción o el artista. | EL VEHÍCULO: Modelo y año. | LA HISTORIA: El dato que sorprende. | CIERRE: ¿Cuál falta?'),
+      perfil('frases-y-memes', '😂', 'Frases y memes', 'Frases, memes y situaciones de la cultura del automóvil y la moto, con ganas de volverse virales.', 'Que lo compartan y llegue gente que aún no nos sigue.', 'Humor amable y hecho por nosotros: no se usan memes, fotos ni videos de otros. Nada de burlarse de quien tiene un carro o una moto barata.', ['«Voy a lavar el carro»: cinco horas después…', 'Nadie: … Tú, mirando tu moto una última vez antes de entrar.', 'Los carros no se venden: se despiden.'],
+        [[95, 140], 'situación + texto grande', 'HOOK: La frase o la situación que todos han vivido. | EJEMPLOS: Dos o tres casos, cada uno más exagerado. | REMATE: Corto y sin explicar el chiste. | CTA: Etiqueta al que es así.'],
+        'PORTADA: La frase o la situación. | EJEMPLOS: Uno por lámina. | REMATE: El más exagerado. | CIERRE: Etiqueta al que es así.'),
     ]],
   'soymotero' => [
     'alias' => ['noticia' => 'lo-nuevo', 'lanzamiento' => 'lo-nuevo', 'debate' => 'la-comunidad-opina', 'sabias' => 'esto-no-lo-sabias', 'top3' => 'esto-no-lo-sabias'],
@@ -146,6 +143,21 @@ function perfiles_migrar(): void {
     db()->prepare("UPDATE marcas SET kit = ? WHERE id = ?")->execute([je($k), $m['id']]);
   }
   ajuste_set('perfiles_v', PERFIL_V);
+}
+/** Los 7 pilares de Cultura Octano que definió Alejandro el 2026-12-25. Se corre una vez; lo de cada formato y los pilares propios se conservan. */
+function perfiles_co_7(): void {
+  if (ajuste('pilares_co') === 7) return;
+  $st = db()->prepare("SELECT kit FROM marcas WHERE id = 'cultura-octano'"); $st->execute();
+  if ($f = $st->fetch()) {
+    $k = json_decode($f['kit'], true) ?: []; $n = perfiles_2026()['cultura-octano'];
+    if (!ajuste('respaldo_kit_co_v392')) ajuste_set('respaldo_kit_co_v392', $k);
+    $hay = array_column($k['pilares'] ?? [], null, 'id'); $ids = array_column($n['pilares'], 'id');
+    $k['pilares'] = array_map(fn($p) => isset($hay[$p['id']]) ? array_merge($hay[$p['id']], array_intersect_key($p, array_flip(['descripcion', 'para_que', 'regla'])), ['ganchos' => array_values(array_unique([...($hay[$p['id']]['ganchos'] ?? []), ...$p['ganchos']]))]) : $p, $n['pilares']);
+    foreach ($hay as $id => $p) if (!in_array($id, [...$ids, 'carro-de-pelicula', 'suena-a-motor'], true)) $k['pilares'][] = $p;
+    $k['alias'] = array_merge($k['alias'] ?? [], $n['alias']);
+    db()->prepare("UPDATE marcas SET kit = ? WHERE id = 'cultura-octano'")->execute([je($k)]);
+  }
+  ajuste_set('pilares_co', 7);
 }
 /** Todo pilar debe poder hacer un carrusel: un tipo general por marca y, si la marca no tenía ninguno, unos básicos en sus colores. */
 function perfiles_tipos_base(string $marca, array $kit, array $base): void {
