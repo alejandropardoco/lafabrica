@@ -1,5 +1,8 @@
 # Versiones
 
+## v3.11.2 — 2026-12-26
+- Cultura Octano: sale el diseño Póster de Bandera a cuadros, que sigue con Noticia y Colección. Copia en `ajustes.respaldo_poster_co`.
+
 ## v3.11.1 — 2026-12-26
 - Una sola carta de colección para el Versus y la Colección: cabecera de color con código, país y bandera, franja azul con el nombre y los datos sobre amarillo, en papel envejecido (tinta cálida, rayones, esquinas gastadas y un doblez). Cada carta se gasta distinto.
 - El cierre de la Colección abre en abanico las mismas cartas del carrusel. La caja también se ve usada.

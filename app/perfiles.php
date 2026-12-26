@@ -284,6 +284,15 @@ function perfiles_co_cartas(): void {
   }
   if ($antes) ajuste_set('respaldo_cartas_co_v311', $antes);
 }
+/** El Póster de Cultura Octano no le gustó a Alejandro (2026-12-26): sale de los diseños. Se corre una vez; copia en ajustes.respaldo_poster_co. */
+function perfiles_co_sin_poster(): void {
+  if (ajuste('poster_co') === 1) return;
+  ajuste_set('poster_co', 1);
+  $st = db()->prepare("SELECT * FROM plantillas WHERE marca_id = 'cultura-octano' AND nombre = 'Póster' AND pilar = 'bandera-a-cuadros'"); $st->execute();
+  if (!$v = $st->fetchAll()) return;
+  ajuste_set('respaldo_poster_co', $v);
+  foreach ($v as $p) db()->prepare("DELETE FROM plantillas WHERE id = ?")->execute([$p['id']]);
+}
 /** Lo que se guarda en videos.montaje: vacío es el narrado de siempre. Sin elección, el primero del pilar. */
 function montaje_de(array $marca, string $pilar, $pedido = null): string {
   $m = in_array($pedido, MONTAJES, true) ? $pedido : (string)(pilar_kit($marca['kit'], $pilar)['formatos']['reel']['montajes'][0] ?? '');
