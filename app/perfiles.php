@@ -331,6 +331,22 @@ function perfiles_sm(): void {
   }
   db()->prepare("UPDATE marcas SET kit = ? WHERE id = ?")->execute([je($k), $m]);
 }
+/** Pilar 12 de SoyMotero (pedido de Alejandro, 2026-12-26), el mismo de SMNCO. Solo agrega. Se corre una vez. */
+function perfiles_sm_competicion(): void {
+  if (ajuste('sm_competicion') === 1) return;
+  $st = db()->prepare("SELECT kit FROM marcas WHERE id = 'soymotero'"); $st->execute(); $f = $st->fetch();
+  ajuste_set('sm_competicion', 1); if (!$f) return;
+  $k = json_decode($f['kit'], true) ?: []; if (in_array('competicion', array_column($k['pilares'] ?? [], 'id'), true)) return;
+  if (!ajuste('respaldo_kit_sm_v3121')) ajuste_set('respaldo_kit_sm_v3121', $k);
+  $p = perfil('competicion', '🏁', 'Competición', 'MotoGP y competición, con David Alonso como protagonista: horarios, resultados, tabla y noticias.', 'Que la afición colombiana nos siga para saber cómo va David carrera a carrera.',
+    'Horarios siempre en hora de Colombia y resultados confirmados con la fuente oficial. Un rumor se dice como rumor.', ['¿A qué hora corre David Alonso este domingo?'],
+    [[85, 130], 'fotos + texto grande', 'HOOK: El resultado o el dato más fuerte de David. | QUÉ PASÓ: Los hechos confirmados. | EL DATO: Puesto, tiempo o puntos. | LO QUE SIGUE: La próxima carrera, en hora de Colombia. | CTA: ¿En qué puesto termina la próxima?'],
+    'PORTADA: La pregunta o el resultado que importa. | EL DATO: Horario, puesto o tiempo confirmado. | CONTEXTO: Qué significa para David. | TABLA: Cómo va el campeonato. | CIERRE: ¿En qué puesto termina?');
+  $p['formatos']['reel']['notas'] = 'Reel corto de noticia. No usar videos de la transmisión de las carreras.';
+  $p['formatos']['reel']['montajes'] = ['titular'];
+  $p['formatos']['carrusel']['notas'] = 'Antes de la carrera, horarios. Al terminar, podio y «Así le fue a David».';
+  $k['pilares'][] = $p; db()->prepare("UPDATE marcas SET kit = ? WHERE id = 'soymotero'")->execute([je($k)]);
+}
 /** Lo que se guarda en videos.montaje: vacío es el narrado de siempre. Sin elección, el primero del pilar. */
 function montaje_de(array $marca, string $pilar, $pedido = null): string {
   $m = in_array($pedido, MONTAJES, true) ? $pedido : (string)(pilar_kit($marca['kit'], $pilar)['formatos']['reel']['montajes'][0] ?? '');

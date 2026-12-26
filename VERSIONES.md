@@ -1,5 +1,8 @@
 # Versiones
 
+## v3.12.2 — 2026-12-26
+- SoyMotero: pilar 12, Competición, con David Alonso como protagonista. Se suma al final; los otros 11 no cambian. Copia del perfil anterior en `ajustes.respaldo_kit_sm_v3121`. El mismo pilar está en SMNCO v1.55.
+
 ## v3.12.1 — 2026-12-26
 - SoyMotero: ficha de la marca (qué es, lema, público y promesa), tono y cierre dictados por Alejandro, y la regla de escribir «cc» y nunca «cm3».
 - Los 11 pilares de SoyMotero quedan con el texto de SMNCO, incluida su línea de formato, y cada uno arranca en su tipo de reel. La prueba, El experto y #SoyMotera abren en guion para grabar.
