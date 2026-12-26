@@ -1,0 +1,3696 @@
+{
+ "fondos": [
+  [
+   "rasgado",
+   "Papel rasgado naranja y asfalto"
+  ],
+  [
+   "naranja",
+   "Pared naranja gastada"
+  ],
+  [
+   "asfalto",
+   "Asfalto"
+  ],
+  [
+   "papel",
+   "Papel arrugado"
+  ],
+  [
+   "azul",
+   "Mesa azul"
+  ],
+  [
+   "verde",
+   "Mesa verde"
+  ],
+  [
+   "rojo",
+   "Mesa roja"
+  ],
+  [
+   "morado",
+   "Mesa morada"
+  ]
+ ],
+ "tipos": [
+  {
+   "pilar": "cual-te-llevas",
+   "nombre": "Versus",
+   "spec": {
+    "formato": "4:5",
+    "serie": "¿Cuál te llevas?",
+    "enfoque": "Es una pelea y la marca toma partido. La portada enfrenta a los dos sin decir quién gana. Cada vehículo sale en su tarjeta de colección con los mismos seis datos y en el mismo orden, para poder compararlos. En el cara a cara gana el que tenga el mejor dato: marca el ganador con un asterisco y no regales empates. Después va la opinión de la marca, picante y con razones, sin burlarse de quien tiene el otro. Se remata pidiendo que comenten 1A o 1B. Compara solo versiones que se venden hoy y no inventes ningún dato: si no está confirmado, va «Por confirmar» y esa fila no lleva ganador.",
+    "estilo": {
+     "fondo": "#0E0E0E",
+     "texto": "#F2F0EB",
+     "suave": "#A5A29A",
+     "acento": "#FF4A1C",
+     "fuente_titulo": "Archivo",
+     "fuente_cuerpo": "Archivo",
+     "cabecera": false,
+     "titulo": {
+      "tam": 124,
+      "peso": 900,
+      "cursiva": true,
+      "mayus": true,
+      "ancho": 125,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 37,
+      "peso": 550,
+      "color": "texto"
+     },
+     "detalle": "ninguno",
+     "pie": {
+      "logo": true,
+      "logo_tam": 56,
+      "paginador": "numero"
+     }
+    },
+    "laminas": [
+     {
+      "tipo": "enfrentados",
+      "nombre": "Portada",
+      "guia": "La pregunta del duelo en máximo 4 palabras. a = marca y modelo del primero, b = del segundo. buscar y buscar2 = foto de lado de cada uno, completo.",
+      "titulo": "¿Cuál te llevas?",
+      "a": "Yamaha MT-03",
+      "b": "KTM 390 Duke",
+      "buscar": "Yamaha MT-03",
+      "buscar2": "KTM 390 Duke",
+      "foto": "mt03-recorte",
+      "foto2": "duke-recorte",
+      "elementos": [
+       {
+        "id": "@rasgado",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "pie": {
+        "mono": true
+       }
+      }
+     },
+     {
+      "tipo": "tarjeta",
+      "nombre": "Tarjeta 1A",
+      "guia": "Código, marca, modelo, país de origen de la marca (nombre completo en español), 3 rivales reales separados por coma y 6 filas en este orden: Año o Cilindraje, Cilindros, Potencia, Torque, Peso, Precio. Precio en Colombia solo si está confirmado; si no, «Por confirmar». Valores de máximo 12 caracteres.",
+      "numero": "1A",
+      "ante": "Yamaha",
+      "titulo": "Yamaha MT-03",
+      "a": "Japón",
+      "cuerpo": "390 Duke, RTR 310, Z500",
+      "filas": [
+       [
+        "Cilindraje",
+        "321 cc"
+       ],
+       [
+        "Cilindros",
+        "2"
+       ],
+       [
+        "Potencia",
+        "42 HP"
+       ],
+       [
+        "Torque",
+        "29,6 Nm"
+       ],
+       [
+        "Peso",
+        "168 kg"
+       ],
+       [
+        "Precio",
+        "$31.900.000"
+       ]
+      ],
+      "buscar": "Yamaha MT-03",
+      "foto": "mt03",
+      "elementos": [
+       {
+        "id": "@naranja",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "acento": "#E4452E",
+       "pie": {
+        "mono": true
+       }
+      }
+     },
+     {
+      "tipo": "tarjeta",
+      "nombre": "Tarjeta 1B",
+      "guia": "Código, marca, modelo, país de origen de la marca (nombre completo en español), 3 rivales reales separados por coma y 6 filas en este orden: Año o Cilindraje, Cilindros, Potencia, Torque, Peso, Precio. Precio en Colombia solo si está confirmado; si no, «Por confirmar». Valores de máximo 12 caracteres.",
+      "numero": "1B",
+      "ante": "KTM",
+      "titulo": "KTM 390 Duke",
+      "a": "Austria",
+      "cuerpo": "MT-03, RTR 310, Z500",
+      "filas": [
+       [
+        "Cilindraje",
+        "399 cc"
+       ],
+       [
+        "Cilindros",
+        "1"
+       ],
+       [
+        "Potencia",
+        "44 HP"
+       ],
+       [
+        "Torque",
+        "39 Nm"
+       ],
+       [
+        "Peso",
+        "165 kg"
+       ],
+       [
+        "Precio",
+        "Por confirmar"
+       ]
+      ],
+      "buscar": "KTM 390 Duke",
+      "foto": "duke",
+      "elementos": [
+       {
+        "id": "@asfalto",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "acento": "#E4452E"
+      }
+     },
+     {
+      "tipo": "marcador",
+      "nombre": "Cara a cara",
+      "guia": "nombre_a y nombre_b cortos. 5 filas; cada valor va «izquierda | derecha» y lleva * al final el que gana. Máximo 10 caracteres por valor. buscar y buscar2 iguales a los de la portada.",
+      "nombre_a": "MT-03",
+      "nombre_b": "390 Duke",
+      "filas": [
+       [
+        "Cilindraje",
+        "321 cc | 399 cc*"
+       ],
+       [
+        "Cilindros",
+        "2* | 1"
+       ],
+       [
+        "Potencia",
+        "42 HP | 44 HP*"
+       ],
+       [
+        "Torque",
+        "29,6 Nm | 39 Nm*"
+       ],
+       [
+        "Peso",
+        "168 kg | 165 kg*"
+       ]
+      ],
+      "buscar": "Yamaha MT-03",
+      "buscar2": "KTM 390 Duke",
+      "foto": "mt03-recorte",
+      "foto2": "duke-recorte",
+      "elementos": [
+       {
+        "id": "@asfalto",
+        "op": 100
+       }
+      ]
+     },
+     {
+      "tipo": "texto",
+      "nombre": "La opinión",
+      "guia": "Quién gana según la marca y por qué. Título de máximo 8 palabras que pique; cuerpo de máximo 25 palabras con los datos que lo sustentan. buscar = el ganador.",
+      "titulo": "Nos llevamos la Duke. Lloren, yamaheros.",
+      "cuerpo": "Más potencia, 9,4 Nm más de torque y 3 kilos menos. La MT-03 tiene un cilindro más y ni así le alcanza.",
+      "buscar": "KTM 390 Duke",
+      "foto": "duke-recorte",
+      "elementos": [
+       {
+        "id": "@naranja",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "titulo": {
+        "tam": 76,
+        "peso": 900,
+        "cursiva": true,
+        "mayus": true,
+        "ancho": 125,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "recorte",
+        "alto": 56
+       },
+       "bloque": {
+        "pos": "abajo",
+        "margen": 64,
+        "caja": "ninguna",
+        "alinea": "izq"
+       },
+       "suave": "#F2F0EB",
+       "pie": {
+        "mono": true
+       }
+      }
+     },
+     {
+      "tipo": "enfrentados",
+      "nombre": "Cierre",
+      "guia": "Pide votar comentando 1A o 1B, en máximo 5 palabras. a y b con su código y modelo.",
+      "titulo": "Comenta 1A o 1B",
+      "a": "1A · MT-03",
+      "b": "1B · 390 Duke",
+      "buscar": "Yamaha MT-03",
+      "buscar2": "KTM 390 Duke",
+      "foto": "mt03-recorte",
+      "foto2": "duke-recorte",
+      "elementos": [
+       {
+        "id": "@rasgado",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "pie": {
+        "mono": true
+       }
+      }
+     }
+    ]
+   },
+   "refs": [
+    {
+     "archivo": "ref6",
+     "original": "Tarjeta de carrera",
+     "parte": "portada"
+    },
+    {
+     "archivo": "ref5",
+     "original": "Star Collection",
+     "parte": "interna"
+    }
+   ],
+   "nota": "Dos vehículos enfrentados, tarjetas de colección y cara a cara. Fondos con textura."
+  },
+  {
+   "pilar": "yo-tuve-uno",
+   "nombre": "Colección",
+   "spec": {
+    "formato": "4:5",
+    "serie": "Yo tuve uno",
+    "enfoque": "Es una baraja de cartas de colección como las de la infancia. El tema cambia en cada carrusel (por ejemplo: Deportivos de los 80, Los del barrio en los 90, Motos de dos tiempos) y la caja lleva ese tema como título. Cinco cartas, una por vehículo, con los mismos seis datos y en el mismo orden. Escoge cinco que la gente discuta, no los cinco obvios, y ordénalos para que la última carta sorprenda. Aquí mandan los que rodaron en Colombia y los que uno tenía en póster en el cuarto. La última lámina pregunta cuál faltó. Cada dato va confirmado; si no se confirma, se cambia el vehículo o el dato.",
+    "estilo": {
+     "fondo": "#0E0E0E",
+     "texto": "#F2F0EB",
+     "suave": "#A5A29A",
+     "acento": "#FF4A1C",
+     "fuente_titulo": "Archivo",
+     "fuente_cuerpo": "Kaushan Script",
+     "cabecera": false,
+     "titulo": {
+      "tam": 84,
+      "peso": 900,
+      "cursiva": true,
+      "mayus": true,
+      "ancho": 125,
+      "color": "texto"
+     },
+     "detalle": "ninguno",
+     "pie": {
+      "logo": true,
+      "logo_tam": 56,
+      "paginador": "numero"
+     }
+    },
+    "laminas": [
+     {
+      "tipo": "caja",
+      "nombre": "La caja",
+      "guia": "ante = «1ª edición» (o la que siga). titulo = el tema en máximo 4 palabras. buscar = el vehículo más llamativo de los cinco, de lado y completo.",
+      "ante": "1ª edición",
+      "titulo": "Deportivos de los 80",
+      "buscar": "Ferrari F40",
+      "foto": "f40-recorte",
+      "elementos": [
+       {
+        "id": "@azul",
+        "op": 100
+       }
+      ]
+     },
+     {
+      "tipo": "tarjeta",
+      "nombre": "Carta 1A",
+      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "numero": "1A",
+      "ante": "Ferrari",
+      "titulo": "Ferrari F40",
+      "a": "Italia",
+      "cuerpo": "Countach, Testarossa, 959, M3",
+      "filas": [
+       [
+        "Año",
+        "1987"
+       ],
+       [
+        "Cilindraje",
+        "2.936 cc"
+       ],
+       [
+        "Potencia",
+        "478 HP"
+       ],
+       [
+        "Cilindros",
+        "8"
+       ],
+       [
+        "Velocidad",
+        "324 km/h"
+       ],
+       [
+        "Peso",
+        "1.254 kg"
+       ]
+      ],
+      "buscar": "Ferrari F40",
+      "foto": "f40",
+      "enc": {
+       "x": 50,
+       "y": 45,
+       "z": 1
+      },
+      "elementos": [
+       {
+        "id": "@azul",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "acento": "#17A06B"
+      }
+     },
+     {
+      "tipo": "tarjeta",
+      "nombre": "Carta 1B",
+      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "numero": "1B",
+      "ante": "Lamborghini",
+      "titulo": "Lamborghini Countach",
+      "a": "Italia",
+      "cuerpo": "F40, Testarossa, 959, M3",
+      "filas": [
+       [
+        "Año",
+        "1985"
+       ],
+       [
+        "Cilindraje",
+        "5.167 cc"
+       ],
+       [
+        "Potencia",
+        "455 HP"
+       ],
+       [
+        "Cilindros",
+        "12"
+       ],
+       [
+        "Velocidad",
+        "295 km/h"
+       ],
+       [
+        "Peso",
+        "1.490 kg"
+       ]
+      ],
+      "buscar": "Lamborghini Countach",
+      "foto": "countach",
+      "enc": {
+       "x": 50,
+       "y": 90,
+       "z": 1
+      },
+      "elementos": [
+       {
+        "id": "@verde",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "acento": "#F28A1E"
+      }
+     },
+     {
+      "tipo": "tarjeta",
+      "nombre": "Carta 1C",
+      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "numero": "1C",
+      "ante": "Ferrari",
+      "titulo": "Ferrari Testarossa",
+      "a": "Italia",
+      "cuerpo": "F40, Countach, 959, M3",
+      "filas": [
+       [
+        "Año",
+        "1984"
+       ],
+       [
+        "Cilindraje",
+        "4.943 cc"
+       ],
+       [
+        "Potencia",
+        "390 HP"
+       ],
+       [
+        "Cilindros",
+        "12"
+       ],
+       [
+        "Velocidad",
+        "290 km/h"
+       ],
+       [
+        "Peso",
+        "1.630 kg"
+       ]
+      ],
+      "buscar": "Ferrari Testarossa",
+      "foto": "testa",
+      "enc": {
+       "x": 50,
+       "y": 60,
+       "z": 1
+      },
+      "elementos": [
+       {
+        "id": "@rojo",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "acento": "#2FA9DE"
+      }
+     },
+     {
+      "tipo": "tarjeta",
+      "nombre": "Carta 1D",
+      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "numero": "1D",
+      "ante": "Porsche",
+      "titulo": "Porsche 959",
+      "a": "Alemania",
+      "cuerpo": "F40, Countach, Testarossa, M3",
+      "filas": [
+       [
+        "Año",
+        "1986"
+       ],
+       [
+        "Cilindraje",
+        "2.849 cc"
+       ],
+       [
+        "Potencia",
+        "450 HP"
+       ],
+       [
+        "Cilindros",
+        "6"
+       ],
+       [
+        "Velocidad",
+        "317 km/h"
+       ],
+       [
+        "Peso",
+        "1.450 kg"
+       ]
+      ],
+      "buscar": "Porsche 959",
+      "foto": "p959",
+      "enc": {
+       "x": 50,
+       "y": 70,
+       "z": 1
+      },
+      "elementos": [
+       {
+        "id": "@morado",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "acento": "#E8463C"
+      }
+     },
+     {
+      "tipo": "tarjeta",
+      "nombre": "Carta 1E",
+      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "numero": "1E",
+      "ante": "BMW",
+      "titulo": "BMW M3 E30",
+      "a": "Alemania",
+      "cuerpo": "F40, Countach, Testarossa, 959",
+      "filas": [
+       [
+        "Año",
+        "1986"
+       ],
+       [
+        "Cilindraje",
+        "2.302 cc"
+       ],
+       [
+        "Potencia",
+        "200 HP"
+       ],
+       [
+        "Cilindros",
+        "4"
+       ],
+       [
+        "Velocidad",
+        "235 km/h"
+       ],
+       [
+        "Peso",
+        "1.165 kg"
+       ]
+      ],
+      "buscar": "BMW M3 E30",
+      "foto": "m3",
+      "enc": {
+       "x": 50,
+       "y": 60,
+       "z": 1
+      },
+      "elementos": [
+       {
+        "id": "@azul",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "acento": "#9B6BD0"
+      }
+     },
+     {
+      "tipo": "baraja",
+      "nombre": "Cierre",
+      "guia": "Pregunta cuál faltó, en máximo 5 palabras. El cuerpo pide escribirlo con marca y año.",
+      "titulo": "¿Cuál faltó en la baraja?",
+      "cuerpo": "Escríbelo con marca y año.\nLos más pedidos salen en la 2ª edición.",
+      "elementos": [
+       {
+        "id": "@azul",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "foto": {
+        "modo": "ninguna"
+       }
+      }
+     }
+    ]
+   },
+   "refs": [
+    {
+     "archivo": "ref7",
+     "original": "Super Deportivos",
+     "parte": "portada"
+    },
+    {
+     "archivo": "ref5",
+     "original": "Star Collection",
+     "parte": "interna"
+    },
+    {
+     "archivo": "ref6",
+     "original": "Tarjeta de carrera",
+     "parte": "interna"
+    }
+   ],
+   "nota": "Baraja de cartas: la caja con el tema y cinco tarjetas. El tema cambia cada vez."
+  },
+  {
+   "pilar": "bandera-a-cuadros",
+   "nombre": "Colección",
+   "spec": {
+    "formato": "4:5",
+    "serie": "Bandera a cuadros",
+    "enfoque": "Es una baraja de cartas de colección como las de la infancia. El tema cambia en cada carrusel (por ejemplo: Los F1 más feos, Motos campeonas de MotoGP, Bestias del Grupo B) y la caja lleva ese tema como título. Cinco cartas, una por vehículo, con los mismos seis datos y en el mismo orden. Escoge cinco que la gente discuta, no los cinco obvios, y ordénalos para que la última carta sorprenda. Aquí son máquinas de competencia o pilotos con su máquina. La última lámina pregunta cuál faltó. Cada dato va confirmado; si no se confirma, se cambia el vehículo o el dato.",
+    "estilo": {
+     "fondo": "#0E0E0E",
+     "texto": "#F2F0EB",
+     "suave": "#A5A29A",
+     "acento": "#FF4A1C",
+     "fuente_titulo": "Archivo",
+     "fuente_cuerpo": "Kaushan Script",
+     "cabecera": false,
+     "titulo": {
+      "tam": 84,
+      "peso": 900,
+      "cursiva": true,
+      "mayus": true,
+      "ancho": 125,
+      "color": "texto"
+     },
+     "detalle": "ninguno",
+     "pie": {
+      "logo": true,
+      "logo_tam": 56,
+      "paginador": "numero"
+     }
+    },
+    "laminas": [
+     {
+      "tipo": "caja",
+      "nombre": "La caja",
+      "guia": "ante = «1ª edición» (o la que siga). titulo = el tema en máximo 4 palabras. buscar = el vehículo más llamativo de los cinco, de lado y completo.",
+      "ante": "1ª edición",
+      "titulo": "Deportivos de los 80",
+      "buscar": "Ferrari F40",
+      "foto": "f40-recorte",
+      "elementos": [
+       {
+        "id": "@azul",
+        "op": 100
+       }
+      ]
+     },
+     {
+      "tipo": "tarjeta",
+      "nombre": "Carta 1A",
+      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "numero": "1A",
+      "ante": "Ferrari",
+      "titulo": "Ferrari F40",
+      "a": "Italia",
+      "cuerpo": "Countach, Testarossa, 959, M3",
+      "filas": [
+       [
+        "Año",
+        "1987"
+       ],
+       [
+        "Cilindraje",
+        "2.936 cc"
+       ],
+       [
+        "Potencia",
+        "478 HP"
+       ],
+       [
+        "Cilindros",
+        "8"
+       ],
+       [
+        "Velocidad",
+        "324 km/h"
+       ],
+       [
+        "Peso",
+        "1.254 kg"
+       ]
+      ],
+      "buscar": "Ferrari F40",
+      "foto": "f40",
+      "enc": {
+       "x": 50,
+       "y": 45,
+       "z": 1
+      },
+      "elementos": [
+       {
+        "id": "@azul",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "acento": "#17A06B"
+      }
+     },
+     {
+      "tipo": "tarjeta",
+      "nombre": "Carta 1B",
+      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "numero": "1B",
+      "ante": "Lamborghini",
+      "titulo": "Lamborghini Countach",
+      "a": "Italia",
+      "cuerpo": "F40, Testarossa, 959, M3",
+      "filas": [
+       [
+        "Año",
+        "1985"
+       ],
+       [
+        "Cilindraje",
+        "5.167 cc"
+       ],
+       [
+        "Potencia",
+        "455 HP"
+       ],
+       [
+        "Cilindros",
+        "12"
+       ],
+       [
+        "Velocidad",
+        "295 km/h"
+       ],
+       [
+        "Peso",
+        "1.490 kg"
+       ]
+      ],
+      "buscar": "Lamborghini Countach",
+      "foto": "countach",
+      "enc": {
+       "x": 50,
+       "y": 90,
+       "z": 1
+      },
+      "elementos": [
+       {
+        "id": "@verde",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "acento": "#F28A1E"
+      }
+     },
+     {
+      "tipo": "tarjeta",
+      "nombre": "Carta 1C",
+      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "numero": "1C",
+      "ante": "Ferrari",
+      "titulo": "Ferrari Testarossa",
+      "a": "Italia",
+      "cuerpo": "F40, Countach, 959, M3",
+      "filas": [
+       [
+        "Año",
+        "1984"
+       ],
+       [
+        "Cilindraje",
+        "4.943 cc"
+       ],
+       [
+        "Potencia",
+        "390 HP"
+       ],
+       [
+        "Cilindros",
+        "12"
+       ],
+       [
+        "Velocidad",
+        "290 km/h"
+       ],
+       [
+        "Peso",
+        "1.630 kg"
+       ]
+      ],
+      "buscar": "Ferrari Testarossa",
+      "foto": "testa",
+      "enc": {
+       "x": 50,
+       "y": 60,
+       "z": 1
+      },
+      "elementos": [
+       {
+        "id": "@rojo",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "acento": "#2FA9DE"
+      }
+     },
+     {
+      "tipo": "tarjeta",
+      "nombre": "Carta 1D",
+      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "numero": "1D",
+      "ante": "Porsche",
+      "titulo": "Porsche 959",
+      "a": "Alemania",
+      "cuerpo": "F40, Countach, Testarossa, M3",
+      "filas": [
+       [
+        "Año",
+        "1986"
+       ],
+       [
+        "Cilindraje",
+        "2.849 cc"
+       ],
+       [
+        "Potencia",
+        "450 HP"
+       ],
+       [
+        "Cilindros",
+        "6"
+       ],
+       [
+        "Velocidad",
+        "317 km/h"
+       ],
+       [
+        "Peso",
+        "1.450 kg"
+       ]
+      ],
+      "buscar": "Porsche 959",
+      "foto": "p959",
+      "enc": {
+       "x": 50,
+       "y": 70,
+       "z": 1
+      },
+      "elementos": [
+       {
+        "id": "@morado",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "acento": "#E8463C"
+      }
+     },
+     {
+      "tipo": "tarjeta",
+      "nombre": "Carta 1E",
+      "guia": "numero = código, ante = marca, titulo = modelo, a = país de la marca en español, cuerpo = los otros cuatro de la baraja separados por coma. 6 filas: Año, Cilindraje, Potencia, Cilindros, Velocidad, Peso. Valores de máximo 12 caracteres.",
+      "numero": "1E",
+      "ante": "BMW",
+      "titulo": "BMW M3 E30",
+      "a": "Alemania",
+      "cuerpo": "F40, Countach, Testarossa, 959",
+      "filas": [
+       [
+        "Año",
+        "1986"
+       ],
+       [
+        "Cilindraje",
+        "2.302 cc"
+       ],
+       [
+        "Potencia",
+        "200 HP"
+       ],
+       [
+        "Cilindros",
+        "4"
+       ],
+       [
+        "Velocidad",
+        "235 km/h"
+       ],
+       [
+        "Peso",
+        "1.165 kg"
+       ]
+      ],
+      "buscar": "BMW M3 E30",
+      "foto": "m3",
+      "enc": {
+       "x": 50,
+       "y": 60,
+       "z": 1
+      },
+      "elementos": [
+       {
+        "id": "@azul",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "acento": "#9B6BD0"
+      }
+     },
+     {
+      "tipo": "baraja",
+      "nombre": "Cierre",
+      "guia": "Pregunta cuál faltó, en máximo 5 palabras. El cuerpo pide escribirlo con marca y año.",
+      "titulo": "¿Cuál faltó en la baraja?",
+      "cuerpo": "Escríbelo con marca y año.\nLos más pedidos salen en la 2ª edición.",
+      "elementos": [
+       {
+        "id": "@azul",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "foto": {
+        "modo": "ninguna"
+       }
+      }
+     }
+    ]
+   },
+   "refs": [
+    {
+     "archivo": "ref7",
+     "original": "Super Deportivos",
+     "parte": "portada"
+    },
+    {
+     "archivo": "ref5",
+     "original": "Star Collection",
+     "parte": "interna"
+    },
+    {
+     "archivo": "ref6",
+     "original": "Tarjeta de carrera",
+     "parte": "interna"
+    }
+   ],
+   "nota": "La misma baraja con tema de competencia."
+  },
+  {
+   "pilar": "recien-salido",
+   "nombre": "Noticia",
+   "spec": {
+    "formato": "4:5",
+    "serie": "Recién salido",
+    "partes": true,
+    "internas": 6,
+    "enfoque": "PORTADA: un titular que pelea: alguien se atrevió, alguien perdió, alguien mintió. Afirma algo verdadero, no hace pregunta ni resume la nota.\nINTERNAS: un solo hecho por lámina, en 2 o 3 líneas, sin título. Cada foto muestra justo eso de lo que habla el texto. La información sube: primero qué es, después el dato que sorprende. La penúltima suelta la mala noticia o el pero.\nCIERRE: una pregunta polémica en mayúsculas, con nombres propios, que obligue a tomar partido.\nUna filtración se cuenta como filtración.",
+    "estilo": {
+     "fondo": "#0E0E0E",
+     "texto": "#F2F0EB",
+     "suave": "#A5A29A",
+     "acento": "#FF4A1C",
+     "fuente_titulo": "Archivo",
+     "fuente_cuerpo": "Archivo",
+     "cabecera": false,
+     "titulo": {
+      "tam": 68,
+      "peso": 900,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 88,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 37,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "abajo",
+      "fuerza": 100
+     },
+     "bloque": {
+      "pos": "abajo",
+      "alinea": "izq",
+      "margen": 72,
+      "caja": "ninguna"
+     },
+     "detalle": "vertical",
+     "pie": {
+      "logo": true,
+      "logo_tam": 52,
+      "logo_pos": "arriba_izq",
+      "paginador": "flecha"
+     }
+    },
+    "laminas": [
+     {
+      "tipo": "portada",
+      "nombre": "Portada",
+      "guia": "Titular que pelea, máximo 9 palabras. El cuerpo completa la idea en máximo 16 palabras.",
+      "titulo": "KTM le quitó la excusa a las 300",
+      "cuerpo": "La Duke pequeña ya va en 399 cc y sigue siendo de un solo cilindro.",
+      "buscar": "KTM 390 Duke",
+      "foto": "duke",
+      "estilo": {
+       "titulo": {
+        "tam": 68,
+        "peso": 900,
+        "cursiva": false,
+        "mayus": true,
+        "ancho": 88,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 37,
+        "peso": 500,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "fondo",
+        "tono": "color",
+        "brillo": 100
+       },
+       "velo": {
+        "tipo": "abajo",
+        "fuerza": 100
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "detalle": "vertical",
+       "pie": {
+        "logo": true,
+        "logo_tam": 52,
+        "logo_pos": "arriba_izq",
+        "paginador": "flecha"
+       }
+      },
+      "parte": "portada"
+     },
+     {
+      "tipo": "texto",
+      "nombre": "Un hecho",
+      "guia": "Un solo hecho en máximo 22 palabras, sin título. Es el diseño que más se usa.",
+      "cuerpo": "La nueva 390 Duke entrega 44 caballos y pesa 165 kilos con todo.",
+      "buscar": "KTM 390 Duke",
+      "foto": "duke",
+      "enc": {
+       "x": 60,
+       "y": 60,
+       "z": 1.5
+      },
+      "estilo": {
+       "titulo": {
+        "tam": 68,
+        "peso": 900,
+        "cursiva": false,
+        "mayus": true,
+        "ancho": 88,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 37,
+        "peso": 500,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "fondo",
+        "tono": "color",
+        "brillo": 100
+       },
+       "velo": {
+        "tipo": "abajo",
+        "fuerza": 100
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "detalle": "vertical",
+       "pie": {
+        "logo": true,
+        "logo_tam": 52,
+        "logo_pos": "arriba_izq",
+        "paginador": "flecha"
+       }
+      },
+      "parte": "interna"
+     },
+     {
+      "tipo": "numero",
+      "nombre": "El dato",
+      "guia": "Una cifra que sorprende (precio, potencia, fecha) y una frase que la explique en máximo 14 palabras.",
+      "numero": "399 cc",
+      "cuerpo": "En un solo cilindro. Sus rivales japonesas usan dos.",
+      "buscar": "KTM 390 Duke",
+      "foto": "mt03",
+      "estilo": {
+       "titulo": {
+        "tam": 68,
+        "peso": 900,
+        "cursiva": false,
+        "mayus": true,
+        "ancho": 88,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 37,
+        "peso": 500,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "fondo",
+        "tono": "color",
+        "brillo": 100
+       },
+       "velo": {
+        "tipo": "abajo",
+        "fuerza": 100
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "detalle": "vertical",
+       "pie": {
+        "logo": true,
+        "logo_tam": 52,
+        "logo_pos": "arriba_izq",
+        "paginador": "flecha"
+       },
+       "cifra": {
+        "tam": 130,
+        "color": "acento"
+       }
+      },
+      "parte": "interna"
+     },
+     {
+      "tipo": "texto",
+      "nombre": "La mala noticia",
+      "guia": "Va de penúltima. Título fijo «La mala noticia» y el pero en máximo 22 palabras.",
+      "titulo": "La mala noticia",
+      "cuerpo": "El precio para Colombia todavía no está confirmado.",
+      "buscar": "KTM 390 Duke",
+      "foto": "mt03",
+      "enc": {
+       "x": 40,
+       "y": 50,
+       "z": 1.4
+      },
+      "estilo": {
+       "titulo": {
+        "tam": 50,
+        "peso": 900,
+        "cursiva": false,
+        "mayus": true,
+        "ancho": 88,
+        "color": "acento"
+       },
+       "cuerpo": {
+        "tam": 37,
+        "peso": 500,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "fondo",
+        "tono": "color",
+        "brillo": 100
+       },
+       "velo": {
+        "tipo": "abajo",
+        "fuerza": 100
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "detalle": "vertical",
+       "pie": {
+        "logo": true,
+        "logo_tam": 52,
+        "logo_pos": "arriba_izq",
+        "paginador": "flecha"
+       }
+      },
+      "parte": "interna"
+     },
+     {
+      "tipo": "pregunta",
+      "nombre": "Cierre",
+      "guia": "Pregunta polémica con nombres propios, máximo 12 palabras. El cuerpo pide la respuesta en una línea.",
+      "titulo": "¿Un cilindro de KTM le gana a dos de Yamaha?",
+      "cuerpo": "Dilo abajo, con argumentos.",
+      "buscar": "KTM 390 Duke",
+      "foto": "duke",
+      "enc": {
+       "x": 50,
+       "y": 40,
+       "z": 1.2
+      },
+      "estilo": {
+       "titulo": {
+        "tam": 68,
+        "peso": 900,
+        "cursiva": false,
+        "mayus": true,
+        "ancho": 88,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 37,
+        "peso": 500,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "fondo",
+        "tono": "color",
+        "brillo": 100
+       },
+       "velo": {
+        "tipo": "abajo",
+        "fuerza": 100
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "detalle": "vertical",
+       "pie": {
+        "logo": true,
+        "logo_tam": 52,
+        "logo_pos": "arriba_izq",
+        "paginador": "flecha"
+       }
+      },
+      "parte": "cierre"
+     }
+    ]
+   },
+   "refs": [
+    {
+     "archivo": "noticia1",
+     "original": "Motorpasión · Nissan Skyline 1",
+     "parte": "portada"
+    },
+    {
+     "archivo": "noticia2",
+     "original": "Motorpasión · Nissan Skyline 2",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia3",
+     "original": "Motorpasión · Nissan Skyline 3",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia4",
+     "original": "Motorpasión · Nissan Skyline 4",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia5",
+     "original": "Motorpasión · Nissan Skyline 5",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia6",
+     "original": "Motorpasión · Nissan Skyline 6",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia7",
+     "original": "Motorpasión · Nissan Skyline 7",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia8",
+     "original": "Motorpasión · Nissan Skyline 8",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia9",
+     "original": "Motorpasión · Nissan Skyline 9",
+     "parte": "cierre"
+    }
+   ],
+   "nota": "Como el carrusel de Motorpasión del Skyline: foto completa, barra al lado y un hecho por lámina. https://www.instagram.com/p/Dg9uqm6kfXi/"
+  },
+  {
+   "pilar": "hoy-en-el-motor",
+   "nombre": "Noticia",
+   "spec": {
+    "formato": "4:5",
+    "serie": "Hoy en el motor",
+    "partes": true,
+    "internas": 6,
+    "enfoque": "PORTADA: un titular que pelea: alguien se atrevió, alguien perdió, alguien mintió. Afirma algo verdadero, no hace pregunta ni resume la nota.\nINTERNAS: un solo hecho por lámina, en 2 o 3 líneas, sin título. Cada foto muestra justo eso de lo que habla el texto. La información sube: primero qué es, después el dato que sorprende. La penúltima suelta la mala noticia o el pero.\nCIERRE: una pregunta polémica en mayúsculas, con nombres propios, que obligue a tomar partido.\nLa lámina de «El dato» lleva cuánto te cuesta a ti.",
+    "estilo": {
+     "fondo": "#0E0E0E",
+     "texto": "#F2F0EB",
+     "suave": "#A5A29A",
+     "acento": "#FF4A1C",
+     "fuente_titulo": "Archivo",
+     "fuente_cuerpo": "Archivo",
+     "cabecera": false,
+     "titulo": {
+      "tam": 68,
+      "peso": 900,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 88,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 37,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "abajo",
+      "fuerza": 100
+     },
+     "bloque": {
+      "pos": "abajo",
+      "alinea": "izq",
+      "margen": 72,
+      "caja": "ninguna"
+     },
+     "detalle": "vertical",
+     "pie": {
+      "logo": true,
+      "logo_tam": 52,
+      "logo_pos": "arriba_izq",
+      "paginador": "flecha"
+     }
+    },
+    "laminas": [
+     {
+      "tipo": "portada",
+      "nombre": "Portada",
+      "guia": "Titular que pelea, máximo 9 palabras. El cuerpo completa la idea en máximo 16 palabras.",
+      "titulo": "KTM le quitó la excusa a las 300",
+      "cuerpo": "La Duke pequeña ya va en 399 cc y sigue siendo de un solo cilindro.",
+      "buscar": "KTM 390 Duke",
+      "foto": "duke",
+      "estilo": {
+       "titulo": {
+        "tam": 68,
+        "peso": 900,
+        "cursiva": false,
+        "mayus": true,
+        "ancho": 88,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 37,
+        "peso": 500,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "fondo",
+        "tono": "color",
+        "brillo": 100
+       },
+       "velo": {
+        "tipo": "abajo",
+        "fuerza": 100
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "detalle": "vertical",
+       "pie": {
+        "logo": true,
+        "logo_tam": 52,
+        "logo_pos": "arriba_izq",
+        "paginador": "flecha"
+       }
+      },
+      "parte": "portada"
+     },
+     {
+      "tipo": "texto",
+      "nombre": "Un hecho",
+      "guia": "Un solo hecho en máximo 22 palabras, sin título. Es el diseño que más se usa.",
+      "cuerpo": "La nueva 390 Duke entrega 44 caballos y pesa 165 kilos con todo.",
+      "buscar": "KTM 390 Duke",
+      "foto": "duke",
+      "enc": {
+       "x": 60,
+       "y": 60,
+       "z": 1.5
+      },
+      "estilo": {
+       "titulo": {
+        "tam": 68,
+        "peso": 900,
+        "cursiva": false,
+        "mayus": true,
+        "ancho": 88,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 37,
+        "peso": 500,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "fondo",
+        "tono": "color",
+        "brillo": 100
+       },
+       "velo": {
+        "tipo": "abajo",
+        "fuerza": 100
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "detalle": "vertical",
+       "pie": {
+        "logo": true,
+        "logo_tam": 52,
+        "logo_pos": "arriba_izq",
+        "paginador": "flecha"
+       }
+      },
+      "parte": "interna"
+     },
+     {
+      "tipo": "numero",
+      "nombre": "El dato",
+      "guia": "Una cifra que sorprende (precio, potencia, fecha) y una frase que la explique en máximo 14 palabras.",
+      "numero": "399 cc",
+      "cuerpo": "En un solo cilindro. Sus rivales japonesas usan dos.",
+      "buscar": "KTM 390 Duke",
+      "foto": "mt03",
+      "estilo": {
+       "titulo": {
+        "tam": 68,
+        "peso": 900,
+        "cursiva": false,
+        "mayus": true,
+        "ancho": 88,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 37,
+        "peso": 500,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "fondo",
+        "tono": "color",
+        "brillo": 100
+       },
+       "velo": {
+        "tipo": "abajo",
+        "fuerza": 100
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "detalle": "vertical",
+       "pie": {
+        "logo": true,
+        "logo_tam": 52,
+        "logo_pos": "arriba_izq",
+        "paginador": "flecha"
+       },
+       "cifra": {
+        "tam": 130,
+        "color": "acento"
+       }
+      },
+      "parte": "interna"
+     },
+     {
+      "tipo": "texto",
+      "nombre": "La mala noticia",
+      "guia": "Va de penúltima. Título fijo «La mala noticia» y el pero en máximo 22 palabras.",
+      "titulo": "La mala noticia",
+      "cuerpo": "El precio para Colombia todavía no está confirmado.",
+      "buscar": "KTM 390 Duke",
+      "foto": "mt03",
+      "enc": {
+       "x": 40,
+       "y": 50,
+       "z": 1.4
+      },
+      "estilo": {
+       "titulo": {
+        "tam": 50,
+        "peso": 900,
+        "cursiva": false,
+        "mayus": true,
+        "ancho": 88,
+        "color": "acento"
+       },
+       "cuerpo": {
+        "tam": 37,
+        "peso": 500,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "fondo",
+        "tono": "color",
+        "brillo": 100
+       },
+       "velo": {
+        "tipo": "abajo",
+        "fuerza": 100
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "detalle": "vertical",
+       "pie": {
+        "logo": true,
+        "logo_tam": 52,
+        "logo_pos": "arriba_izq",
+        "paginador": "flecha"
+       }
+      },
+      "parte": "interna"
+     },
+     {
+      "tipo": "pregunta",
+      "nombre": "Cierre",
+      "guia": "Pregunta polémica con nombres propios, máximo 12 palabras. El cuerpo pide la respuesta en una línea.",
+      "titulo": "¿Un cilindro de KTM le gana a dos de Yamaha?",
+      "cuerpo": "Dilo abajo, con argumentos.",
+      "buscar": "KTM 390 Duke",
+      "foto": "duke",
+      "enc": {
+       "x": 50,
+       "y": 40,
+       "z": 1.2
+      },
+      "estilo": {
+       "titulo": {
+        "tam": 68,
+        "peso": 900,
+        "cursiva": false,
+        "mayus": true,
+        "ancho": 88,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 37,
+        "peso": 500,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "fondo",
+        "tono": "color",
+        "brillo": 100
+       },
+       "velo": {
+        "tipo": "abajo",
+        "fuerza": 100
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "detalle": "vertical",
+       "pie": {
+        "logo": true,
+        "logo_tam": 52,
+        "logo_pos": "arriba_izq",
+        "paginador": "flecha"
+       }
+      },
+      "parte": "cierre"
+     }
+    ]
+   },
+   "refs": [
+    {
+     "archivo": "noticia1",
+     "original": "Motorpasión · Nissan Skyline 1",
+     "parte": "portada"
+    },
+    {
+     "archivo": "noticia2",
+     "original": "Motorpasión · Nissan Skyline 2",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia3",
+     "original": "Motorpasión · Nissan Skyline 3",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia4",
+     "original": "Motorpasión · Nissan Skyline 4",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia5",
+     "original": "Motorpasión · Nissan Skyline 5",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia6",
+     "original": "Motorpasión · Nissan Skyline 6",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia7",
+     "original": "Motorpasión · Nissan Skyline 7",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia8",
+     "original": "Motorpasión · Nissan Skyline 8",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia9",
+     "original": "Motorpasión · Nissan Skyline 9",
+     "parte": "cierre"
+    }
+   ],
+   "nota": "Como el carrusel de Motorpasión del Skyline: foto completa, barra al lado y un hecho por lámina. https://www.instagram.com/p/Dg9uqm6kfXi/"
+  },
+  {
+   "pilar": "bandera-a-cuadros",
+   "nombre": "Noticia",
+   "spec": {
+    "formato": "4:5",
+    "serie": "Bandera a cuadros",
+    "partes": true,
+    "internas": 6,
+    "enfoque": "PORTADA: un titular que pelea: alguien se atrevió, alguien perdió, alguien mintió. Afirma algo verdadero, no hace pregunta ni resume la nota.\nINTERNAS: un solo hecho por lámina, en 2 o 3 líneas, sin título. Cada foto muestra justo eso de lo que habla el texto. La información sube: primero qué es, después el dato que sorprende. La penúltima suelta la mala noticia o el pero.\nCIERRE: una pregunta polémica en mayúsculas, con nombres propios, que obligue a tomar partido.\nPonte de un lado en la rivalidad.",
+    "estilo": {
+     "fondo": "#0E0E0E",
+     "texto": "#F2F0EB",
+     "suave": "#A5A29A",
+     "acento": "#FF4A1C",
+     "fuente_titulo": "Archivo",
+     "fuente_cuerpo": "Archivo",
+     "cabecera": false,
+     "titulo": {
+      "tam": 68,
+      "peso": 900,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 88,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 37,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "abajo",
+      "fuerza": 100
+     },
+     "bloque": {
+      "pos": "abajo",
+      "alinea": "izq",
+      "margen": 72,
+      "caja": "ninguna"
+     },
+     "detalle": "vertical",
+     "pie": {
+      "logo": true,
+      "logo_tam": 52,
+      "logo_pos": "arriba_izq",
+      "paginador": "flecha"
+     }
+    },
+    "laminas": [
+     {
+      "tipo": "portada",
+      "nombre": "Portada",
+      "guia": "Titular que pelea, máximo 9 palabras. El cuerpo completa la idea en máximo 16 palabras.",
+      "titulo": "KTM le quitó la excusa a las 300",
+      "cuerpo": "La Duke pequeña ya va en 399 cc y sigue siendo de un solo cilindro.",
+      "buscar": "KTM 390 Duke",
+      "foto": "duke",
+      "estilo": {
+       "titulo": {
+        "tam": 68,
+        "peso": 900,
+        "cursiva": false,
+        "mayus": true,
+        "ancho": 88,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 37,
+        "peso": 500,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "fondo",
+        "tono": "color",
+        "brillo": 100
+       },
+       "velo": {
+        "tipo": "abajo",
+        "fuerza": 100
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "detalle": "vertical",
+       "pie": {
+        "logo": true,
+        "logo_tam": 52,
+        "logo_pos": "arriba_izq",
+        "paginador": "flecha"
+       }
+      },
+      "parte": "portada"
+     },
+     {
+      "tipo": "texto",
+      "nombre": "Un hecho",
+      "guia": "Un solo hecho en máximo 22 palabras, sin título. Es el diseño que más se usa.",
+      "cuerpo": "La nueva 390 Duke entrega 44 caballos y pesa 165 kilos con todo.",
+      "buscar": "KTM 390 Duke",
+      "foto": "duke",
+      "enc": {
+       "x": 60,
+       "y": 60,
+       "z": 1.5
+      },
+      "estilo": {
+       "titulo": {
+        "tam": 68,
+        "peso": 900,
+        "cursiva": false,
+        "mayus": true,
+        "ancho": 88,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 37,
+        "peso": 500,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "fondo",
+        "tono": "color",
+        "brillo": 100
+       },
+       "velo": {
+        "tipo": "abajo",
+        "fuerza": 100
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "detalle": "vertical",
+       "pie": {
+        "logo": true,
+        "logo_tam": 52,
+        "logo_pos": "arriba_izq",
+        "paginador": "flecha"
+       }
+      },
+      "parte": "interna"
+     },
+     {
+      "tipo": "numero",
+      "nombre": "El dato",
+      "guia": "Una cifra que sorprende (precio, potencia, fecha) y una frase que la explique en máximo 14 palabras.",
+      "numero": "399 cc",
+      "cuerpo": "En un solo cilindro. Sus rivales japonesas usan dos.",
+      "buscar": "KTM 390 Duke",
+      "foto": "mt03",
+      "estilo": {
+       "titulo": {
+        "tam": 68,
+        "peso": 900,
+        "cursiva": false,
+        "mayus": true,
+        "ancho": 88,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 37,
+        "peso": 500,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "fondo",
+        "tono": "color",
+        "brillo": 100
+       },
+       "velo": {
+        "tipo": "abajo",
+        "fuerza": 100
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "detalle": "vertical",
+       "pie": {
+        "logo": true,
+        "logo_tam": 52,
+        "logo_pos": "arriba_izq",
+        "paginador": "flecha"
+       },
+       "cifra": {
+        "tam": 130,
+        "color": "acento"
+       }
+      },
+      "parte": "interna"
+     },
+     {
+      "tipo": "texto",
+      "nombre": "La mala noticia",
+      "guia": "Va de penúltima. Título fijo «La mala noticia» y el pero en máximo 22 palabras.",
+      "titulo": "La mala noticia",
+      "cuerpo": "El precio para Colombia todavía no está confirmado.",
+      "buscar": "KTM 390 Duke",
+      "foto": "mt03",
+      "enc": {
+       "x": 40,
+       "y": 50,
+       "z": 1.4
+      },
+      "estilo": {
+       "titulo": {
+        "tam": 50,
+        "peso": 900,
+        "cursiva": false,
+        "mayus": true,
+        "ancho": 88,
+        "color": "acento"
+       },
+       "cuerpo": {
+        "tam": 37,
+        "peso": 500,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "fondo",
+        "tono": "color",
+        "brillo": 100
+       },
+       "velo": {
+        "tipo": "abajo",
+        "fuerza": 100
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "detalle": "vertical",
+       "pie": {
+        "logo": true,
+        "logo_tam": 52,
+        "logo_pos": "arriba_izq",
+        "paginador": "flecha"
+       }
+      },
+      "parte": "interna"
+     },
+     {
+      "tipo": "pregunta",
+      "nombre": "Cierre",
+      "guia": "Pregunta polémica con nombres propios, máximo 12 palabras. El cuerpo pide la respuesta en una línea.",
+      "titulo": "¿Un cilindro de KTM le gana a dos de Yamaha?",
+      "cuerpo": "Dilo abajo, con argumentos.",
+      "buscar": "KTM 390 Duke",
+      "foto": "duke",
+      "enc": {
+       "x": 50,
+       "y": 40,
+       "z": 1.2
+      },
+      "estilo": {
+       "titulo": {
+        "tam": 68,
+        "peso": 900,
+        "cursiva": false,
+        "mayus": true,
+        "ancho": 88,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 37,
+        "peso": 500,
+        "color": "texto"
+       },
+       "foto": {
+        "modo": "fondo",
+        "tono": "color",
+        "brillo": 100
+       },
+       "velo": {
+        "tipo": "abajo",
+        "fuerza": 100
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "detalle": "vertical",
+       "pie": {
+        "logo": true,
+        "logo_tam": 52,
+        "logo_pos": "arriba_izq",
+        "paginador": "flecha"
+       }
+      },
+      "parte": "cierre"
+     }
+    ]
+   },
+   "refs": [
+    {
+     "archivo": "noticia1",
+     "original": "Motorpasión · Nissan Skyline 1",
+     "parte": "portada"
+    },
+    {
+     "archivo": "noticia2",
+     "original": "Motorpasión · Nissan Skyline 2",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia3",
+     "original": "Motorpasión · Nissan Skyline 3",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia4",
+     "original": "Motorpasión · Nissan Skyline 4",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia5",
+     "original": "Motorpasión · Nissan Skyline 5",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia6",
+     "original": "Motorpasión · Nissan Skyline 6",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia7",
+     "original": "Motorpasión · Nissan Skyline 7",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia8",
+     "original": "Motorpasión · Nissan Skyline 8",
+     "parte": "interna"
+    },
+    {
+     "archivo": "noticia9",
+     "original": "Motorpasión · Nissan Skyline 9",
+     "parte": "cierre"
+    }
+   ],
+   "nota": "Como el carrusel de Motorpasión del Skyline: foto completa, barra al lado y un hecho por lámina. https://www.instagram.com/p/Dg9uqm6kfXi/"
+  },
+  {
+   "pilar": "recien-salido",
+   "nombre": "Ficha técnica",
+   "spec": {
+    "formato": "4:5",
+    "serie": "Recién salido",
+    "enfoque": "Un lanzamiento explicado con el vehículo recortado sobre papel, como un plano de taller. Cada lámina señala una sola cosa y la traduce a la vida diaria: qué se siente, qué te ahorra, qué te toca aguantar. Los datos van exactos y con su fuente. La opinión llega al final y es honesta: para quién sí y para quién no. Nada de tono publicitario. Precio de Colombia solo si está confirmado; si no, se dice.",
+    "estilo": {
+     "fondo": "#F1EEE6",
+     "texto": "#141414",
+     "suave": "#5F5B52",
+     "acento": "#FF4A1C",
+     "fuente_titulo": "Archivo",
+     "fuente_cuerpo": "Archivo",
+     "cabecera": false,
+     "titulo": {
+      "tam": 84,
+      "peso": 900,
+      "cursiva": true,
+      "mayus": true,
+      "ancho": 125,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 34,
+      "peso": 500,
+      "color": "texto"
+     },
+     "cifra": {
+      "tam": 150,
+      "color": "acento"
+     },
+     "detalle": "linea",
+     "pie": {
+      "logo": true,
+      "logo_tam": 56,
+      "paginador": "numero"
+     }
+    },
+    "laminas": [
+     {
+      "tipo": "portada",
+      "nombre": "Portada",
+      "guia": "Qué llegó, en máximo 6 palabras. El cuerpo promete lo que se va a descubrir, máximo 12 palabras. Foto de lado y completa.",
+      "titulo": "Dos cilindros *para empezar*",
+      "cuerpo": "Qué trae la Yamaha MT-03 y a quién le sirve.",
+      "buscar": "Yamaha MT-03",
+      "foto": "mt03-recorte",
+      "elementos": [
+       {
+        "id": "@papel",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "foto": {
+        "modo": "recorte",
+        "alto": 50
+       },
+       "bloque": {
+        "pos": "arriba",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       }
+      }
+     },
+     {
+      "tipo": "texto",
+      "nombre": "Lo que cambia",
+      "guia": "Lo más importante que trae. Título de máximo 5 palabras y cuerpo de máximo 25, explicado con una comparación de la vida diaria.",
+      "ante": "Motor",
+      "titulo": "Dos pistones chiquitos",
+      "cuerpo": "Vibra menos que una de un cilindro: se turnan el trabajo, como dos personas cargando la misma nevera.",
+      "buscar": "Yamaha MT-03 engine",
+      "foto": "mt03-recorte",
+      "enc": {
+       "x": 55,
+       "y": 35,
+       "z": 1.6
+      },
+      "elementos": [
+       {
+        "id": "@papel",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "foto": {
+        "modo": "recorte",
+        "alto": 46
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       }
+      }
+     },
+     {
+      "tipo": "ficha",
+      "nombre": "La ficha",
+      "guia": "4 filas: Motor, Potencia, Peso y Rival. Valores de máximo 22 caracteres.",
+      "titulo": "En números",
+      "filas": [
+       [
+        "Motor",
+        "321 cc, 2 cilindros"
+       ],
+       [
+        "Potencia",
+        "42 HP"
+       ],
+       [
+        "Peso",
+        "168 kg con todo"
+       ],
+       [
+        "Rival",
+        "KTM 390 Duke"
+       ]
+      ],
+      "buscar": "Yamaha MT-03",
+      "foto": "mt03-recorte",
+      "elementos": [
+       {
+        "id": "@papel",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "foto": {
+        "modo": "recorte",
+        "alto": 34
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       }
+      }
+     },
+     {
+      "tipo": "numero",
+      "nombre": "El precio",
+      "guia": "Precio confirmado en Colombia. Si no hay, numero = «¿?» y se dice que falta confirmarlo. Cuerpo de máximo 20 palabras.",
+      "ante": "En Colombia",
+      "numero": "$31,9 M",
+      "cuerpo": "Precio de lista. La matrícula y el SOAT van aparte.",
+      "buscar": "Yamaha MT-03",
+      "foto": "mt03-recorte",
+      "elementos": [
+       {
+        "id": "@papel",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "foto": {
+        "modo": "recorte",
+        "alto": 46
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       }
+      }
+     },
+     {
+      "tipo": "texto",
+      "nombre": "¿Vale la pena?",
+      "guia": "Opinión de la marca: para quién sí y para quién no, en máximo 28 palabras.",
+      "ante": "¿Vale la pena?",
+      "titulo": "Sí, si es tu primera grande",
+      "cuerpo": "Es dócil y no asusta. Si vienes de una 400, te va a quedar corta en tres meses.",
+      "elementos": [
+       {
+        "id": "@rasgado",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "fondo": "#0E0E0E",
+       "texto": "#F2F0EB",
+       "suave": "#F2F0EB",
+       "foto": {
+        "modo": "ninguna"
+       },
+       "bloque": {
+        "pos": "centro",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "fondo"
+       },
+       "pie": {
+        "mono": true
+       }
+      }
+     },
+     {
+      "tipo": "pregunta",
+      "nombre": "Cierre",
+      "guia": "Pregunta de sí o no con el precio o el rival, máximo 9 palabras.",
+      "titulo": "¿La comprarías o te vas por la *Duke*?",
+      "cuerpo": "Escribe cuál y por qué.",
+      "buscar": "Yamaha MT-03",
+      "foto": "mt03-recorte",
+      "elementos": [
+       {
+        "id": "@papel",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "foto": {
+        "modo": "recorte",
+        "alto": 50
+       },
+       "bloque": {
+        "pos": "arriba",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       }
+      }
+     }
+    ]
+   },
+   "refs": [
+    {
+     "archivo": "ref3",
+     "original": "Tesla sobre papel",
+     "parte": "portada"
+    }
+   ],
+   "nota": "El vehículo recortado sobre papel arrugado, como el carrusel de Tesla."
+  },
+  {
+   "pilar": "bandera-a-cuadros",
+   "nombre": "Póster",
+   "spec": {
+    "formato": "4:5",
+    "serie": "Bandera a cuadros",
+    "enfoque": "Cada lámina es un póster que uno pegaría en la pared: un titular enorme, la máquina recortada y casi nada más. Se cuenta como una hazaña o una rivalidad y se toma partido. Se alternan fondos para que cada paso golpee distinto. Nunca videos de carreras: solo fotos con licencia y datos confirmados.",
+    "estilo": {
+     "fondo": "#0E0E0E",
+     "texto": "#F2F0EB",
+     "suave": "#A5A29A",
+     "acento": "#FF4A1C",
+     "fuente_titulo": "Archivo",
+     "fuente_cuerpo": "Archivo",
+     "cabecera": false,
+     "titulo": {
+      "tam": 100,
+      "peso": 900,
+      "cursiva": true,
+      "mayus": true,
+      "ancho": 125,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 35,
+      "peso": 550,
+      "color": "texto"
+     },
+     "cifra": {
+      "tam": 230,
+      "color": "texto"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "pie": {
+      "logo": true,
+      "logo_tam": 56,
+      "paginador": "numero"
+     }
+    },
+    "laminas": [
+     {
+      "tipo": "portada",
+      "nombre": "Portada",
+      "guia": "La hazaña o la rivalidad en máximo 6 palabras, con una entre *asteriscos*. Cuerpo de máximo 10 palabras.",
+      "titulo": "El último que firmó *Enzo*",
+      "cuerpo": "La máquina con la que Ferrari celebró 40 años.",
+      "buscar": "Ferrari F40",
+      "foto": "f40-recorte",
+      "elementos": [
+       {
+        "id": "@naranja",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "foto": {
+        "modo": "recorte",
+        "alto": 52
+       },
+       "bloque": {
+        "pos": "arriba",
+        "alinea": "centro",
+        "margen": 64,
+        "caja": "ninguna"
+       },
+       "acento": "#0E0E0E",
+       "pie": {
+        "mono": true
+       }
+      }
+     },
+     {
+      "tipo": "texto",
+      "nombre": "La historia",
+      "guia": "Quién, cuándo y qué estaba en juego. Título de máximo 5 palabras y cuerpo de máximo 25.",
+      "titulo": "Sin radio, sin tapetes",
+      "cuerpo": "Le quitaron todo lo que no servía para ir rápido. Hasta las manijas de las puertas eran un cable.",
+      "buscar": "Ferrari F40",
+      "foto": "f40-recorte",
+      "enc": {
+       "x": 35,
+       "y": 50,
+       "z": 1.35
+      },
+      "elementos": [
+       {
+        "id": "@asfalto",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "foto": {
+        "modo": "recorte",
+        "alto": 50
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "centro",
+        "margen": 64,
+        "caja": "ninguna"
+       },
+       "fondo": "#0E0E0E",
+       "texto": "#F2F0EB",
+       "suave": "#F2F0EB"
+      }
+     },
+     {
+      "tipo": "numero",
+      "nombre": "El dato",
+      "guia": "La cifra que decide, enorme, y una frase que la compare con algo cotidiano en máximo 18 palabras.",
+      "numero": "324",
+      "titulo": "km/h",
+      "cuerpo": "Más de cuatro veces lo que te dejan andar en la autopista de Bogotá.",
+      "buscar": "Ferrari F40",
+      "foto": "f40-recorte",
+      "elementos": [
+       {
+        "id": "@naranja",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "foto": {
+        "modo": "recorte",
+        "alto": 42
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "centro",
+        "margen": 64,
+        "caja": "ninguna"
+       },
+       "acento": "#0E0E0E",
+       "pie": {
+        "mono": true
+       }
+      }
+     },
+     {
+      "tipo": "texto",
+      "nombre": "De qué lado estamos",
+      "guia": "La opinión de la marca, en máximo 8 palabras de título y 22 de cuerpo.",
+      "titulo": "Hoy nadie se *atreve* a hacer otro",
+      "cuerpo": "Los de ahora son más rápidos y te cuidan de todo. Este te cobraba cada error.",
+      "elementos": [
+       {
+        "id": "@rasgado",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "fondo": "#0E0E0E",
+       "texto": "#F2F0EB",
+       "suave": "#F2F0EB",
+       "foto": {
+        "modo": "ninguna"
+       },
+       "bloque": {
+        "pos": "centro",
+        "alinea": "izq",
+        "margen": 64,
+        "caja": "fondo"
+       },
+       "pie": {
+        "mono": true
+       }
+      }
+     },
+     {
+      "tipo": "pregunta",
+      "nombre": "Cierre",
+      "guia": "Pregunta con dos nombres propios, máximo 8 palabras.",
+      "titulo": "¿F40 o Porsche *959*?",
+      "cuerpo": "Uno de los dos. No se vale «ambos».",
+      "buscar": "Ferrari F40",
+      "foto": "f40-recorte",
+      "elementos": [
+       {
+        "id": "@asfalto",
+        "op": 100
+       }
+      ],
+      "estilo": {
+       "foto": {
+        "modo": "recorte",
+        "alto": 50
+       },
+       "bloque": {
+        "pos": "arriba",
+        "alinea": "centro",
+        "margen": 64,
+        "caja": "ninguna"
+       },
+       "fondo": "#0E0E0E",
+       "texto": "#F2F0EB",
+       "suave": "#F2F0EB"
+      }
+     }
+    ]
+   },
+   "refs": [
+    {
+     "archivo": "ref4",
+     "original": "Car Showroom",
+     "parte": "portada"
+    }
+   ],
+   "nota": "Titular enorme y máquina recortada, como Car Showroom."
+  },
+  {
+   "pilar": "no-te-la-creo",
+   "nombre": "Frase resaltada",
+   "spec": {
+    "formato": "4:5",
+    "serie": "No te la creo",
+    "partes": true,
+    "internas": 4,
+    "enfoque": "PORTADA: la afirmación como la dice la gente, en letra gigante, con la palabra que duele dentro de una caja naranja. No adelanta el veredicto.\nINTERNAS: una idea por lámina y una frase resaltada en cada una. Primero por qué tantos lo creen, después la prueba con su dato y su comparación de la vida diaria, y al final el veredicto.\nCIERRE: pregunta corta para que cada quien confiese si la creía. Toma partido y nunca regaña a quien la creía.",
+    "estilo": {
+     "fondo": "#0E0E0E",
+     "texto": "#F2F0EB",
+     "suave": "#A5A29A",
+     "acento": "#FF4A1C",
+     "fuente_titulo": "Archivo",
+     "fuente_cuerpo": "Archivo",
+     "cabecera": false,
+     "titulo": {
+      "tam": 104,
+      "peso": 900,
+      "cursiva": true,
+      "mayus": true,
+      "ancho": 125,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 40,
+      "peso": 600,
+      "color": "texto"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "pie": {
+      "logo": true,
+      "logo_tam": 56,
+      "paginador": "flecha"
+     }
+    },
+    "laminas": [
+     {
+      "tipo": "portada",
+      "nombre": "La afirmación",
+      "guia": "La creencia en máximo 9 palabras, con la clave entre *asteriscos*. Cuerpo: «¿Verdad o mito?» o parecido.",
+      "titulo": "Hay que *calentar* la moto diez minutos",
+      "cuerpo": "¿Verdad o mito?",
+      "buscar": "motorcycle engine",
+      "foto": "duke",
+      "estilo": {
+       "fondo": "#0E0E0E",
+       "texto": "#F2F0EB",
+       "suave": "#A5A29A",
+       "acento": "#FF4A1C",
+       "fuente_titulo": "Archivo",
+       "fuente_cuerpo": "Archivo",
+       "cabecera": false,
+       "titulo": {
+        "tam": 104,
+        "peso": 900,
+        "cursiva": true,
+        "mayus": true,
+        "ancho": 125,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 40,
+        "peso": 600,
+        "color": "texto"
+       },
+       "detalle": "ninguno",
+       "resalte": "caja",
+       "pie": {
+        "logo": true,
+        "logo_tam": 56,
+        "paginador": "flecha"
+       },
+       "foto": {
+        "modo": "fondo",
+        "alto": 52,
+        "tono": "color",
+        "brillo": 72,
+        "radio": 0
+       },
+       "velo": {
+        "tipo": "completo",
+        "fuerza": 45
+       },
+       "bloque": {
+        "pos": "centro",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       }
+      },
+      "parte": "portada"
+     },
+     {
+      "tipo": "texto",
+      "nombre": "La idea",
+      "guia": "Título de máximo 7 palabras con la clave entre *asteriscos* y cuerpo de máximo 22.",
+      "titulo": "Eso era con *carburador*",
+      "cuerpo": "La gasolina entraba a ojo y el motor frío se ahogaba. Tu papá tenía razón, pero en 1995.",
+      "buscar": "motorcycle carburetor",
+      "foto": "sprint",
+      "estilo": {
+       "fondo": "#0E0E0E",
+       "texto": "#F2F0EB",
+       "suave": "#A5A29A",
+       "acento": "#FF4A1C",
+       "fuente_titulo": "Archivo",
+       "fuente_cuerpo": "Archivo",
+       "cabecera": false,
+       "titulo": {
+        "tam": 80,
+        "peso": 900,
+        "cursiva": true,
+        "mayus": true,
+        "ancho": 125,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 40,
+        "peso": 600,
+        "color": "texto"
+       },
+       "detalle": "ninguno",
+       "resalte": "caja",
+       "pie": {
+        "logo": true,
+        "logo_tam": 56,
+        "paginador": "flecha"
+       },
+       "foto": {
+        "modo": "fondo",
+        "alto": 52,
+        "tono": "color",
+        "brillo": 72,
+        "radio": 0
+       },
+       "velo": {
+        "tipo": "completo",
+        "fuerza": 45
+       },
+       "bloque": {
+        "pos": "centro",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       }
+      },
+      "parte": "interna"
+     },
+     {
+      "tipo": "texto",
+      "nombre": "La prueba",
+      "guia": "Foto arriba y explicación abajo. Título de máximo 6 palabras y cuerpo de máximo 25, con el dato y una comparación.",
+      "titulo": "La inyección *se cuadra sola*",
+      "cuerpo": "Un sensor mide la temperatura y ajusta la mezcla, como la ducha que se regula sin que la toques.",
+      "buscar": "motorcycle engine",
+      "foto": "mt03",
+      "estilo": {
+       "fondo": "#0E0E0E",
+       "texto": "#F2F0EB",
+       "suave": "#A5A29A",
+       "acento": "#FF4A1C",
+       "fuente_titulo": "Archivo",
+       "fuente_cuerpo": "Archivo",
+       "cabecera": false,
+       "titulo": {
+        "tam": 66,
+        "peso": 900,
+        "cursiva": true,
+        "mayus": true,
+        "ancho": 125,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 36,
+        "peso": 500,
+        "color": "texto"
+       },
+       "detalle": "ninguno",
+       "resalte": "caja",
+       "pie": {
+        "logo": true,
+        "logo_tam": 56,
+        "paginador": "flecha"
+       },
+       "foto": {
+        "modo": "arriba",
+        "alto": 54,
+        "tono": "color",
+        "brillo": 96,
+        "radio": 0
+       },
+       "velo": {
+        "tipo": "completo",
+        "fuerza": 45
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       }
+      },
+      "parte": "interna"
+     },
+     {
+      "tipo": "veredicto",
+      "nombre": "El veredicto",
+      "guia": "Va de última interna. ante = «Veredicto», numero = Verdad, Mito o A medias, cuerpo = la razón en máximo 18 palabras.",
+      "ante": "Veredicto",
+      "numero": "Mito",
+      "cuerpo": "Con inyección, arranca suave el primer kilómetro y listo. Quieta también gasta.",
+      "buscar": "motorcycle rider",
+      "foto": "mt03",
+      "estilo": {
+       "fondo": "#0E0E0E",
+       "texto": "#F2F0EB",
+       "suave": "#A5A29A",
+       "acento": "#FF4A1C",
+       "fuente_titulo": "Archivo",
+       "fuente_cuerpo": "Archivo",
+       "cabecera": false,
+       "titulo": {
+        "tam": 104,
+        "peso": 900,
+        "cursiva": true,
+        "mayus": true,
+        "ancho": 125,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 40,
+        "peso": 600,
+        "color": "texto"
+       },
+       "detalle": "ninguno",
+       "resalte": "caja",
+       "pie": {
+        "logo": true,
+        "logo_tam": 56,
+        "paginador": "flecha"
+       },
+       "foto": {
+        "modo": "fondo",
+        "alto": 52,
+        "tono": "color",
+        "brillo": 72,
+        "radio": 0
+       },
+       "velo": {
+        "tipo": "completo",
+        "fuerza": 45
+       },
+       "bloque": {
+        "pos": "centro",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       },
+       "cifra": {
+        "tam": 150,
+        "color": "acento"
+       }
+      },
+      "parte": "interna"
+     },
+     {
+      "tipo": "pregunta",
+      "nombre": "Cierre",
+      "guia": "Pregunta de confesión en máximo 7 palabras.",
+      "titulo": "¿Cuántos minutos *botaste* en eso?",
+      "cuerpo": "Confiesa en los comentarios.",
+      "buscar": "motorcycle rider",
+      "foto": "duke",
+      "estilo": {
+       "fondo": "#0E0E0E",
+       "texto": "#F2F0EB",
+       "suave": "#A5A29A",
+       "acento": "#FF4A1C",
+       "fuente_titulo": "Archivo",
+       "fuente_cuerpo": "Archivo",
+       "cabecera": false,
+       "titulo": {
+        "tam": 92,
+        "peso": 900,
+        "cursiva": true,
+        "mayus": true,
+        "ancho": 125,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 40,
+        "peso": 600,
+        "color": "texto"
+       },
+       "detalle": "ninguno",
+       "resalte": "caja",
+       "pie": {
+        "logo": true,
+        "logo_tam": 56,
+        "paginador": "flecha"
+       },
+       "foto": {
+        "modo": "fondo",
+        "alto": 52,
+        "tono": "color",
+        "brillo": 72,
+        "radio": 0
+       },
+       "velo": {
+        "tipo": "completo",
+        "fuerza": 45
+       },
+       "bloque": {
+        "pos": "centro",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       }
+      },
+      "parte": "cierre"
+     }
+    ]
+   },
+   "refs": [
+    {
+     "archivo": "ref2",
+     "original": "Tips con palabra resaltada",
+     "parte": "portada"
+    },
+    {
+     "archivo": "ref1",
+     "original": "Letra gigante y foto continua",
+     "parte": "interna"
+    }
+   ],
+   "nota": "Letra gigante con la palabra clave en caja naranja, como el carrusel de Tips."
+  },
+  {
+   "pilar": "frases-y-memes",
+   "nombre": "Frase resaltada",
+   "spec": {
+    "formato": "4:5",
+    "serie": "Frases y memes",
+    "partes": true,
+    "internas": 4,
+    "enfoque": "PORTADA: la frase o la situación que todos han vivido, en letra gigante y con una palabra en naranja.\nINTERNAS: un caso por lámina, cada uno más exagerado que el anterior. Frases de una línea, como se dicen en la calle.\nCIERRE: el remate más exagerado y etiquetar al que es así. El chiste no se explica y nadie se burla de quien tiene un carro o una moto barata.",
+    "estilo": {
+     "fondo": "#0E0E0E",
+     "texto": "#F2F0EB",
+     "suave": "#A5A29A",
+     "acento": "#FF4A1C",
+     "fuente_titulo": "Archivo",
+     "fuente_cuerpo": "Archivo",
+     "cabecera": false,
+     "titulo": {
+      "tam": 104,
+      "peso": 900,
+      "cursiva": true,
+      "mayus": true,
+      "ancho": 125,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 40,
+      "peso": 600,
+      "color": "texto"
+     },
+     "detalle": "ninguno",
+     "resalte": "color",
+     "pie": {
+      "logo": true,
+      "logo_tam": 56,
+      "paginador": "flecha"
+     }
+    },
+    "laminas": [
+     {
+      "tipo": "portada",
+      "nombre": "La frase",
+      "guia": "La frase completa en máximo 8 palabras, con la palabra clave entre *asteriscos*. Sin cuerpo.",
+      "titulo": "Los carros no se venden: *se despiden*",
+      "buscar": "Renault 4",
+      "foto": "r4",
+      "estilo": {
+       "fondo": "#0E0E0E",
+       "texto": "#F2F0EB",
+       "suave": "#A5A29A",
+       "acento": "#FF4A1C",
+       "fuente_titulo": "Archivo",
+       "fuente_cuerpo": "Archivo",
+       "cabecera": false,
+       "titulo": {
+        "tam": 104,
+        "peso": 900,
+        "cursiva": true,
+        "mayus": true,
+        "ancho": 125,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 40,
+        "peso": 600,
+        "color": "texto"
+       },
+       "detalle": "ninguno",
+       "resalte": "color",
+       "pie": {
+        "logo": true,
+        "logo_tam": 56,
+        "paginador": "flecha"
+       },
+       "foto": {
+        "modo": "fondo",
+        "alto": 52,
+        "tono": "color",
+        "brillo": 72,
+        "radio": 0
+       },
+       "velo": {
+        "tipo": "completo",
+        "fuerza": 45
+       },
+       "bloque": {
+        "pos": "centro",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       }
+      },
+      "parte": "portada"
+     },
+     {
+      "tipo": "texto",
+      "nombre": "Un caso",
+      "guia": "Una situación en máximo 10 palabras, con la clave entre *asteriscos*. Sin cuerpo.",
+      "titulo": "Le tomas *la última foto* y no la borras nunca",
+      "buscar": "Renault Twingo",
+      "foto": "twingo",
+      "estilo": {
+       "fondo": "#0E0E0E",
+       "texto": "#F2F0EB",
+       "suave": "#A5A29A",
+       "acento": "#FF4A1C",
+       "fuente_titulo": "Archivo",
+       "fuente_cuerpo": "Archivo",
+       "cabecera": false,
+       "titulo": {
+        "tam": 84,
+        "peso": 900,
+        "cursiva": true,
+        "mayus": true,
+        "ancho": 125,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 40,
+        "peso": 600,
+        "color": "texto"
+       },
+       "detalle": "ninguno",
+       "resalte": "color",
+       "pie": {
+        "logo": true,
+        "logo_tam": 56,
+        "paginador": "flecha"
+       },
+       "foto": {
+        "modo": "fondo",
+        "alto": 52,
+        "tono": "color",
+        "brillo": 72,
+        "radio": 0
+       },
+       "velo": {
+        "tipo": "completo",
+        "fuerza": 45
+       },
+       "bloque": {
+        "pos": "centro",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       }
+      },
+      "parte": "interna"
+     },
+     {
+      "tipo": "texto",
+      "nombre": "Caso con detalle",
+      "guia": "Título de máximo 5 palabras y un cuerpo de máximo 14 que lo remata.",
+      "titulo": "Y al nuevo dueño *le das cátedra*",
+      "cuerpo": "«El choke hasta la mitad, y le hablas bonito».",
+      "buscar": "old car dashboard",
+      "foto": "sprint",
+      "estilo": {
+       "fondo": "#0E0E0E",
+       "texto": "#F2F0EB",
+       "suave": "#A5A29A",
+       "acento": "#FF4A1C",
+       "fuente_titulo": "Archivo",
+       "fuente_cuerpo": "Archivo",
+       "cabecera": false,
+       "titulo": {
+        "tam": 70,
+        "peso": 900,
+        "cursiva": true,
+        "mayus": true,
+        "ancho": 125,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 40,
+        "peso": 600,
+        "color": "texto"
+       },
+       "detalle": "ninguno",
+       "resalte": "color",
+       "pie": {
+        "logo": true,
+        "logo_tam": 56,
+        "paginador": "flecha"
+       },
+       "foto": {
+        "modo": "arriba",
+        "alto": 54,
+        "tono": "color",
+        "brillo": 96,
+        "radio": 0
+       },
+       "velo": {
+        "tipo": "completo",
+        "fuerza": 45
+       },
+       "bloque": {
+        "pos": "abajo",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       }
+      },
+      "parte": "interna"
+     },
+     {
+      "tipo": "pregunta",
+      "nombre": "Cierre",
+      "guia": "El remate en máximo 7 palabras y a quién etiquetar en una línea.",
+      "titulo": "Etiqueta al que *todavía lo llora*",
+      "cuerpo": "Y dile que ya fue suficiente.",
+      "buscar": "Renault 4",
+      "foto": "r4",
+      "estilo": {
+       "fondo": "#0E0E0E",
+       "texto": "#F2F0EB",
+       "suave": "#A5A29A",
+       "acento": "#FF4A1C",
+       "fuente_titulo": "Archivo",
+       "fuente_cuerpo": "Archivo",
+       "cabecera": false,
+       "titulo": {
+        "tam": 88,
+        "peso": 900,
+        "cursiva": true,
+        "mayus": true,
+        "ancho": 125,
+        "color": "texto"
+       },
+       "cuerpo": {
+        "tam": 40,
+        "peso": 600,
+        "color": "texto"
+       },
+       "detalle": "ninguno",
+       "resalte": "color",
+       "pie": {
+        "logo": true,
+        "logo_tam": 56,
+        "paginador": "flecha"
+       },
+       "foto": {
+        "modo": "fondo",
+        "alto": 52,
+        "tono": "color",
+        "brillo": 72,
+        "radio": 0
+       },
+       "velo": {
+        "tipo": "completo",
+        "fuerza": 45
+       },
+       "bloque": {
+        "pos": "centro",
+        "alinea": "izq",
+        "margen": 72,
+        "caja": "ninguna"
+       }
+      },
+      "parte": "cierre"
+     }
+    ]
+   },
+   "refs": [
+    {
+     "archivo": "ref2",
+     "original": "Tips con palabra resaltada",
+     "parte": "portada"
+    },
+    {
+     "archivo": "ref1",
+     "original": "Letra gigante y foto continua",
+     "parte": "interna"
+    }
+   ],
+   "nota": "La frase gigante con una palabra en naranja. Un caso por lámina."
+  }
+ ],
+ "reels": [
+  {
+   "pilar": "recien-salido",
+   "id": "DdFJDXcsMMF",
+   "url": "https://www.instagram.com/reel/DdFJDXcsMMF/",
+   "nota": "Noticia rápida",
+   "analisis": {
+    "formato": "Noticia rápida",
+    "resumen": "Noticia rápida: contar una noticia del día con sus consecuencias.",
+    "gancho": "Suelta la bomba completa en la primera frase y después hace dos preguntas que el espectador ya se está haciendo.",
+    "estructura": [
+     "La noticia en una frase",
+     "Hasta dónde llegó el asunto",
+     "La pregunta que todos tienen: ¿y cómo nos afecta?",
+     "La cifra de dinero",
+     "Los dos motivos, contados uno por uno",
+     "Qué pasaría y pregunta final"
+    ],
+    "ritmo": "Rápido y sin respiros: 208 palabras en 59 segundos y una imagen nueva cada 4 segundos.",
+    "voz": "Voz de noticiero joven, segura, sin saludar.",
+    "texto_pantalla": "Subtítulo pequeño y blanco en el centro, una línea.",
+    "visual": "Fotos y clips a pantalla completa del protagonista, con destellos cortos entre bloques.",
+    "copiar": [
+     "Noticia completa en la primera frase",
+     "Preguntar en voz alta lo que piensa el espectador",
+     "Una cifra de dinero antes de la mitad",
+     "Cambiar de imagen en cada idea"
+    ],
+    "evitar": [
+     "Pedir que lo sigan a los 15 segundos: corta el ritmo",
+     "Dar un rumor como hecho"
+    ],
+    "guia": "Formato Noticia rápida, úsalo para contar una noticia del día con sus consecuencias. Empieza por el hecho, sin introducción. Haz después la pregunta que se hace la gente y respóndela con cifras. Numera los motivos en voz alta. Cierra con una postura y una pregunta que divida.",
+    "medido": {
+     "duracion": 59.0,
+     "cortes": 13
+    }
+   }
+  },
+  {
+   "pilar": "recien-salido",
+   "id": "DgGcBiDBMre",
+   "url": "https://www.instagram.com/reel/DgGcBiDBMre/",
+   "nota": "Recorrido a cámara",
+   "analisis": {
+    "formato": "Recorrido a cámara",
+    "resumen": "Recorrido a cámara: mostrar varios vehículos en una feria, un salón o un local. Se graba, no lo arma la fábrica.",
+    "gancho": "Frase de la calle y el lugar, sin saludo: carros chimba en el salón del automóvil.",
+    "estructura": [
+     "Frase de entrada con el lugar",
+     "Un vehículo por bloque, con su opinión",
+     "Uno con precio",
+     "El que nadie esperaba",
+     "Cuál se llevaría"
+    ],
+    "ritmo": "372 palabras en 151 segundos y un corte cada segundo y medio.",
+    "voz": "A cámara, de amigo, con palabras de la calle.",
+    "texto_pantalla": "Casi no usa: nombre del modelo y precio.",
+    "visual": "Selfi con el carro detrás, después dos detalles rápidos de cada uno.",
+    "copiar": [
+     "Una opinión por vehículo, no una ficha",
+     "Mostrar un detalle con la mano",
+     "Soltar un precio a la mitad"
+    ],
+    "evitar": [
+     "Durar más de 90 segundos",
+     "Nombrar vehículos sin opinar de ellos"
+    ],
+    "guia": "Formato Recorrido a cámara, úsalo para mostrar varios vehículos en una feria, un salón o un local. Se graba, no lo arma la fábrica. Escribe una línea hablada por vehículo con una opinión clara y un detalle para señalar con la mano. Máximo seis vehículos. Cierra diciendo cuál te llevarías.",
+    "medido": {
+     "duracion": 151.0,
+     "cortes": 99
+    }
+   }
+  },
+  {
+   "pilar": "hoy-en-el-motor",
+   "id": "DdFJDXcsMMF",
+   "url": "https://www.instagram.com/reel/DdFJDXcsMMF/",
+   "nota": "Noticia rápida",
+   "analisis": {
+    "formato": "Noticia rápida",
+    "resumen": "Noticia rápida: contar una noticia del día con sus consecuencias.",
+    "gancho": "Suelta la bomba completa en la primera frase y después hace dos preguntas que el espectador ya se está haciendo.",
+    "estructura": [
+     "La noticia en una frase",
+     "Hasta dónde llegó el asunto",
+     "La pregunta que todos tienen: ¿y cómo nos afecta?",
+     "La cifra de dinero",
+     "Los dos motivos, contados uno por uno",
+     "Qué pasaría y pregunta final"
+    ],
+    "ritmo": "Rápido y sin respiros: 208 palabras en 59 segundos y una imagen nueva cada 4 segundos.",
+    "voz": "Voz de noticiero joven, segura, sin saludar.",
+    "texto_pantalla": "Subtítulo pequeño y blanco en el centro, una línea.",
+    "visual": "Fotos y clips a pantalla completa del protagonista, con destellos cortos entre bloques.",
+    "copiar": [
+     "Noticia completa en la primera frase",
+     "Preguntar en voz alta lo que piensa el espectador",
+     "Una cifra de dinero antes de la mitad",
+     "Cambiar de imagen en cada idea"
+    ],
+    "evitar": [
+     "Pedir que lo sigan a los 15 segundos: corta el ritmo",
+     "Dar un rumor como hecho"
+    ],
+    "guia": "Formato Noticia rápida, úsalo para contar una noticia del día con sus consecuencias. Empieza por el hecho, sin introducción. Haz después la pregunta que se hace la gente y respóndela con cifras. Numera los motivos en voz alta. Cierra con una postura y una pregunta que divida.",
+    "medido": {
+     "duracion": 59.0,
+     "cortes": 13
+    }
+   }
+  },
+  {
+   "pilar": "hoy-en-el-motor",
+   "id": "DhBsUFjxd6s",
+   "url": "https://www.instagram.com/reel/DhBsUFjxd6s/",
+   "nota": "Explicado animado",
+   "analisis": {
+    "formato": "Explicado animado",
+    "resumen": "Explicado animado: explicar por qué pasa algo con dibujos y comparaciones.",
+    "gancho": "Una pregunta cotidiana con dos cifras: por qué gasta mucho más a 120 que a 90.",
+    "estructura": [
+     "La pregunta con dos cifras",
+     "El culpable, con sello en pantalla",
+     "Una comparación que se siente en el cuerpo",
+     "La trampa: el dato que no es lineal",
+     "Un personaje que lo hace mal",
+     "La cuenta final en plata o tiempo"
+    ],
+    "ritmo": "169 palabras en 59 segundos. Casi no hay cortes: la animación cambia con cada frase.",
+    "voz": "De tú, con humor: le pone apodo al que lo hace mal.",
+    "texto_pantalla": "Subtítulo corto arriba con la palabra clave en negrita, y rótulos grandes sobre el dibujo.",
+    "visual": "Fondo oscuro, dibujos planos de carros en naranja y azul, velocímetros, barras y flechas.",
+    "copiar": [
+     "Pregunta con dos cifras en la primera frase",
+     "Señalar un culpable",
+     "Una comparación física (sacar la mano por la ventana)",
+     "Un personaje que se equivoca",
+     "Terminar con lo que pierdes"
+    ],
+    "evitar": [
+     "Meter más de tres cifras",
+     "Explicar la fórmula"
+    ],
+    "guia": "Formato Explicado animado, úsalo para explicar por qué pasa algo con dibujos y comparaciones. Abre con una pregunta que tenga dos cifras. Nombra al culpable. Compara con algo que la persona ya sintió en su cuerpo. Dale un apodo al que lo hace mal. Remata con lo que cuesta en plata o en tiempo.",
+    "medido": {
+     "duracion": 59.5,
+     "cortes": 3
+    }
+   }
+  },
+  {
+   "pilar": "bandera-a-cuadros",
+   "id": "DdFJDXcsMMF",
+   "url": "https://www.instagram.com/reel/DdFJDXcsMMF/",
+   "nota": "Noticia rápida",
+   "analisis": {
+    "formato": "Noticia rápida",
+    "resumen": "Noticia rápida: contar una noticia del día con sus consecuencias.",
+    "gancho": "Suelta la bomba completa en la primera frase y después hace dos preguntas que el espectador ya se está haciendo.",
+    "estructura": [
+     "La noticia en una frase",
+     "Hasta dónde llegó el asunto",
+     "La pregunta que todos tienen: ¿y cómo nos afecta?",
+     "La cifra de dinero",
+     "Los dos motivos, contados uno por uno",
+     "Qué pasaría y pregunta final"
+    ],
+    "ritmo": "Rápido y sin respiros: 208 palabras en 59 segundos y una imagen nueva cada 4 segundos.",
+    "voz": "Voz de noticiero joven, segura, sin saludar.",
+    "texto_pantalla": "Subtítulo pequeño y blanco en el centro, una línea.",
+    "visual": "Fotos y clips a pantalla completa del protagonista, con destellos cortos entre bloques.",
+    "copiar": [
+     "Noticia completa en la primera frase",
+     "Preguntar en voz alta lo que piensa el espectador",
+     "Una cifra de dinero antes de la mitad",
+     "Cambiar de imagen en cada idea"
+    ],
+    "evitar": [
+     "Pedir que lo sigan a los 15 segundos: corta el ritmo",
+     "Dar un rumor como hecho"
+    ],
+    "guia": "Formato Noticia rápida, úsalo para contar una noticia del día con sus consecuencias. Empieza por el hecho, sin introducción. Haz después la pregunta que se hace la gente y respóndela con cifras. Numera los motivos en voz alta. Cierra con una postura y una pregunta que divida.",
+    "medido": {
+     "duracion": 59.0,
+     "cortes": 13
+    }
+   }
+  },
+  {
+   "pilar": "bandera-a-cuadros",
+   "id": "DhDhslMhrAP",
+   "url": "https://www.instagram.com/reel/DhDhslMhrAP/",
+   "nota": "Titular fijo",
+   "analisis": {
+    "formato": "Titular fijo",
+    "resumen": "Titular fijo: aprovechar un clip potente o viral sin narrarlo.",
+    "gancho": "El titular completo está en pantalla desde el primer cuadro y una frase sale en rojo.",
+    "estructura": [
+     "Titular fijo arriba",
+     "El clip corre completo",
+     "Imagen de apoyo abajo"
+    ],
+    "ritmo": "83 segundos sin voz ni cortes: el suspenso lo pone el clip.",
+    "voz": "Sin voz.",
+    "texto_pantalla": "Titular en mayúsculas, blanco sobre negro, cuatro líneas, con la parte fuerte en color. No se mueve nunca.",
+    "visual": "Fondo negro: titular arriba, clip en el centro y foto del protagonista abajo.",
+    "copiar": [
+     "El titular se entiende sin sonido",
+     "Una sola parte en color",
+     "Dejar correr el momento sin cortarlo"
+    ],
+    "evitar": [
+     "Clips de carreras con derechos",
+     "Pasar de 30 segundos si el clip no tiene suspenso"
+    ],
+    "guia": "Formato Titular fijo, úsalo para aprovechar un clip potente o viral sin narrarlo. Escribe un titular de máximo 14 palabras que tome partido y marca la parte que va en naranja. No escribas narración: el clip habla.",
+    "medido": {
+     "duracion": 82.8,
+     "cortes": 0
+    }
+   }
+  },
+  {
+   "pilar": "cual-te-llevas",
+   "id": "DgqaEfzuHvw",
+   "url": "https://www.instagram.com/reel/DgqaEfzuHvw/",
+   "nota": "Versus animado",
+   "analisis": {
+    "formato": "Versus animado",
+    "resumen": "Versus animado: enfrentar dos vehículos con humor y datos.",
+    "gancho": "Pregunta por el odio entre dos bandos, no por los carros.",
+    "estructura": [
+     "Por qué se odian",
+     "El origen de la pelea, con un chiste",
+     "Round de motor",
+     "Round de potencia",
+     "La diferencia, en algo cotidiano",
+     "Quién sigue vivo y remate"
+    ],
+    "ritmo": "144 palabras en 52 segundos, sin cortes: es un solo escenario que se transforma.",
+    "voz": "Picante, de amigo que echa cuentos.",
+    "texto_pantalla": "Subtítulo de una línea arriba con la palabra clave en blanco y cifras grandes sobre barras de color.",
+    "visual": "Un ring con reflectores: rojo contra azul, barras que crecen, una balanza y un animal que se come al otro.",
+    "copiar": [
+     "Hablar de la gente que los defiende",
+     "Un color por rival en todo el video",
+     "Traducir la diferencia: 25 caballos son una moto pequeña",
+     "Un chiste visual que vuelve al final"
+    ],
+    "evitar": [
+     "Pedir seguidores en medio de la historia",
+     "Más de cuatro datos"
+    ],
+    "guia": "Formato Versus animado, úsalo para enfrentar dos vehículos con humor y datos. Arranca por la rivalidad entre los dueños. Cuenta el origen de la pelea y después máximo tres rounds con un dato cada uno. Traduce la diferencia a algo cotidiano. Declara un ganador.",
+    "medido": {
+     "duracion": 51.9,
+     "cortes": 0
+    }
+   }
+  },
+  {
+   "pilar": "yo-tuve-uno",
+   "id": "DeI6M3ToIFO",
+   "url": "https://www.instagram.com/reel/DeI6M3ToIFO/",
+   "nota": "Historia narrada",
+   "analisis": {
+    "formato": "Historia narrada",
+    "resumen": "Historia narrada: contar una historia real con tensión, como un documental corto.",
+    "gancho": "Dice lo que pasó y niega la razón obvia: los prohibieron, pero no por peligrosos.",
+    "estructura": [
+     "La frase que contradice lo que se cree",
+     "Época y protagonista",
+     "Lo absurdo de los números",
+     "La tensión sube: cada año más",
+     "El día en que todo cambió",
+     "Qué quedó y remate"
+    ],
+    "ritmo": "144 palabras en 72 segundos: habla despacio y deja silencios. Un plano nuevo cada 4 segundos.",
+    "voz": "Grave, serio, con frases de tres a seis palabras.",
+    "texto_pantalla": "Una sola palabra a la vez, pequeña, blanca, inclinada y en mayúsculas, en el tercio de abajo.",
+    "visual": "Tomas reales y detalles del carro, tono de cine; exterior al comienzo, detalles en la tensión y paisaje al cierre.",
+    "copiar": [
+     "Empezar negando la razón obvia",
+     "Frases muy cortas con pausa",
+     "Repetir «cada año más…, cada año menos…»",
+     "Guardar la fecha clave para la mitad"
+    ],
+    "evitar": [
+     "Mostrar accidentes o heridos",
+     "Usar videos de carreras con derechos"
+    ],
+    "guia": "Formato Historia narrada, úsalo para contar una historia real con tensión, como un documental corto. Escribe frases de máximo ocho palabras. Contradice una creencia en la primera. Haz subir la tensión con una repetición y suéltala en una fecha exacta. Cierra con una consecuencia, no con un resumen.",
+    "medido": {
+     "duracion": 72.0,
+     "cortes": 19
+    }
+   }
+  },
+  {
+   "pilar": "yo-tuve-uno",
+   "id": "DfXhXrSo4dO",
+   "url": "https://www.instagram.com/reel/DfXhXrSo4dO/",
+   "nota": "Historia narrada, en segunda persona",
+   "analisis": {
+    "formato": "Historia narrada",
+    "resumen": "Historia narrada: revivir cómo se sentía manejar una máquina.",
+    "gancho": "Mete al espectador en el carro: en plena curva pisas a fondo y no pasa nada.",
+    "estructura": [
+     "Estás manejándolo",
+     "El instante raro",
+     "El golpe que nadie esperaba",
+     "De dónde salió su fama",
+     "Remate"
+    ],
+    "ritmo": "48 segundos, un plano nuevo cada 3, con pausas largas entre frases.",
+    "voz": "En segunda persona y en pasado, como quien lo vivió.",
+    "texto_pantalla": "Una palabra a la vez, pequeña, inclinada y blanca, abajo en el centro.",
+    "visual": "Del exterior de noche al detalle del motor; mucho contraste y luces encendidas.",
+    "copiar": [
+     "Segunda persona desde la primera palabra",
+     "Describir una sensación antes de dar el dato",
+     "Una pausa justo antes del golpe"
+    ],
+    "evitar": [
+     "Abrir con el año o la ficha",
+     "Más de una cifra seguida"
+    ],
+    "guia": "Formato Historia narrada, úsalo para revivir cómo se sentía manejar una máquina. Habla de tú y ponlo al volante. Describe medio segundo de la experiencia antes de dar cualquier dato. El nombre o el año llega después de la sensación.",
+    "medido": {
+     "duracion": 47.7,
+     "cortes": 15
+    }
+   }
+  },
+  {
+   "pilar": "yo-tuve-uno",
+   "id": "DeAkAPPpJc4",
+   "url": "https://www.instagram.com/reel/DeAkAPPpJc4/",
+   "nota": "¿Sabías que…?",
+   "analisis": {
+    "formato": "¿Sabías que…?",
+    "resumen": "¿Sabías que…?: contar un dato de origen de un vehículo querido.",
+    "gancho": "Pregunta ¿Sabías que…? con el nombre que todos conocen y algo que no sabían.",
+    "estructura": [
+     "¿Sabías que…? con el dato fuerte",
+     "Lo que todos creen saber",
+     "El problema que quería resolver la marca",
+     "El año y el éxito",
+     "A quién obligó a copiar",
+     "Qué queda hoy"
+    ],
+    "ritmo": "187 palabras en 72 segundos y un corte cada 2: es el más movido de todos.",
+    "voz": "Cercana y clara, de amigo que sabe.",
+    "texto_pantalla": "Títulos grandes en blanco y naranja solo en las claves (nombre, año, rival) y un subtítulo mínimo el resto.",
+    "visual": "Tomas del mismo carro en muchos lugares, mezcladas con imágenes de época.",
+    "copiar": [
+     "Dos palabras enormes por momento, no toda la frase",
+     "Naranja solo para nombres y años",
+     "Cortes cada 2 segundos"
+    ],
+    "evitar": [
+     "El logo de un concesionario al final",
+     "Contar la historia completa del modelo"
+    ],
+    "guia": "Formato ¿Sabías que…?, úsalo para contar un dato de origen de un vehículo querido. Empieza con «¿Sabías que…?» y un dato que cambie lo que se cree. Cuenta un solo problema y cómo se resolvió. Marca para pantalla solo nombres y años.",
+    "medido": {
+     "duracion": 71.8,
+     "cortes": 34
+    }
+   }
+  },
+  {
+   "pilar": "no-te-la-creo",
+   "id": "DeI6M3ToIFO",
+   "url": "https://www.instagram.com/reel/DeI6M3ToIFO/",
+   "nota": "Historia narrada",
+   "analisis": {
+    "formato": "Historia narrada",
+    "resumen": "Historia narrada: contar una historia real con tensión, como un documental corto.",
+    "gancho": "Dice lo que pasó y niega la razón obvia: los prohibieron, pero no por peligrosos.",
+    "estructura": [
+     "La frase que contradice lo que se cree",
+     "Época y protagonista",
+     "Lo absurdo de los números",
+     "La tensión sube: cada año más",
+     "El día en que todo cambió",
+     "Qué quedó y remate"
+    ],
+    "ritmo": "144 palabras en 72 segundos: habla despacio y deja silencios. Un plano nuevo cada 4 segundos.",
+    "voz": "Grave, serio, con frases de tres a seis palabras.",
+    "texto_pantalla": "Una sola palabra a la vez, pequeña, blanca, inclinada y en mayúsculas, en el tercio de abajo.",
+    "visual": "Tomas reales y detalles del carro, tono de cine; exterior al comienzo, detalles en la tensión y paisaje al cierre.",
+    "copiar": [
+     "Empezar negando la razón obvia",
+     "Frases muy cortas con pausa",
+     "Repetir «cada año más…, cada año menos…»",
+     "Guardar la fecha clave para la mitad"
+    ],
+    "evitar": [
+     "Mostrar accidentes o heridos",
+     "Usar videos de carreras con derechos"
+    ],
+    "guia": "Formato Historia narrada, úsalo para contar una historia real con tensión, como un documental corto. Escribe frases de máximo ocho palabras. Contradice una creencia en la primera. Haz subir la tensión con una repetición y suéltala en una fecha exacta. Cierra con una consecuencia, no con un resumen.",
+    "medido": {
+     "duracion": 72.0,
+     "cortes": 19
+    }
+   }
+  },
+  {
+   "pilar": "no-te-la-creo",
+   "id": "DhBsUFjxd6s",
+   "url": "https://www.instagram.com/reel/DhBsUFjxd6s/",
+   "nota": "Explicado animado",
+   "analisis": {
+    "formato": "Explicado animado",
+    "resumen": "Explicado animado: explicar por qué pasa algo con dibujos y comparaciones.",
+    "gancho": "Una pregunta cotidiana con dos cifras: por qué gasta mucho más a 120 que a 90.",
+    "estructura": [
+     "La pregunta con dos cifras",
+     "El culpable, con sello en pantalla",
+     "Una comparación que se siente en el cuerpo",
+     "La trampa: el dato que no es lineal",
+     "Un personaje que lo hace mal",
+     "La cuenta final en plata o tiempo"
+    ],
+    "ritmo": "169 palabras en 59 segundos. Casi no hay cortes: la animación cambia con cada frase.",
+    "voz": "De tú, con humor: le pone apodo al que lo hace mal.",
+    "texto_pantalla": "Subtítulo corto arriba con la palabra clave en negrita, y rótulos grandes sobre el dibujo.",
+    "visual": "Fondo oscuro, dibujos planos de carros en naranja y azul, velocímetros, barras y flechas.",
+    "copiar": [
+     "Pregunta con dos cifras en la primera frase",
+     "Señalar un culpable",
+     "Una comparación física (sacar la mano por la ventana)",
+     "Un personaje que se equivoca",
+     "Terminar con lo que pierdes"
+    ],
+    "evitar": [
+     "Meter más de tres cifras",
+     "Explicar la fórmula"
+    ],
+    "guia": "Formato Explicado animado, úsalo para explicar por qué pasa algo con dibujos y comparaciones. Abre con una pregunta que tenga dos cifras. Nombra al culpable. Compara con algo que la persona ya sintió en su cuerpo. Dale un apodo al que lo hace mal. Remata con lo que cuesta en plata o en tiempo.",
+    "medido": {
+     "duracion": 59.5,
+     "cortes": 3
+    }
+   }
+  },
+  {
+   "pilar": "frases-y-memes",
+   "id": "DhW0XQxRkCG",
+   "url": "https://www.instagram.com/reel/DhW0XQxRkCG/",
+   "nota": "Una frase, con la estética de Cultura Octano",
+   "analisis": {
+    "formato": "Una frase",
+    "resumen": "Una frase: volver viral una sola frase sobre una toma con ambiente.",
+    "gancho": "La frase aparece completa desde el primer segundo sobre una imagen con atmósfera.",
+    "estructura": [
+     "Toma con ambiente y la frase",
+     "Segunda toma, misma frase"
+    ],
+    "ritmo": "14 segundos y dos tomas.",
+    "voz": "Sin narración, o solo el audio del momento.",
+    "texto_pantalla": "Letra inclinada, crema, pequeña y en el centro, en dos líneas, con una sola palabra en naranja.",
+    "visual": "Atardecer, garaje, tablero o carretera; grano y contraste alto. Solo el símbolo 8 pequeño.",
+    "copiar": [
+     "Una sola frase de máximo 12 palabras",
+     "Que se lea dos veces antes de terminar",
+     "Imagen con ambiente, no de catálogo"
+    ],
+    "evitar": [
+     "Poner música: se agrega en Instagram",
+     "Explicar la frase",
+     "Emojis"
+    ],
+    "guia": "Formato Una frase, úsalo para volver viral una sola frase sobre una toma con ambiente. Escribe una sola frase de máximo 12 palabras que un motero o un amante de los carros quisiera mandarle a un amigo. Marca la palabra que va en naranja. Entre 8 y 15 segundos, sin narración.",
+    "medido": {
+     "duracion": 14.1,
+     "cortes": 2
+    }
+   }
+  },
+  {
+   "pilar": "frases-y-memes",
+   "id": "DhG9dY1MyHy",
+   "url": "https://www.instagram.com/reel/DhG9dY1MyHy/",
+   "nota": "Una frase: variante de frases que se suman",
+   "analisis": {
+    "formato": "Una frase",
+    "resumen": "Una frase: frases que se suman una a una sobre la misma toma.",
+    "gancho": "Un encabezado corto y la primera orden; el resto va cayendo encima.",
+    "estructura": [
+     "Encabezado de dos o tres palabras",
+     "Cuatro o cinco frases que se suman",
+     "Corte y frase final sola"
+    ],
+    "ritmo": "12 segundos en una sola toma: entra una frase cada segundo y medio.",
+    "voz": "Sin narración.",
+    "texto_pantalla": "Letra blanca y pequeña sobre negro, centrada; las líneas se acumulan y la última queda sola.",
+    "visual": "Franja de imagen en el medio con negro arriba y abajo, y algo que se mueve al fondo.",
+    "copiar": [
+     "Frases de tres a cinco palabras",
+     "Todas empiezan igual",
+     "La última rompe el patrón"
+    ],
+    "evitar": [
+     "Frases de superación sin nada de motor",
+     "Más de seis líneas"
+    ],
+    "guia": "Formato Una frase, úsalo para frases que se suman una a una sobre la misma toma. Escribe un encabezado y cinco frases de máximo cinco palabras que empiecen igual, todas de carros o motos. La última rompe el patrón y remata.",
+    "medido": {
+     "duracion": 11.7,
+     "cortes": 0
+    }
+   }
+  },
+  {
+   "pilar": "frases-y-memes",
+   "id": "DhDhslMhrAP",
+   "url": "https://www.instagram.com/reel/DhDhslMhrAP/",
+   "nota": "Titular fijo",
+   "analisis": {
+    "formato": "Titular fijo",
+    "resumen": "Titular fijo: aprovechar un clip potente o viral sin narrarlo.",
+    "gancho": "El titular completo está en pantalla desde el primer cuadro y una frase sale en rojo.",
+    "estructura": [
+     "Titular fijo arriba",
+     "El clip corre completo",
+     "Imagen de apoyo abajo"
+    ],
+    "ritmo": "83 segundos sin voz ni cortes: el suspenso lo pone el clip.",
+    "voz": "Sin voz.",
+    "texto_pantalla": "Titular en mayúsculas, blanco sobre negro, cuatro líneas, con la parte fuerte en color. No se mueve nunca.",
+    "visual": "Fondo negro: titular arriba, clip en el centro y foto del protagonista abajo.",
+    "copiar": [
+     "El titular se entiende sin sonido",
+     "Una sola parte en color",
+     "Dejar correr el momento sin cortarlo"
+    ],
+    "evitar": [
+     "Clips de carreras con derechos",
+     "Pasar de 30 segundos si el clip no tiene suspenso"
+    ],
+    "guia": "Formato Titular fijo, úsalo para aprovechar un clip potente o viral sin narrarlo. Escribe un titular de máximo 14 palabras que tome partido y marca la parte que va en naranja. No escribas narración: el clip habla.",
+    "medido": {
+     "duracion": 82.8,
+     "cortes": 0
+    }
+   }
+  }
+ ]
+}

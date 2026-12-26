@@ -1,5 +1,13 @@
 # Versiones
 
+## v3.10.0 — 2026-12-25
+- Formatos nuevos de carrusel: Versus (enfrentados, tarjetas y cara a cara), Colección (caja, cartas y cierre), Noticia, Ficha técnica, Póster y Frase resaltada. Se ven igual en el panel y en el PNG final.
+- El editor suma foto sin fondo, barra al lado del texto, palabras resaltadas entre *asteriscos* y logo de un solo color.
+- El obrero quita el fondo a las fotos donde el diseño lo pide. Si el recorte no queda bien, deja la foto normal con marco.
+- Cultura Octano: 8 fondos, 10 diseños repartidos en sus 7 pilares y 15 referentes de reel ya estudiados. Todo sale de `semillas/cultura-octano/formatos.json`.
+- Los tipos básicos de Cultura Octano que nadie había tocado se retiran. Copia en `ajustes.respaldo_tipos_co_v395`; el kit anterior, en `ajustes.respaldo_kit_co_v395`.
+- Un título con una palabra muy larga se achica en vez de partirla.
+
 ## v3.9.5 — 2026-12-25
 - Cultura Octano con sus cuatro logos: completo y símbolo, para fondo oscuro y claro (salen de `semillas/cultura-octano/`).
 - Cada marca decide en Identidad si los clips de otros llevan el crédito del autor. En Cultura Octano va apagado. Las fotos con licencia libre siguen con su crédito en la descripción, porque la licencia lo exige.

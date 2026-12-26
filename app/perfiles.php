@@ -208,6 +208,43 @@ function perfiles_co_logos(): void {
   }
   ajuste_set('logos_co', 1);
 }
+/** Formatos de Cultura Octano: fondos propios, 10 diseños de carrusel y 15 referentes de reel ya estudiados. Se corre una vez.
+ *  Los tipos básicos que nadie tocó se retiran, con copia completa en ajustes.respaldo_tipos_co_v395. */
+function perfiles_co_formatos(): void {
+  if (ajuste('formatos_co') === 1) return;
+  $m = 'cultura-octano'; $D = RAIZ . "/semillas/$m"; $S = json_decode((string)@file_get_contents("$D/formatos.json"), true);
+  $st = db()->prepare("SELECT kit FROM marcas WHERE id = ?"); $st->execute([$m]); $f = $st->fetch();
+  if (!$f || !$S) { if (!$f) ajuste_set('formatos_co', 1); return; }
+  ajuste_set('formatos_co', 1); // primero la marca: dos visitas a la vez no pueden cargarlo dos veces
+  $k = json_decode($f['kit'], true) ?: []; if (!ajuste('respaldo_kit_co_v395')) ajuste_set('respaldo_kit_co_v395', $k);
+  $hay = array_column(array_filter($k['graficos'] ?? [], fn($e) => empty($e['quitado'])), 'id', 'nombre'); $ids = [];
+  foreach ($S['fondos'] as [$a, $n]) {
+    if (isset($hay[$n])) { $ids["@$a"] = $hay[$n]; continue; }
+    $o = "$D/fondos/$a.webp"; $id = uid('e'); if (!is_file($o) || !copy($o, dir_marca($m) . "/$id.webp")) continue;
+    [$w, $h] = getimagesize($o); $k['graficos'][] = ['id' => $id, 'archivo' => "$id.webp", 'nombre' => $n, 'uso' => 'fondo', 'w' => $w, 'h' => $h]; $ids["@$a"] = $id;
+  }
+  db()->prepare("UPDATE marcas SET kit = ? WHERE id = ?")->execute([je($k), $m]);
+  $st = db()->prepare("SELECT * FROM plantillas WHERE marca_id = ? AND nota IN ('Plantilla base de Cultura Octano', 'Tipo básico para arrancar') AND nombre <> 'Una idea por lámina' AND version = 1 AND creado = actualizado AND id NOT IN (SELECT plantilla_id FROM piezas WHERE plantilla_id IS NOT NULL)");
+  $st->execute([$m]); $viejos = $st->fetchAll();
+  if ($viejos) { ajuste_set('respaldo_tipos_co_v395', $viejos); foreach ($viejos as $v) db()->prepare("DELETE FROM plantillas WHERE id = ?")->execute([$v['id']]); }
+  $pone = function (string $o, string $dir, string $p) { $n = uid($p) . '.webp'; return is_file($o) && copy($o, "$dir/$n") ? $n : null; };
+  foreach ($S['tipos'] as $i => $t) {
+    $id = uid('t'); $dir = dir_car($id); $sp = $t['spec']; $fotos = [];
+    foreach ($sp['laminas'] as &$l) {
+      foreach (['foto', 'foto2'] as $c) if (!empty($l[$c])) { $b = $l[$c]; $fotos[$b] = $fotos[$b] ?? $pone("$D/fotos/$b.webp", $dir, 'f'); if ($fotos[$b]) $l[$c] = $fotos[$b]; else unset($l[$c]); }
+      if (!empty($l['elementos'])) $l['elementos'] = array_values(array_filter(array_map(fn($e) => isset($ids[$e['id']]) ? ['id' => $ids[$e['id']]] + $e : null, $l['elementos'])));
+    } unset($l);
+    $refs = []; foreach ($t['refs'] as $r) if ($n = $pone("$D/referentes/{$r['archivo']}.webp", $dir, 'f')) $refs[] = ['archivo' => $n] + $r;
+    $cuando = date('Y-m-d H:i:s', strtotime(ahora()) - $i); // el primero queda de primero
+    db()->prepare("INSERT INTO plantillas (id, marca_id, pilar, nombre, nota, estado, spec, refs, creado, actualizado) VALUES (?,?,?,?,?, 'aprobada', ?, ?, ?, ?)")
+      ->execute([$id, $m, $t['pilar'], $t['nombre'], $t['nota'], je(spec_limpia($sp)), je($refs), $cuando, $cuando]);
+  }
+  foreach ($S['reels'] as $i => $r) {
+    $id = uid('r'); @copy("$D/referentes/{$r['id']}.jpg", dir_ref($id) . '/cuadros.jpg'); $cuando = date('Y-m-d H:i:s', strtotime(ahora()) - $i);
+    db()->prepare("INSERT INTO referencias (id, marca_id, pilar, tipo, url, nota, estado, analisis, creado, actualizado) VALUES (?,?,?, 'link', ?, ?, 'lista', ?, ?, ?)")
+      ->execute([$id, $m, $r['pilar'], $r['url'], $r['nota'], je($r['analisis']), $cuando, $cuando]);
+  }
+}
 /** Todo pilar debe poder hacer un carrusel: un tipo general por marca y, si la marca no tenía ninguno, unos básicos en sus colores. */
 function perfiles_tipos_base(string $marca, array $kit, array $base): void {
   $st = db()->prepare("SELECT nombre, pilar FROM plantillas WHERE marca_id = ?"); $st->execute([$marca]); $hay = $st->fetchAll();
@@ -280,6 +317,6 @@ function marca_para(array $m, ?string $pilar = null, string $formato = 'reel', b
 /** Resumen para comprobar qué quedó cargado (sin datos de usuarios). */
 function perfiles_resumen(): array {
   $t = db()->query("SELECT marca_id, pilar, estado, COUNT(*) c FROM plantillas GROUP BY marca_id, pilar, estado")->fetchAll();
-  return array_map(function ($m) use ($t) { $k = json_decode($m['kit'], true) ?: []; return ['id' => $m['id'], 'nombre' => $m['nombre'], 'activo' => (int)$m['activo'], 'v' => $k['v'] ?? 0, 'logos' => array_map(fn($e) => $e['nombre'] . (is_file(dir_marca($m['id']) . '/' . $e['archivo']) ? '' : ' (falta el archivo)'), array_values(array_filter($k['logos'] ?? [], fn($e) => empty($e['quitado'])))), 'sin_credito' => !empty($k['clips_sin_credito']), 'ficha' => array_values(array_filter(array_keys(FICHA), fn($c) => !empty($k[$c]))), 'palabras' => array_map(fn($p) => $p['formatos']['reel']['palabras'] ?? null, $k['pilares'] ?? []), 'pilares' => array_column($k['pilares'] ?? [], 'id'), 'formas' => count($k['formas'] ?? []), 'tipos' => array_values(array_filter($t, fn($x) => $x['marca_id'] === $m['id']))]; },
+  return array_map(function ($m) use ($t) { $k = json_decode($m['kit'], true) ?: []; return ['id' => $m['id'], 'nombre' => $m['nombre'], 'activo' => (int)$m['activo'], 'v' => $k['v'] ?? 0, 'logos' => array_map(fn($e) => $e['nombre'] . (is_file(dir_marca($m['id']) . '/' . $e['archivo']) ? '' : ' (falta el archivo)'), array_values(array_filter($k['logos'] ?? [], fn($e) => empty($e['quitado'])))), 'sin_credito' => !empty($k['clips_sin_credito']), 'ficha' => array_values(array_filter(array_keys(FICHA), fn($c) => !empty($k[$c]))), 'palabras' => array_map(fn($p) => $p['formatos']['reel']['palabras'] ?? null, $k['pilares'] ?? []), 'pilares' => array_column($k['pilares'] ?? [], 'id'), 'formas' => count($k['formas'] ?? []), 'graficos' => count(array_filter($k['graficos'] ?? [], fn($e) => empty($e['quitado']) && is_file(dir_marca($m['id']) . '/' . $e['archivo']))), 'disenos' => array_map(fn($p) => ($p['pilar'] ?: 'general') . ': ' . $p['nombre'], array_values(array_filter(db()->query("SELECT marca_id, pilar, nombre FROM plantillas ORDER BY pilar, creado DESC")->fetchAll(), fn($x) => $x['marca_id'] === $m['id']))), 'reels' => array_map(fn($p) => ($p['pilar'] ?: 'general') . ': ' . $p['nota'] . ' (' . $p['estado'] . ')', array_values(array_filter(db()->query("SELECT marca_id, pilar, nota, estado FROM referencias ORDER BY pilar, creado DESC")->fetchAll(), fn($x) => $x['marca_id'] === $m['id']))), 'tipos' => array_values(array_filter($t, fn($x) => $x['marca_id'] === $m['id']))]; },
     db()->query("SELECT id, nombre, activo, kit FROM marcas ORDER BY orden")->fetchAll());
 }
