@@ -5,7 +5,7 @@ const piezaT=x=>PIEZA_T[x?.pieza]||"Carrusel";
 document.head.insertAdjacentHTML("beforeend",`<style>@font-face{font-family:'Gotham SoyMotero';src:url(api.php?a=car_letra);font-weight:700;font-display:swap}
 .ejem{align-items:flex-start}@media(min-width:621px){.ejem{flex-wrap:wrap}}.stkp{border:1px solid var(--linea);border-radius:12px;padding:12px 14px;margin-top:10px}.stkp ol{margin:6px 0 10px;padding-left:20px;font-size:14px;line-height:1.5}.stkp .fila{margin-top:6px}</style>`);
 /* Formatos que tiene una marca además de carrusel y reel. */
-const sueltosDe=id=>["post","historia"].filter(t=>D.plantillas.some(p=>p.marca_id===id&&p.pieza===t&&p.estado==="aprobada"));
+const sueltosDe=(id,pil)=>["post","historia"].filter(t=>(pil?sirven(id,pil,t):D.plantillas.filter(p=>p.marca_id===id&&p.pieza===t)).some(p=>p.estado==="aprobada"));
 const esSuelta=f=>f==="post"||f==="historia";
 /* «Dos motos y una encuesta. Ej.: Himalayan contra V-Strom» → el ejemplo sirve de pista en el tema */
 const ejDe=p=>(String(p?.nota||"").split(/\bEj\.:\s*/)[1]||"").trim(),queEs=p=>String(p?.nota||"").split(/\bEj\.:/)[0].trim();

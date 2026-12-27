@@ -260,7 +260,7 @@ function repo_datos(string $url): array {
 
 $a = $_GET['a'] ?? '';
 try {
-  if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); perfiles_co_ficha(); perfiles_co_logos(); perfiles_co_formatos(); perfiles_montajes(); perfiles_co_cartas(); perfiles_co_sin_poster(); perfiles_sm(); perfiles_sm_competicion(); perfiles_sm_formatos(); perfiles_co_grabado(); perfiles_sm_reels(); perfiles_sm_sueltos(); }
+  if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); perfiles_co_ficha(); perfiles_co_logos(); perfiles_co_formatos(); perfiles_montajes(); perfiles_co_cartas(); perfiles_co_sin_poster(); perfiles_sm(); perfiles_sm_competicion(); perfiles_sm_formatos(); perfiles_co_grabado(); perfiles_sm_reels(); perfiles_sm_sueltos(); perfiles_sm_orden(); }
   permiso_revisar($a);
   usuarios_api($a);
   car_api($a);

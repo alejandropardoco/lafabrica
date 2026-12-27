@@ -6,7 +6,11 @@ const fmtDe=(p,f)=>{p.formatos=p.formatos&&!Array.isArray(p.formatos)?p.formatos
 const lineas=t=>t.split("\n").map(s=>s.trim()).filter(Boolean);
 const aEstructura=t=>lineas(t).map(s=>{const i=s.indexOf(":");return i<0?{parte:s,instruccion:""}:{parte:s.slice(0,i).trim(),instruccion:s.slice(i+1).trim()}});
 const deEstructura=e=>(e||[]).map(x=>x.instruccion?`${x.parte}: ${x.instruccion}`:x.parte).join("\n");
-const tiposDe=(marca,pilar,pieza="carrusel")=>D.plantillas.filter(p=>p.marca_id===marca&&p.pieza===pieza&&pilarVigente(marca,p.pilar)===pilar);
+/* Un diseño es de un pilar, de varios (pilares) o de toda la marca. */
+const enPilares=p=>(p.pilares||"").split(",").filter(Boolean).map(x=>pilarVigente(p.marca_id,x));
+const tiposDe=(marca,pilar,pieza="carrusel")=>D.plantillas.filter(p=>p.marca_id===marca&&p.pieza===pieza&&(pilarVigente(marca,p.pilar)===pilar||!!pilar&&!p.pilar&&enPilares(p).includes(pilar)));
+/* Los que sirven en un pilar. En «pilares» el orden dice qué tan propio es: el primero es su casa. */
+const sirven=(marca,pilar,pieza)=>[...tiposDe(marca,pilar,pieza).sort((a,b)=>enPilares(a).indexOf(pilar)-enPilares(b).indexOf(pilar)),...(pilar?tiposDe(marca,"",pieza).filter(p=>!p.pilares):[])];
 document.head.insertAdjacentHTML("beforeend",`<style>
 .mbar{position:sticky;top:0;z-index:20;background:var(--papel);padding:10px 0;margin-bottom:6px}
 .pfila{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:1px solid var(--linea);border-radius:13px;background:var(--carta);margin-bottom:8px}
@@ -70,7 +74,7 @@ function identidad(m){const k=m.kit;return`<div class="carta" style="margin-bott
     <div class="fila">${k.logo?`<img src="${logoUrl(m)}" alt="Logo" style="height:70px;max-width:220px;object-fit:contain;background:#191919;border-radius:12px;padding:8px">`:`<div class="sub">Sin logo (sale el nombre de la marca).</div>`}</div>
     <div class="fila" style="margin-top:10px"><input class="i" type="file" id="mLogo" accept="image/png,image/jpeg,image/webp" style="flex:1;min-width:0"><button class="btn peq" onclick="subirLogo()">Subir</button>${k.logo?`<button class="btn sec peq" onclick="quitarLogo()">Quitar</button>`:""}</div></div>
   <div id="elemMarca"></div>${cajaRefs("","Referentes de reel para toda la marca")}
-  <div class="carta" style="margin-top:14px"><h2>Tipos de carrusel para toda la marca</h2><div class="sub" style="margin-bottom:12px">Se pueden usar en cualquier pilar. Los propios de un pilar se crean dentro de ese pilar.</div><div class="tiposLista" data-p=""></div>${formTipo("")}</div>${D.plantillas.some(t=>t.marca_id===m.id&&t.pieza==="post")?`<div class="carta" style="margin-top:14px"><h2>Imagen para Facebook y WhatsApp</h2><div class="sub" style="margin-bottom:12px">Sirve en todos los pilares.</div><div class="tiposLista" data-p="" data-t="post"></div></div>`:""}
+  <div class="carta" style="margin-top:14px"><h2>Tipos de carrusel para toda la marca</h2><div class="sub" style="margin-bottom:12px">Se pueden usar en cualquier pilar. Los propios de un pilar se crean dentro de ese pilar.</div><div class="tiposLista" data-p=""></div>${formTipo("")}</div>${D.plantillas.some(t=>t.marca_id===m.id&&t.pieza==="post")?`<div class="carta" style="margin-top:14px"><h2>Imagen para Facebook y WhatsApp</h2><div class="sub" style="margin-bottom:12px">Escoge en qué pilares sale.</div><div class="tiposLista" data-p="" data-t="post"></div></div>`:""}
   <button class="btn sec" style="margin-top:18px;color:#a31d0e" onclick="archivarMarca()">Archivar marca</button>`:`<div class="aviso" style="margin-top:14px">Guarda la marca para poder agregar pilares, logo y referentes.</div>`}`}
 
 /* ---------- pilares ---------- */
@@ -107,13 +111,13 @@ function ponMontaje(k){const f=fmtDe(pilAct(),"reel"),l=f.montajes=[...(f.montaj
 function pilReel(p){const f=fmtDe(p,"reel"),k=mk();return`<div class="grid dos"><div class="carta"><h2>Cómo se cuenta</h2>${fmtTexto(p,"reel","Ej.: frases de máximo 8 palabras, sin introducción")}</div>
   <div class="carta" style="align-self:start"><h2>Cómo se produce</h2>
     ${campo("Al crear, empieza en",`<select class="i" onchange="${f0("reel")}.modo=this.value"><option value="fabrica">Lo arma la fábrica</option><option value="grabar" ${f.modo==="grabar"?"selected":""}>Guion para grabar</option></select>`)}
-    ${campo("Montajes de este pilar",`<div class="fila" id="pMt" style="gap:6px">${chipsMontaje(f)}</div>`,"El número es el orden en que salen al crear; el 1 queda escogido.")}
+    ${campo("Montajes de este pilar",`<div class="fila" id="pMt" style="gap:6px">${chipsMontaje(f)}</div>`,"Al crear salen solo los que marques aquí, en ese orden. El 1 queda escogido.")}
     ${campo("Palabras de voz (mínimo–máximo)",`<input class="i" value="${(f.palabras||[]).join("-")}" placeholder="80-130" onchange="{const n=this.value.split('-').map(x=>parseInt(x)).filter(x=>x>0);${f0("reel")}.palabras=n.length===2?n.sort((a,b)=>a-b):[]}">`,"Unas 2,6 palabras por segundo: 130 son 50 segundos.")}
     ${campo("Qué se ve",`<input class="i" value="${esc(f.visual||"")}" oninput="${f0("reel")}.visual=this.value">`)}
     ${campo("Voz",`<div class="fila" style="flex-wrap:nowrap"><select class="i" style="flex:1;min-width:0" onchange="${f0("reel")}.voz=this.value;oirVoz(this.value||mk().voz)"><option value="">La de la marca (${esc((k.voz||"").replace("Neural",""))})</option>${VOCES.map(x=>`<option value="${x}" ${x===f.voz?"selected":""}>${x}</option>`).join("")}</select><button type="button" class="btn sec peq" aria-label="Escuchar la voz" onclick="oirVoz(${f0("reel")}.voz||mk().voz)">▶</button></div>`)}
     ${campo("Color de acento",`<div class="fila"><input class="i" type="color" style="height:44px;width:90px;padding:4px" value="${f.acento||k.acento||"#FFB000"}" oninput="${f0("reel")}.acento=this.value.toUpperCase();$('#acN').textContent='Propio de este pilar'"><span class="sub" id="acN">${f.acento?"Propio de este pilar":"El de la marca"}</span>${f.acento?`<button class="btn sec peq" onclick="delete ${f0("reel")}.acento;mSucia=true;editorMarca()">Usar el de la marca</button>`:""}</div>`)}
   </div></div>${cajaRefs(p.id,"Referentes de reel de este pilar")}`}
-function pilHistoria(p){return`${sueltosDe(marcaEdit.id).includes("historia")?`<div class="carta" style="margin-bottom:14px"><h2>Historias con stickers</h2><div class="sub" style="margin-bottom:12px">Sirven en todos los pilares.</div><div class="tiposLista" data-p="${esc(p.id)}" data-t="historia"></div></div>`:`<div class="aviso" style="margin-bottom:14px">Esta marca todavía no tiene diseños de historia. Lo que llenes aquí queda guardado para cuando los tenga.</div>`}<div class="carta">${fmtTexto(p,"historia","Ej.: 3 historias seguidas y una encuesta al final")}</div>`}
+function pilHistoria(p){return`${sueltosDe(marcaEdit.id).includes("historia")?`<div class="carta" style="margin-bottom:14px"><h2>Historias con stickers</h2><div class="sub" style="margin-bottom:12px">Estas son las de este pilar. Para quitar una o ponerla en otro, abre «Sale en».</div><div class="tiposLista" data-p="${esc(p.id)}" data-t="historia"></div></div>`:`<div class="aviso" style="margin-bottom:14px">Esta marca todavía no tiene diseños de historia. Lo que llenes aquí queda guardado para cuando los tenga.</div>`}<div class="carta">${fmtTexto(p,"historia","Ej.: 3 historias seguidas y una encuesta al final")}</div>`}
 
 /* ---------- tipos de carrusel dentro del perfil ---------- */
 const formTipo=pil=>`<details style="border-top:1px solid var(--linea);margin-top:16px;padding-top:14px" id="nuevoTipo"><summary style="cursor:pointer;font-weight:700">＋ Nuevo tipo desde un referente</summary>
@@ -124,17 +128,20 @@ const formTipo=pil=>`<details style="border-top:1px solid var(--linea);margin-to
   <button class="btn rojo" style="margin-top:14px" id="pCrear" onclick="crearPlant('${esc(pil)}')">Crear tipo</button></details>`;
 function pintarTipos(auto){if(marcaEdit?.id)document.querySelectorAll(".tiposLista").forEach(c=>pintarLista(c,auto))}
 function pintarLista(c,auto){
-  const pil=c.dataset.p,pz=c.dataset.t||"carrusel",m=marcaEdit,propios=tiposDe(m.id,pil,pz),gen=pil?tiposDe(m.id,"",pz).filter(t=>t.estado==="aprobada"):[];
-  const f=JSON.stringify([m.id,pil,...propios,...gen].map(t=>t.id?[t.id,t.estado,t.actualizado,t.pilar]:t));if(auto&&f===c.dataset.f)return;c.dataset.f=f;
+  const pil=c.dataset.p,pz=c.dataset.t||"carrusel",m=marcaEdit,propios=tiposDe(m.id,pil,pz),gen=pil?tiposDe(m.id,"",pz).filter(t=>t.estado==="aprobada"&&!t.pilares):[];
+  const f=JSON.stringify([m.id,pil,...propios,...gen].map(t=>t.id?[t.id,t.estado,t.actualizado,t.pilar,t.pilares]:t));if(auto&&f===c.dataset.f)return;c.dataset.f=f;
   const op=t=>`<option value="">Toda la marca</option>${(m.kit.pilares||[]).map(p=>`<option value="${esc(p.id)}" ${p.id===pilarVigente(m.id,t.pilar)?"selected":""}>${esc(p.nombre)}</option>`).join("")}`;
+  const sale=t=>{const v=enPilares(t);return`<details style="margin-top:8px" ${saleAb===t.id?"open":""} ontoggle="if(this.open)saleAb='${t.id}';else if(saleAb==='${t.id}')saleAb=''"><summary class="sub" style="cursor:pointer">Sale en ${v.length?`${v.length} ${v.length===1?"pilar":"pilares"}`:"todos los pilares"}</summary><div class="fila" style="gap:5px;margin-top:8px">${(m.kit.pilares||[]).map(p=>`<button type="button" class="chip ${v.includes(p.id)?"activo":""}" style="font-size:12px;padding:5px 9px" aria-pressed="${v.includes(p.id)}" onclick="ponPilar('${t.id}','${esc(p.id)}')">${esc(p.nombre)}</button>`).join("")}</div></details>`};
   const carta=t=>`<div class="carta cc" style="cursor:default"><div role="button" tabindex="0" style="cursor:pointer" onclick="abrirPlant('${t.id}')" onkeydown="if(event.key==='Enter')abrirPlant('${t.id}')">
       ${t.spec?.laminas?.length?mini(conMuestra(t.spec.laminas[0],0),0,ctxDe({id:t.id,...t.spec},t.marca_id,t.spec.laminas.length),Math.min(anchoMini(),Math.floor((innerWidth-78)/2-24))):t.refs?.[0]?`<img src="${urlCar(t.id,t.refs[0].archivo)}" alt="Referente" style="width:178px;max-width:100%;border-radius:10px;opacity:.6">`:""}
       <h3>${esc(t.nombre)}</h3><div class="fila">${cEstado(t.estado)}<span class="sub">${t.spec?.laminas?.length&&t.pieza==="carrusel"?cuantasDe(t.spec):""}</span></div></div>
-      <label class="sub" style="display:block;margin-top:8px">Se usa en<select class="i" style="padding:7px 9px;font-size:12.5px;margin-top:4px" onchange="moverTipo('${t.id}',this)">${op(t)}</select></label></div>`;
+      ${t.pieza!=="carrusel"?sale(t):`<label class="sub" style="display:block;margin-top:8px">Se usa en<select class="i" style="padding:7px 9px;font-size:12.5px;margin-top:4px" onchange="moverTipo('${t.id}',this)">${op(t)}</select></label>`}</div>`;
   c.innerHTML=(propios.length?`<div class="cgrid">${propios.map(carta).join("")}</div>`:`<div class="sub"><b>${pil?"Este pilar no tiene tipos propios.":"Todavía no hay."}</b></div>`)
     +(gen.length?`<details style="margin-top:14px" ${propios.length?"":"open"}><summary style="cursor:pointer;font-weight:700">También puede usar los de toda la marca (${gen.length})</summary><div class="cgrid" style="margin-top:12px">${gen.map(carta).join("")}</div></details>`:"");
   ajustarTodo(c);
 }
+let saleAb="";
+async function ponPilar(id,p){const t=D.plantillas.find(x=>x.id===id),v=enPilares(t),l=v.includes(p)?v.filter(x=>x!==p):[...v,p];try{await api("plant_pilares",{id,pilares:l})}catch(e){return}D=await api("estado");toast(l.length?"Guardado":"Ahora sale en todos los pilares");pintarTipos()}
 async function moverTipo(id,s){try{await api("plant_pilar",{id,pilar:s.value})}catch(e){pintarTipos();return}D=await api("estado");toast(s.value?"Ahora es de ese pilar":"Ahora sirve para toda la marca");pintarTipos()}
 
 /* ---------- referentes de reel ---------- */

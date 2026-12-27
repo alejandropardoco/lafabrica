@@ -2,8 +2,10 @@
 let crFmt="carrusel",crListo=false,crPend=null,crModo=null,pzTab="todo",pzPilar="",pzFirma="";
 const conGrabado=()=>(marcaDe(repoMarca()).kit.pilares||[]).some(p=>(p.formatos?.reel?.montajes||[]).some(conClips));
 /* Si el primer montaje del pilar se arma con clips, abre ahí. */
-const modoDe=()=>{if(crModo)return crModo;const r=pilarDe(repoMarca(),pilarSel).formatos?.reel;return r?.modo==="grabar"?"grabar":conClips((r?.montajes||[])[0])?"propio":"fabrica"};
-const crForma=()=>esSuelta(crFmt)?sueltosDe(repoMarca()).includes(crFmt)?crFmt:"carrusel":crFmt==="carrusel"?"carrusel":modoDe()==="propio"&&!conGrabado()?"fabrica":modoDe();
+const modosDe=()=>{const id=repoMarca(),l=(pilarDe(id,pilarSel).formatos?.reel?.montajes||[]).filter(k=>montajesDe(id).some(x=>x[0]===k)),clips=l.some(conClips);
+  return[...(!l.length||l.some(k=>!conClips(k))?["fabrica"]:[]),...(clips||id!=="soymotero"&&conGrabado()?["propio"]:[]),"grabar"]}; // solo las formas que ese pilar puede hacer
+const modoDe=()=>{const v=modosDe();if(v.includes(crModo))return crModo;const r=pilarDe(repoMarca(),pilarSel).formatos?.reel,m=r?.modo==="grabar"?"grabar":conClips((r?.montajes||[])[0])?"propio":"fabrica";return v.includes(m)?m:v[0]};
+const crForma=()=>esSuelta(crFmt)?sueltosDe(repoMarca(),pilarSel).includes(crFmt)?crFmt:"carrusel":crFmt==="carrusel"?"carrusel":modoDe();
 /* Llega desde Ideas o Guardadas con el tema puesto. */
 function aCrear(o){crPend={tema:o.tema||"",link:o.link||""};if(o.formato){crFmt=o.formato;crListo=true}crModo=o.modo||null;if(o.pilar)pilarSel=pilarVigente(repoMarca(),o.pilar);$("#v-crear").innerHTML="";ir("crear");($("#crTema")||$("#crFm")||$("#crPil"))?.focus()}
 const aGuion=t=>aCrear({formato:"reel",modo:"grabar",tema:t});
@@ -20,8 +22,8 @@ function crPasos(){
   const id=repoMarca(),m=marcaDe(id),ops=(v,l,vacio)=>(vacio?`<option value="" ${v?"":"selected"} disabled>${vacio}</option>`:"")+l.map(([k,n])=>`<option value="${esc(k)}" ${k===v?"selected":""}>${esc(n)}</option>`).join("");
   const p=pilarSel?pilarDe(id,pilarSel):null,fm=crListo?(crFmt==="reel"?"reel":crForma()):"";
   $("#crPaso").innerHTML=`<div class="pasosg"><div><label class="l" for="crPil">1 · Pilar</label><select class="i" id="crPil" onchange="pilarSel=this.value;crModo=null;crVer('#crFm')">${ops(pilarSel||"",(m.kit.pilares||[]).map(x=>[x.id,`${x.emoji||"•"} ${x.nombre}`]),"Escoge el pilar")}</select></div>
-    ${p?`<div><label class="l" for="crFm">2 · Formato</label><select class="i" id="crFm" onchange="crFmt=this.value;crListo=true;crVer('${"#crRl,#crTema"}')">${ops(fm,[["carrusel","Carrusel"],["reel","Reel"],["historia","Historia"],["post","Imagen para Facebook y WhatsApp"]].filter(([k])=>!esSuelta(k)||sueltosDe(id).includes(k)),"Escoge el formato")}</select></div>
-    ${fm==="reel"?`<div><label class="l" for="crRl">Cómo se hace</label><select class="i" id="crRl" onchange="crModo=this.value;crVer('#crTema')">${ops(crForma(),[["fabrica","Lo arma la fábrica"],...(conGrabado()?[["propio",id==="soymotero"?"Con mis clips (entrevistas)":"Lo grabé yo"]]:[]),["grabar","Guion para grabar"]],"")}</select></div>`:""}`:""}</div>
+    ${p?`<div><label class="l" for="crFm">2 · Formato</label><select class="i" id="crFm" onchange="crFmt=this.value;crListo=true;crVer('${"#crRl,#crTema"}')">${ops(fm,[["carrusel","Carrusel"],["reel","Reel"],["historia","Historia"],["post","Imagen para Facebook y WhatsApp"]].filter(([k])=>!esSuelta(k)||sueltosDe(id,pilarSel).includes(k)),"Escoge el formato")}</select></div>
+    ${fm==="reel"?`<div><label class="l" for="crRl">Cómo se hace</label><select class="i" id="crRl" onchange="crModo=this.value;crVer('#crTema')">${ops(crForma(),[["fabrica","Lo arma la fábrica"],["propio",id==="soymotero"?"Con mis clips (entrevistas)":"Lo grabé yo"],["grabar","Guion para grabar"]].filter(([k])=>modosDe().includes(k)),"")}</select></div>`:""}`:""}</div>
     ${p?`<div class="sub" style="margin-top:10px">${esc(p.descripcion||"")} <a href="#" onclick="abrirMarca('${id}','${esc(pilarSel)}','${!fm||fm==="post"?"general":fm}');return false">Personalizar</a></div>`:""}`;
 }
 function crVer(sig){crPasos();crForm();document.querySelector(sig)?.focus({preventScroll:true})}
@@ -29,13 +31,14 @@ function crVer(sig){crPasos();crForm();document.querySelector(sig)?.focus({preve
 const MONTAJES=[["narrado","Narrado","Voz, fotos, clips y cifras animadas"],["frase","Una frase","Una toma con ambiente y la frase. Sin voz"],["suma","Frases que se suman","Se acumulan una a una. Sin voz"],["titular","Titular fijo","Titular arriba y el clip completo, con su sonido"],["versus","Versus animado","Dos rivales en un ring, con voz"],["explicado","Explicado animado","Dibujos, velocímetros y barras, con voz"],["grabado","Lo grabé yo","Tus clips y tu voz, armados"],
   ["sm_frase","Frase fija","Una frase arriba y tomas que cambian. Sin voz"],["sm_partida","Pantalla partida","Dos situaciones a la vez. Sin voz"],["sm_marco","Marco amarillo","El clip en el marco, con remate. Sin voz"],["sm_entrevista","Entrevista","Arriba la persona, abajo lo que cuenta"],["sm_persona","Persona hablando","A cámara, con título y subtítulos"],["sm_destacadas","Palabras destacadas","A cámara, con las palabras fuertes en grande"]];
 const CON_CLIPS=["grabado","sm_entrevista","sm_persona","sm_destacadas"],conClips=k=>CON_CLIPS.includes(k); // igual que en app/perfiles.php
-/* Los sm_ son la estética de SoyMotero; los demás, la de las otras marcas. Narrado sirve para todas. */
-const montajesDe=id=>MONTAJES.filter(([k])=>k==="narrado"||(id==="soymotero")===k.startsWith("sm_"));
+/* Los sm_ son la estética de SoyMotero y solo ella los ve; los demás se dibujaron para Cultura Octano. */
+const montajesDe=id=>MONTAJES.filter(([k])=>(id==="soymotero")===k.startsWith("sm_"));
 const nomMontaje=k=>(MONTAJES.find(x=>x[0]===(k||"narrado"))||MONTAJES[0])[1];
 let crMont=null,crMontP="";
-function crMontajes(){const c=$("#cMt");if(!c)return;const id=repoMarca(),p=pilarDe(id,pilarSel),todos=montajesDe(id).map(x=>x[0]).filter(k=>conClips(k)===(crForma()==="propio")),fav=(p.formatos?.reel?.montajes||[]).filter(k=>todos.includes(k)),l=[...fav,...todos.filter(k=>!fav.includes(k))];
+function crMontajes(){const c=$("#cMt");if(!c)return;const id=repoMarca(),p=pilarDe(id,pilarSel),todos=montajesDe(id).map(x=>x[0]).filter(k=>conClips(k)===(crForma()==="propio")),fav=(p.formatos?.reel?.montajes||[]).filter(k=>todos.includes(k)),l=fav.length?fav:todos; // si el pilar tiene los suyos, solo esos
   if(crMontP!==id+pilarSel||!l.includes(crMont)){crMontP=id+pilarSel;crMont=l[0]}
   c.innerHTML=l.map(k=>{const[,t,d]=MONTAJES.find(x=>x[0]===k);return`<button type="button" class="${k===crMont?"sel":""}" aria-pressed="${k===crMont}" onclick="crMont='${k}';crMontajes()"><img loading="lazy" alt="" src="muestras/montajes/${k}.webp" width="132" height="235" style="display:block;border-radius:8px;background:#111"><div style="width:132px;font-size:12.5px;font-weight:700;margin-top:6px">${t}</div><div class="sub" style="width:132px;font-size:11.5px;white-space:normal">${d}</div></button>`}).join("");
+  const av=$("#cMtAv");if(av)av.textContent=["soymotero","cultura-octano"].includes(id)?"":`Son muestras de Cultura Octano: los montajes de ${marcaDe(id).nombre} todavía no están diseñados.`;
   $("#crTema").placeholder={frase:"Ej.: el orgullo de tener un carro viejo",suma:"Ej.: madrugar un domingo a rodar",titular:"Ej.: el récord que rompió este carro",versus:"Ej.: MT-03 contra 390 Duke",explicado:"Ej.: por qué a 120 gastas más que a 90",sm_frase:"Ej.: David Alonso superó a dos campeones en su primer test",sm_partida:"Ej.: salir a rodar solo contra salir con el parche",sm_marco:"Ej.: el grupo quedó de salir a las 6",sm_entrevista:"Ej.: Diana cuenta por qué salió a la marcha",sm_persona:"Ej.: la marcha por el SOAT",sm_destacadas:"Ej.: la marcha por el SOAT"}[crMont]||"Ej.: "+((p.ganchos||[])[0]||"¿De qué se trata?")}
 /* El tema y el link van en la misma casilla: se separan solos. */
 const RED=/(^|\.)(tiktok\.com|instagram\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch|twitter\.com|x\.com|threads\.net|threads\.com)$/i,CIERRA=/(^|\.)(tiktok\.com|instagram\.com|facebook\.com|fb\.watch|threads\.net|threads\.com)$/i;
@@ -66,7 +69,7 @@ function crForm(){
     :f==="propio"?grForm(tema,notas)
     :f==="fabrica"?`${tema("3 · Tema")}<label class="l" for="cMedios">4 · Tu video o un link (opcional)</label>${crSubir("cMedios","Subir videos o fotos","image/*,video/*","crAgregar(this)","Llegan completos, sin comprimir")}<div id="crSube"></div>
       <textarea class="i" id="cClips" aria-label="Link del video" style="min-height:62px;margin-top:10px" placeholder="O pega el link de TikTok o Instagram"></textarea>
-      <label class="l">5 · Montaje</label><div class="tira" id="cMt"></div>
+      <label class="l">5 · Montaje</label><div class="tira" id="cMt"></div><div class="sub" id="cMtAv" style="margin-top:6px"></div>
       ${crMas("Más opciones",`${notas("Enfoque, datos que quieres que diga, qué evitar…")}<div class="sub" style="margin-top:12px">¿Solo un pedazo del video? Escríbelo después del link: <b>0:12-0:20</b>. Un link por línea, máximo 8. El crédito al autor queda en el copy; aun así, el dueño puede reclamar.</div><label class="sw" style="margin-top:14px"><input type="checkbox" id="cRev" checked><i></i>Revisar el guion antes de armarlo</label>`)}
       ${crBoton("bCrear","Crear reel","crear()")}`
     :`${tema("3 · ¿De qué va el video?")}
@@ -88,10 +91,12 @@ let crF=[];
 function crAgregar(i){const malos=[];for(const f of i.files){if(!GR_EXT.test(f.name))malos.push(f.name);else if(!crF.some(x=>x.name===f.name&&x.size===f.size))crF.push(f)}i.value="";if(malos.length)toast("No sirve: "+malos.slice(0,2).join(", "));crListaF()}
 function crListaF(){const c=$("#crSube");if(!c)return;const s=grSube;
   c.innerHTML=crF.length?`<div style="margin-top:10px">${s?`<div class="barra" style="margin-bottom:10px"><i style="width:${s.pct}%"></i></div>`:""}${crF.map((f,i)=>grFila(f.name,s?i<s.i?"Listo":i===s.i?s.txt||s.p+" %":"En espera":grPeso(f.size),s?"":`<button type="button" class="btn sec peq" aria-label="Quitar ${esc(f.name)}" onclick="crF.splice(${i},1);crListaF()">✕</button>`)).join("")}</div>`:""}
+let crTipoP="";
 function crTipos(){
-  const id=repoMarca(),ok=p=>p.estado==="aprobada",pz=crForma(),T=[...tiposDe(id,pilarSel,pz).filter(ok),...tiposDe(id,"",pz).filter(ok)],c=$("#cPl");
-  if(!T.some(p=>p.id===carPlant))carPlant=T[0]?.id||null;
-  if(!tiposDe(id,pilarSel,pz).some(p=>p.id===carPlant)&&tiposDe(id,pilarSel,pz).some(ok))carPlant=T[0].id; // el propio del pilar va primero
+  const id=repoMarca(),ok=p=>p.estado==="aprobada",pz=crForma(),propios=tiposDe(id,pilarSel,pz).filter(ok),c=$("#cPl"),
+    T=sirven(id,pilarSel,pz).filter(p=>ok(p)&&!(propios.length&&p.nombre==="Una idea por lámina")); // el comodín solo sale si el pilar no tiene diseño propio
+  const donde=id+pilarSel+pz;if(donde!==crTipoP||!T.some(p=>p.id===carPlant)){crTipoP=donde;carPlant=T[0]?.id||null} // al cambiar de pilar arranca en el más propio
+  if(propios.length&&!propios.some(p=>p.id===carPlant))carPlant=T[0].id; // el propio del pilar va primero
   $("#cCrear").disabled=!T.length;
   c.innerHTML=T.length?`<select class="i" aria-label="Diseño" onchange="carPlant=this.value;crTipos()">${T.map(p=>`<option value="${p.id}" ${p.id===carPlant?"selected":""}>${esc(p.nombre)}</option>`).join("")}</select>${crEjemplo(T.find(p=>p.id===carPlant))}`
     :`<div class="sub">No hay diseños aprobados para este pilar. <a href="#" onclick="abrirMarca('${id}','${esc(pilarSel)}','carrusel');return false">Crea uno con un referente</a>.</div>`;

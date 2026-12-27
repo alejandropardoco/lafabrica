@@ -112,9 +112,9 @@ function perfiles_2026(): array {
 }
 
 // ---------------------------------------------------------------- migración v3.9
-function perfil_columna(string $tabla, string $col): void {
+function perfil_columna(string $tabla, string $col, int $largo = 60): void {
   try { db()->query("SELECT $col FROM $tabla LIMIT 1"); }
-  catch (Throwable $e) { try { db()->exec("ALTER TABLE $tabla ADD COLUMN $col VARCHAR(60)"); } catch (Throwable $e2) { db()->query("SELECT $col FROM $tabla LIMIT 1"); } }
+  catch (Throwable $e) { try { db()->exec("ALTER TABLE $tabla ADD COLUMN $col VARCHAR($largo)"); } catch (Throwable $e2) { db()->query("SELECT $col FROM $tabla LIMIT 1"); } }
 }
 /** Deja un pilar viejo (todo junto) con sus formatos. */
 function pilar_norm(array $p): array {
@@ -421,9 +421,33 @@ function perfiles_sm_sueltos(): void {
       ->execute([$id, $m, $t['pieza'], $t['pilar'], $t['nombre'], $t['nota'], je(spec_limpia($sp)), $cuando, $cuando]);
   }
 }
+/** SoyMotero, ordenado por pilar (pedido de Alejandro, 2026-12-27): cada historia, la imagen y cada reel salen solo donde sirven. Se corre una vez y respeta lo que ya se haya cambiado a mano. */
+function perfiles_sm_orden(): void {
+  car_tablas(); perfil_columna('plantillas', 'pilares', 600);
+  if (ajuste('sm_orden') === 1) return;
+  $st = db()->prepare("SELECT kit FROM marcas WHERE id = 'soymotero'"); $st->execute(); $f = $st->fetch();
+  ajuste_set('sm_orden', 1); if (!$f) return;
+  $D = [ // el primer pilar de cada lista es su casa: ahí sale de primero
+    'Imagen con frase' => 'lo-nuevo,la-prueba,mundo-electrico,esto-no-lo-sabias,rutas-y-destinos,la-comunidad-opina,competicion',
+    'La nota' => 'lo-nuevo,la-prueba,cual-me-compro,mundo-electrico,rutas-y-destinos,vs,el-experto,esto-no-lo-sabias,la-comunidad-opina,competicion,soymotera',
+    '¿Cuál te llevas?' => 'vs', 'El experto responde' => 'el-experto', 'Adivina la moto' => 'esto-no-lo-sabias,virales',
+    'Mito o verdad' => 'esto-no-lo-sabias,el-experto,mundo-electrico', 'Termómetro' => 'mundo-electrico,la-comunidad-opina,la-prueba,lo-nuevo',
+    'Cuenta regresiva' => 'competicion,lo-nuevo', 'Muestra tu moto' => 'rutas-y-destinos,soymotera,virales', 'Completa la frase' => 'virales,soymotera',
+  ];
+  $u = db()->prepare("UPDATE plantillas SET pilares = ? WHERE marca_id = 'soymotero' AND pieza IN ('post', 'historia') AND nombre = ? AND COALESCE(pilar, '') = '' AND COALESCE(pilares, '') = ''");
+  foreach ($D as $n => $p) $u->execute([$p, $n]);
+  // montajes: lo que cargó la v3.15 => lo nuevo. Las entrevistas y las pruebas no se inventan: van con clips propios.
+  $M = ['lo-nuevo' => [['sm_frase', 'narrado'], ['sm_frase', 'sm_persona']], 'cual-me-compro' => [['sm_destacadas', 'sm_persona'], ['sm_destacadas', 'sm_persona', 'sm_frase']],
+    'rutas-y-destinos' => [['sm_destacadas', 'sm_persona'], ['sm_destacadas', 'sm_persona', 'sm_frase']], 'virales' => [['sm_partida', 'sm_marco'], ['sm_partida', 'sm_marco', 'sm_frase']], 'competicion' => [['sm_frase', 'narrado'], ['sm_frase']]];
+  $k = json_decode($f['kit'], true) ?: []; ajuste_set('respaldo_kit_sm_v3191', $k);
+  foreach ($k['pilares'] ?? [] as $i => $p) if (isset($M[$p['id']]) && ($p['formatos']['reel']['montajes'] ?? null) === $M[$p['id']][0]) $k['pilares'][$i]['formatos']['reel']['montajes'] = $M[$p['id']][1];
+  db()->prepare("UPDATE marcas SET kit = ? WHERE id = 'soymotero'")->execute([je($k)]);
+}
 /** Lo que se guarda en videos.montaje: vacío es el narrado de siempre. Sin elección, el primero del pilar. */
 function montaje_de(array $marca, string $pilar, $pedido = null): string {
-  $m = in_array($pedido, MONTAJES, true) ? $pedido : (string)(array_values(array_diff(pilar_kit($marca['kit'], $pilar)['formatos']['reel']['montajes'] ?? [], CON_CLIPS))[0] ?? '');
+  $sm = ($marca['id'] ?? '') === 'soymotero'; // SoyMotero solo usa los suyos: los demás tienen la estética de Cultura Octano
+  $va = fn($x) => in_array($x, MONTAJES, true) && (!$sm || str_starts_with($x, 'sm_'));
+  $m = is_string($pedido) && $va($pedido) ? $pedido : (string)(array_values(array_filter(array_diff(pilar_kit($marca['kit'], $pilar)['formatos']['reel']['montajes'] ?? [], CON_CLIPS), $va))[0] ?? ($sm ? 'sm_frase' : ''));
   return $m === 'narrado' || !in_array($m, MONTAJES, true) ? '' : $m;
 }
 /** Todo pilar debe poder hacer un carrusel: un tipo general por marca y, si la marca no tenía ninguno, unos básicos en sus colores. */

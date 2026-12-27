@@ -1,5 +1,14 @@
 # Versiones
 
+## v3.19.1 — 2026-12-27
+- Crear, ordenado por pilar: cada pilar muestra solo los formatos, historias, imágenes y reels que le sirven, y abre con el más propio. En SoyMotero, por ejemplo, la historia de duelo queda en Vs., y la imagen para Facebook y WhatsApp ya no sale en Vs. ni en El experto.
+- Marcas › pilar › Historia (y la imagen, en los diseños de la marca): «Sale en» deja escoger en qué pilares aparece cada diseño. Se guarda en `plantillas.pilares`; el primero de la lista es su pilar principal. Vacío = en todos.
+- Los reels ofrecen solo los montajes marcados en el pilar, y «Cómo se hace» solo lo que esos montajes permiten.
+- SoyMotero ya no ofrece el reel «Narrado»: tenía la estética de Cultura Octano. Si no se escoge montaje se usa «Frase fija».
+- «Una idea por lámina» solo sale en los pilares que no tienen diseño propio.
+- En las marcas que aún no tienen montajes propios, un aviso dice que las muestras son de Cultura Octano.
+- La copia del perfil anterior de SoyMotero está en `ajustes.respaldo_kit_sm_v3191`.
+
 ## v3.19.0 — 2026-12-27
 - Crear, más simple: una sola casilla para el tema o el link, el botón de crear siempre a la vista y lo opcional plegado.
 - Reels: recuadro «Subir videos o fotos» y casilla para pegar el link, antes del montaje. Las entrevistas empiezan por «Subir clips». Los archivos llegan sin comprimir, por pedazos, y siguen si se cae la señal.

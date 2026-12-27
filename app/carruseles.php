@@ -218,7 +218,7 @@ function elem_accion(string $a, array $b): void {
 /** Lo que viaja en cada "estado" (liviano). */
 function car_estado(): array {
   car_tablas();
-  $p = array_map(fn($r) => filas_json($r, ['spec', 'refs', 'analisis']), db()->query("SELECT id, marca_id, pilar, pieza, nombre, nota, estado, spec, refs, analisis, version, error, creado, actualizado FROM plantillas WHERE " . sql_marcas() . " ORDER BY creado DESC LIMIT 300")->fetchAll());
+  $p = array_map(fn($r) => filas_json($r, ['spec', 'refs', 'analisis']), db()->query("SELECT id, marca_id, pilar, pilares, pieza, nombre, nota, estado, spec, refs, analisis, version, error, creado, actualizado FROM plantillas WHERE " . sql_marcas() . " ORDER BY creado DESC LIMIT 300")->fetchAll());
   $c = db()->query("SELECT id, marca_id, pilar, pieza, plantilla_id, tema, link, formato, serie, estilo, laminas, estado, paso, version, error, creado, actualizado FROM piezas WHERE " . sql_marcas() . " ORDER BY creado DESC LIMIT 60")->fetchAll();
   foreach ($c as &$x) { $x = filas_json($x, ['estilo', 'laminas']); $x['total'] = count($x['laminas'] ?: []); $x['portada'] = $x['laminas'][0] ?? null; unset($x['laminas']); }
   return ['plantillas' => $p, 'carruseles' => $c];
@@ -314,11 +314,16 @@ function car_api(string $a): void {
     case 'plant_duplicar': {
       $p = $editableP($id); if (empty($p['spec']['laminas'])) falla('Todavía no hay nada para duplicar'); tipos_cupo($p['marca_id'], (string)$p['pilar'], $p['pieza']); $n = uid('t');
       foreach (glob(dir_car($id) . '/*') as $f) if (is_file($f)) copy($f, dir_car($n) . '/' . basename($f));
-      db()->prepare("INSERT INTO plantillas (id, marca_id, pieza, pilar, nombre, nota, estado, spec, refs, creado, actualizado) VALUES (?,?,?,?,?,?, 'borrador', ?, ?, ?, ?)")
-        ->execute([$n, $p['marca_id'], $p['pieza'], $p['pilar'], mb_substr($p['nombre'], 0, 110) . ' (copia)', $p['nota'], je(spec_limpia($p['spec'])), je($p['refs'] ?: []), ahora(), ahora()]);
+      db()->prepare("INSERT INTO plantillas (id, marca_id, pieza, pilar, pilares, nombre, nota, estado, spec, refs, creado, actualizado) VALUES (?,?,?,?,?,?,?, 'borrador', ?, ?, ?, ?)")
+        ->execute([$n, $p['marca_id'], $p['pieza'], $p['pilar'], $p['pilares'], mb_substr($p['nombre'], 0, 110) . ' (copia)', $p['nota'], je(spec_limpia($p['spec'])), je($p['refs'] ?: []), ahora(), ahora()]);
       out(['ok' => true, 'id' => $n]);
     }
     case 'plant_pilar': { $p = plantilla($id); $pil = pilar_valido(marca($p['marca_id']), $b['pilar'] ?? ''); if ($pil !== (string)$p['pilar']) { tipos_cupo($p['marca_id'], $pil, $p['pieza']); db()->prepare("UPDATE plantillas SET pilar = ? WHERE id = ?")->execute([$pil, $id]); } out(['ok' => true]); }
+    case 'plant_pilares': { // historias e imágenes: en qué pilares sale. Vacío = en todos
+      $p = plantilla($id); if ($p['pieza'] === 'carrusel') falla('Los carruseles se asignan a un solo pilar'); $m = marca($p['marca_id']);
+      $l = array_values(array_unique(array_map(fn($x) => pilar_valido($m, $x), array_filter(is_array($b['pilares'] ?? null) ? $b['pilares'] : [], 'is_string')))); $l = array_filter($l);
+      db()->prepare("UPDATE plantillas SET pilar = '', pilares = ? WHERE id = ?")->execute([mb_substr(implode(',', $l), 0, 600) ?: null, $id]); out(['ok' => true]);
+    }
     case 'plant_borrar': { $editableP($id); db()->prepare("DELETE FROM plantillas WHERE id = ?")->execute([$id]); borrar_dir(dir_car($id)); out(['ok' => true]); }
 
     // ---------------- carruseles ----------------
