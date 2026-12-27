@@ -1,27 +1,30 @@
 /* la fábrica. — Crear (marca → pilar → formato) y Piezas (todo lo hecho en una sola lista). */
-let crFmt=["reel","post","historia"].includes(localStorage.formato)?localStorage.formato:"carrusel",crModo=null,pzTab="todo",pzPilar="",pzFirma="";
+let crFmt="carrusel",crListo=false,crPend=null,crModo=null,pzTab="todo",pzPilar="",pzFirma="";
 const conGrabado=()=>(marcaDe(repoMarca()).kit.pilares||[]).some(p=>(p.formatos?.reel?.montajes||[]).some(conClips));
 /* Si el primer montaje del pilar se arma con clips, abre ahí. */
 const modoDe=()=>{if(crModo)return crModo;const r=pilarDe(repoMarca(),pilarSel).formatos?.reel;return r?.modo==="grabar"?"grabar":conClips((r?.montajes||[])[0])?"propio":"fabrica"};
 const crForma=()=>esSuelta(crFmt)?sueltosDe(repoMarca()).includes(crFmt)?crFmt:"carrusel":crFmt==="carrusel"?"carrusel":modoDe()==="propio"&&!conGrabado()?"fabrica":modoDe();
 /* Llega desde Ideas o Guardadas con el tema puesto. */
-function aCrear(o){if(o.formato)crFmt=o.formato;crModo=o.modo||null;if(o.pilar)pilarSel=pilarVigente(repoMarca(),o.pilar);$("#v-crear").innerHTML="";ir("crear");if(o.link){modoLink(true);$("#cLink").value=o.link}const t=$("#crTema");if(t){t.value=o.tema||"";t.focus()}}
+function aCrear(o){crPend={tema:o.tema||"",link:o.link||""};if(o.formato){crFmt=o.formato;crListo=true}crModo=o.modo||null;if(o.pilar)pilarSel=pilarVigente(repoMarca(),o.pilar);$("#v-crear").innerHTML="";ir("crear");($("#crTema")||$("#crFm")||$("#crPil"))?.focus()}
 const aGuion=t=>aCrear({formato:"reel",modo:"grabar",tema:t});
 
 function vCrear(){
   const m=marcaDe(repoMarca()),pil=m.kit.pilares||[];
   if(!pil.length){$("#v-crear").innerHTML=`<div class="carta vacio">Esta marca no tiene pilares. <a href="#" onclick="abrirMarca('${m.id}');return false">Agrégalos en su perfil</a>.</div>`;return}
-  if(!pil.some(p=>p.id===pilarSel))pilarSel=pil[0].id;
+  if(!pil.some(p=>p.id===pilarSel)){pilarSel=null;if(!crPend)crListo=false}
   if(!$("#crPaso"))$("#v-crear").innerHTML=`<div class="carta" id="crPaso"></div><div class="carta" id="crForm" style="margin-top:14px"></div>`;
   crPasos();crForm();
 }
+/* Paso a paso: primero el pilar, luego el formato y ahí sí los datos y el diseño. */
 function crPasos(){
-  const id=repoMarca(),m=marcaDe(id),p=pilarDe(id,pilarSel),fm=crFmt==="reel"?"reel":crForma();
-  $("#crPaso").innerHTML=`<label class="l" style="margin-top:0">1 · Pilar</label><div class="fila" style="gap:6px">${(m.kit.pilares||[]).map(x=>`<button class="chip ${x.id===pilarSel?"activo":""}" aria-pressed="${x.id===pilarSel}" onclick="pilarSel='${esc(x.id)}';crModo=null;crPasos();crForm()">${esc(x.emoji||"•")} ${esc(x.nombre)}</button>`).join("")}</div>
-    <div class="sub" style="margin-top:10px">${esc(p.descripcion||"")}${p.regla?` <b>Regla:</b> ${esc(p.regla)}`:""} <a href="#" onclick="abrirMarca('${id}','${esc(pilarSel)}','${fm==="post"?"general":fm}');return false">Personalizar</a></div>
-    <label class="l">2 · Formato</label><div class="seg">${[["carrusel","Carrusel"],["reel","Reel"],["historia","Historia"],["post","Imagen para Facebook y WhatsApp"]].filter(([k])=>!esSuelta(k)||sueltosDe(id).includes(k)).map(([k,t])=>`<button type="button" class="${fm===k?"on":""}" aria-pressed="${fm===k}" onclick="crFmt='${k}';localStorage.formato='${k}';crPasos();crForm()">${t}</button>`).join("")}</div>
-    ${crFmt==="reel"?`<div class="seg" style="margin-top:8px">${[["fabrica","Lo arma la fábrica"],...(conGrabado()?[["propio",repoMarca()==="soymotero"?"Con mis clips":"Lo grabé yo"]]:[]),["grabar","Guion para grabar"]].map(([k,t])=>`<button type="button" class="${crForma()===k?"on":""}" aria-pressed="${crForma()===k}" onclick="crModo='${k}';crPasos();crForm()">${t}</button>`).join("")}</div>`:""}`;
+  const id=repoMarca(),m=marcaDe(id),ops=(v,l,vacio)=>(vacio?`<option value="" ${v?"":"selected"} disabled>${vacio}</option>`:"")+l.map(([k,n])=>`<option value="${esc(k)}" ${k===v?"selected":""}>${esc(n)}</option>`).join("");
+  const p=pilarSel?pilarDe(id,pilarSel):null,fm=crListo?(crFmt==="reel"?"reel":crForma()):"";
+  $("#crPaso").innerHTML=`<label class="l" for="crPil" style="margin-top:0">1 · Pilar</label><select class="i" id="crPil" onchange="pilarSel=this.value;crModo=null;crVer('#crFm')">${ops(pilarSel||"",(m.kit.pilares||[]).map(x=>[x.id,`${x.emoji||"•"} ${x.nombre}`]),"Escoge el pilar")}</select>
+    ${p?`<div class="sub" style="margin-top:10px">${esc(p.descripcion||"")}${p.regla?` <b>Regla:</b> ${esc(p.regla)}`:""} <a href="#" onclick="abrirMarca('${id}','${esc(pilarSel)}','${!fm||fm==="post"?"general":fm}');return false">Personalizar</a></div>
+    <label class="l" for="crFm">2 · Formato</label><select class="i" id="crFm" onchange="crFmt=this.value;crListo=true;crVer('${"#crRl,#crTema"}')">${ops(fm,[["carrusel","Carrusel"],["reel","Reel"],["historia","Historia"],["post","Imagen para Facebook y WhatsApp"]].filter(([k])=>!esSuelta(k)||sueltosDe(id).includes(k)),"Escoge el formato")}</select>
+    ${fm==="reel"?`<label class="l" for="crRl">Cómo se hace</label><select class="i" id="crRl" onchange="crModo=this.value;crVer('#crTema')">${ops(crForma(),[["fabrica","Lo arma la fábrica"],...(conGrabado()?[["propio",id==="soymotero"?"Con mis clips":"Lo grabé yo"]]:[]),["grabar","Guion para grabar"]],"")}</select>`:""}`:""}`;
 }
+function crVer(sig){crPasos();crForm();document.querySelector(sig)?.focus({preventScroll:true})}
 /* Montajes de reel que arma la fábrica: id, nombre, qué es. "narrado" es el de siempre. */
 const MONTAJES=[["narrado","Narrado","Voz, fotos, clips y cifras animadas"],["frase","Una frase","Una toma con ambiente y la frase. Sin voz"],["suma","Frases que se suman","Se acumulan una a una. Sin voz"],["titular","Titular fijo","Titular arriba y el clip completo, con su sonido"],["versus","Versus animado","Dos rivales en un ring, con voz"],["explicado","Explicado animado","Dibujos, velocímetros y barras, con voz"],["grabado","Lo grabé yo","Tus clips y tu voz, armados"],
   ["sm_frase","Frase fija","Una frase arriba y tomas que cambian. Sin voz"],["sm_partida","Pantalla partida","Dos situaciones a la vez. Sin voz"],["sm_marco","Marco amarillo","El clip en el marco, con remate. Sin voz"],["sm_entrevista","Entrevista","Arriba la persona, abajo lo que cuenta"],["sm_persona","Persona hablando","A cámara, con título y subtítulos"],["sm_destacadas","Palabras destacadas","A cámara, con las palabras fuertes en grande"]];
@@ -36,14 +39,15 @@ function crMontajes(){const c=$("#cMt");if(!c)return;const id=repoMarca(),p=pila
   $("#crTema").placeholder={frase:"Ej.: el orgullo de tener un carro viejo",suma:"Ej.: madrugar un domingo a rodar",titular:"Ej.: el récord que rompió este carro",versus:"Ej.: MT-03 contra 390 Duke",explicado:"Ej.: por qué a 120 gastas más que a 90",sm_frase:"Ej.: David Alonso superó a dos campeones en su primer test",sm_partida:"Ej.: salir a rodar solo contra salir con el parche",sm_marco:"Ej.: el grupo quedó de salir a las 6",sm_entrevista:"Ej.: Diana cuenta por qué salió a la marcha",sm_persona:"Ej.: la marcha por el SOAT",sm_destacadas:"Ej.: la marcha por el SOAT"}[crMont]||"Ej.: "+((p.ganchos||[])[0]||"¿De qué se trata?")}
 /* El formulario solo se rehace si cambia la forma; al cambiar de pilar se conserva lo escrito. */
 function crForm(){
-  const c=$("#crForm"),f=crForma(),t=$("#crTema")?.value||"",n=$("#crNotas")?.value||"",id=repoMarca(),p=pilarDe(id,pilarSel);
+  const c=$("#crForm");c.hidden=!pilarSel||!crListo;if(c.hidden)return;
+  const f=crForma(),t=$("#crTema")?.value||"",n=$("#crNotas")?.value||"",id=repoMarca(),p=pilarDe(id,pilarSel);
   if(c.dataset.f!==f+id){
     c.dataset.f=f+id;
     const notas=ej=>`<label class="l" for="crNotas">Notas (opcional)</label><textarea class="i" id="crNotas" style="min-height:64px" placeholder="${ej}">${esc(n)}</textarea>`;
     const tema=l=>`<label class="l" for="crTema" id="kTemaL" style="margin-top:0">${l}</label><textarea class="i" id="crTema">${esc(t)}</textarea>`;
     c.innerHTML=f==="carrusel"||esSuelta(f)?`<div class="seg" role="group" aria-label="De dónde sale la información" style="margin-bottom:14px"><button type="button" id="cSin" onclick="modoLink(false)">Sin link</button><button type="button" id="cCon" onclick="modoLink(true)">Con link</button></div>
       <div id="cLinkCaja" style="margin-bottom:16px"><label class="l" for="cLink" style="margin-top:0">Link</label><input class="i" id="cLink" type="url" inputmode="url" placeholder="Pega una noticia, la página de una moto o un video de YouTube"><div class="sub" style="margin-top:6px">La información y las fotos salen de ahí. Instagram, TikTok y Facebook casi siempre bloquean la lectura.</div></div>
-      ${tema("3 · Tema")}<label class="l">${f==="historia"?"Tipo de historia":"Diseño"}</label><div class="tira" id="cPl"></div>
+      ${tema("3 · Tema")}<label class="l">${f==="historia"?"Tipo de historia":"Diseño"}</label><div id="cPl"></div>
       <div class="grid dos"><div>${notas("Datos, enfoque u opinión que debe llevar")}</div><div><label class="l" for="cFotos">Tus fotos (opcional)</label><input class="i" type="file" id="cFotos" accept="image/jpeg,image/png,image/webp" multiple><div class="sub" style="margin-top:6px" id="cFotosN"></div></div></div>
       <button class="btn rojo" style="margin-top:16px" id="cCrear" onclick="crearCar()">Crear vista previa</button>`
     :f==="propio"?grForm(tema,notas)
@@ -63,6 +67,7 @@ function crForm(){
       <button class="btn rojo" style="margin-top:16px" id="wCrear" onclick="guionPedir()">Escribir guion</button>`;
     c.insertAdjacentHTML("beforeend",`<details style="border-top:1px solid var(--linea);margin-top:18px;padding-top:14px"><summary style="cursor:pointer;font-weight:700">¿Sin tema? Pide ideas de este pilar</summary><div class="fila" style="margin-top:10px"><input class="i" id="cPista" aria-label="Pista" style="flex:1;min-width:180px" placeholder="Pista opcional: motos japonesas, Fórmula 1…"><button class="btn sec" onclick="pedirIdeas()">Pedir 5 ideas</button></div></details>`);
     if(f==="carrusel")modoLink(carLink);else if(esSuelta(f))modoLink(f==="post");
+    if(crPend){const q=crPend;crPend=null;$("#crTema").value=q.tema;if(q.link&&$("#cLink")){modoLink(true);$("#cLink").value=q.link}}
   }
   $("#crTema").placeholder=f==="propio"?"Ej.: los carros más chimba del Salón del Automóvil":(f==="carrusel"||esSuelta(f))&&carLink?"Ej.: céntrate en el precio y en si vale la pena":"Ej.: "+((p.ganchos||[])[0]||"¿De qué se trata?");
   if($("#wCta"))$("#wCta").placeholder=p.formatos?.reel?.cta||p.cta||"Si lo dejas vacío, lo propone según la intención";
@@ -73,13 +78,18 @@ function crTipos(){
   if(!T.some(p=>p.id===carPlant))carPlant=T[0]?.id||null;
   if(!tiposDe(id,pilarSel,pz).some(p=>p.id===carPlant)&&tiposDe(id,pilarSel,pz).some(ok))carPlant=T[0].id; // el propio del pilar va primero
   $("#cCrear").disabled=!T.length;
-  c.innerHTML=T.length?T.map(p=>`<button type="button" class="${p.id===carPlant?"sel":""}" aria-pressed="${p.id===carPlant}" onclick="elegirPl('${p.id}',this)">${mini(conMuestra(p.spec.laminas[0],0),0,ctxDe({id:p.id,...p.spec},p.marca_id,p.spec.laminas.length),132)}<div style="width:132px;font-size:12.5px;font-weight:700;margin-top:6px">${esc(p.nombre)}</div><div class="sub" style="width:132px;white-space:normal;font-size:11.5px">${pz==="carrusel"?`${p.pilar?"De este pilar":"Toda la marca"} · ${cuantasDe(p.spec)}`:esc(queEs(p))}</div></button>`).join("")
+  c.innerHTML=T.length?`<select class="i" aria-label="Diseño" onchange="carPlant=this.value;crTipos();modoLink(pideLink(D.plantillas.find(x=>x.id===carPlant))||carLink)">${T.map(p=>`<option value="${p.id}" ${p.id===carPlant?"selected":""}>${esc(p.nombre)}</option>`).join("")}</select>${crEjemplo(T.find(p=>p.id===carPlant))}`
     :`<div class="sub">No hay diseños aprobados para este pilar. <a href="#" onclick="abrirMarca('${id}','${esc(pilarSel)}','carrusel');return false">Crea uno con un referente</a>.</div>`;
   ajustarTodo(c);pistaTema();
 }
+/* El diseño escogido, con todas sus láminas. */
+function crEjemplo(p){
+  const S=p.spec,n=S.laminas.length,x=ctxDe({id:p.id,...S},p.marca_id,n),w=innerWidth<620?170:194,que=p.pieza==="carrusel"?`${p.pilar?"De este pilar":"Toda la marca"} · ${cuantasDe(S)}${S.partes&&cuantasDe(S)!==`${n} láminas`?`. Abajo están sus ${n} diseños: los del medio se repiten según el tema`:""}`:queEs(p);
+  return`<div class="sub" style="margin:8px 0">${esc(que)}</div><div class="tira ejem" tabindex="0" role="group" aria-label="Ejemplo de ${esc(p.nombre)}">${S.laminas.map((l,i)=>`<div style="flex:none">${mini(conMuestra(l,i),i,x,w)}<div class="sub" style="width:${w}px;margin-top:6px;font-size:12px">${n>1?`${i+1}. `:""}${esc(l.nombre||(l.parte==="portada"?"Portada":l.parte==="cierre"?"Cierre":""))}</div></div>`).join("")}</div>`;
+}
 async function enviando(b,txt,f){const t=b.textContent;b.disabled=true;b.textContent=txt;try{return await f()}finally{b.disabled=false;b.textContent=t}}
 const aviso=t=>toast(D.obrero.conectado?t:"En cola: prende el obrero en tu PC");
-function creado(t,tab){$("#v-crear").innerHTML="";pzTab=tab;aviso(t);ir("piezas")}
+function creado(t,tab){crListo=false;pilarSel=null;$("#v-crear").innerHTML="";pzTab=tab;aviso(t);ir("piezas")}
 async function crearCar(){
   const t=$("#crTema").value.trim(),k=carLink?$("#cLink").value.trim():"";if(carLink&&!k)return toast("Pega el link");if(!carLink&&!t&&!conHorario(D.plantillas.find(x=>x.id===carPlant)))return toast("Escribe el tema");
   const f=new FormData();f.append("plantilla_id",carPlant);f.append("pilar",pilarSel);f.append("tema",t);f.append("link",k);f.append("notas",$("#crNotas").value);[...$("#cFotos").files].forEach(x=>f.append("fotos[]",x));

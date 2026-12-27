@@ -1,5 +1,9 @@
 # Versiones
 
+## v3.18.0 — 2026-12-27
+- Crear, en todas las marcas: el pilar y el formato son listas desplegables y salen paso a paso (pilar, formato y luego los datos).
+- El diseño también se escoge en una lista, y debajo se ve el ejemplo con todas sus láminas, no solo la portada.
+
 ## v3.17.0 — 2026-12-27
 - SoyMotero, tres formatos nuevos aprobados por Alejandro:
   - **Imagen para Facebook y WhatsApp**: se pega el link de la nota y sale la imagen con título medio clickbait, el copy de Facebook con el link y el mensaje de WhatsApp. Botón «Mandar a WhatsApp»: en el celular abre el menú de compartir; en el computador abre WhatsApp con el texto y deja la imagen copiada para pegarla.

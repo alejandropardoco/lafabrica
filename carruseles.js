@@ -65,7 +65,6 @@ function modoLink(v){
   $("#crTema").placeholder=v?"Ej.: céntrate en el precio y en si vale la pena":"Ej.: "+((pilarDe(repoMarca(),pilarSel).ganchos||[])[0]||"¿De qué se trata?");
   $("#cFotosN").textContent=v?"Se usan primero, junto con las del link. Si falta alguna, se busca en bancos con licencia libre.":"Se usan primero. Las que falten se buscan en bancos con licencia libre (Flickr y Wikimedia).";pistaTema();
 }
-function elegirPl(id,b){carPlant=id;document.querySelectorAll("#cPl button").forEach(x=>{x.classList.toggle("sel",x===b);x.setAttribute("aria-pressed",x===b)});modoLink(pideLink(D.plantillas.find(x=>x.id===id))||carLink)}
 /* ---------- Tipos: creación (el formulario está en perfiles.js) ---------- */
 const cuantasDe=s=>s.partes?(s.internas?`${s.internas+1+(s.laminas.some(l=>l.parte==="cierre")?1:0)} láminas`:"láminas según el tema"):`${s.laminas.length} láminas`;
 const opCuantas=v=>`<option value="0">Que decida la fábrica</option>`+[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${n===v?"selected":""}>${n}</option>`).join("");

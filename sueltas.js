@@ -3,7 +3,7 @@ const PIEZA_T={carrusel:"Carrusel",post:"Imagen",historia:"Historia"};
 const piezaT=x=>PIEZA_T[x?.pieza]||"Carrusel";
 /* La letra de SoyMotero es de pago: solo la entrega el panel a quien ya entró. Sin ella sale Montserrat. */
 document.head.insertAdjacentHTML("beforeend",`<style>@font-face{font-family:'Gotham SoyMotero';src:url(api.php?a=car_letra);font-weight:700;font-display:swap}
-#cPl{align-items:flex-start}.stkp{border:1px solid var(--linea);border-radius:12px;padding:12px 14px;margin-top:10px}.stkp ol{margin:6px 0 10px;padding-left:20px;font-size:14px;line-height:1.5}.stkp .fila{margin-top:6px}</style>`);
+.ejem{align-items:flex-start}@media(min-width:621px){.ejem{flex-wrap:wrap}}.stkp{border:1px solid var(--linea);border-radius:12px;padding:12px 14px;margin-top:10px}.stkp ol{margin:6px 0 10px;padding-left:20px;font-size:14px;line-height:1.5}.stkp .fila{margin-top:6px}</style>`);
 /* Formatos que tiene una marca además de carrusel y reel. */
 const sueltosDe=id=>["post","historia"].filter(t=>D.plantillas.some(p=>p.marca_id===id&&p.pieza===t&&p.estado==="aprobada"));
 const esSuelta=f=>f==="post"||f==="historia";
