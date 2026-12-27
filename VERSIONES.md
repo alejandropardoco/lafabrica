@@ -1,5 +1,10 @@
 # Versiones
 
+## v3.16.0 — 2026-12-27
+- Cultura Octano: los seis reels que arma la fábrica (Narrado, Una frase, Frases que se suman, Titular fijo, Versus y Explicado) salen con su portada, además del video y el copy. Diseño aprobado por Alejandro.
+- El título, la etiqueta y la imagen de la portada se pueden cambiar antes de aprobar (`portada.js`). En las frases, si se deja vacío, lleva la misma frase del reel.
+- Los reels hechos antes no tienen portada: les sale al volverlos a armar. Necesita el obrero v3.12.
+
 ## v3.15.0 — 2026-12-27
 - SoyMotero: sus seis reels aprobados por Alejandro. Sin voz: Frase fija, Pantalla partida y Marco amarillo. Con clips donde alguien habla: Entrevista, Persona hablando y Palabras destacadas.
 - Cada pilar abre en el suyo; si es de clips, abre en «Con mis clips». Los montajes de la otra estética ya no se ofrecen en SoyMotero, ni estos en las demás marcas. Narrado sigue en todas.
