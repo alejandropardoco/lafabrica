@@ -2,7 +2,7 @@
 const NIV=[["lector","Solo ver","Ve las piezas y las descarga. No cambia nada."],["revisor","Revisor","Además aprueba, pide cambios y marca lo publicado."],["editor","Editor","Además crea, edita y borra piezas, ideas y guiones."],["admin","Administrador","Todo y en todas las marcas: perfiles, diseños, ajustes y usuarios."]];
 /* Botones que se esconden según el nivel. El permiso de verdad está en el servidor (app/permisos.php). */
 const SOLO={2:["aprobar(","corregir(","publicado(","edFinal(","edPublicado("],
-  3:["guardarGuion(","rerender(","reintentar(","borrarVideo(","guionFabrica(","guionCambiar(","guionQuitar(","edBorrar(","edReintentar(","edLibres(","edMover(","edDuplicarLam(","edQuitarLam(","ir('crear')"],4:["abrirMarca("]};
+  3:["guardarGuion(","rerender(","reintentar(","borrarVideo(","grMas(","grArmar(","grMover(","grQuitar(","guionFabrica(","guionCambiar(","guionQuitar(","edBorrar(","edReintentar(","edLibres(","edMover(","edDuplicarLam(","edQuitarLam(","ir('crear')"],4:["abrirMarca("]};
 document.head.insertAdjacentHTML("beforeend",`<style>
 ${Object.entries(SOLO).map(([n,L])=>L.flatMap(f=>[1,2,3].filter(k=>k<n).map(k=>`body[data-nivel="${k}"] [onclick^="${f}"]`)).join(",")+"{display:none!important}").join("\n")}
 body[data-nivel="1"] .carta:has(>#fb),body[data-nivel="1"] .carta:has(>.fila>[onclick^="aprobar("]),body[data-nivel="1"] .fila:has(>[onclick^="guionCambiar("]),body[data-nivel="2"] .fila:has(>[onclick^="guionCambiar("]),body:not([data-nivel="4"]) #rPanel{display:none!important}

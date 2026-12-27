@@ -5,7 +5,8 @@ declare(strict_types=1);
 const PERFIL_V = 4;
 const FICHA = ['que_es' => 'Qué es la marca', 'lema' => 'Lema', 'publico' => 'A quién le habla', 'promesa' => 'Qué promete'];
 const FORMATOS_PILAR = ['carrusel', 'reel', 'historia'];
-const MONTAJES = ['narrado', 'frase', 'suma', 'titular', 'versus', 'explicado']; // los nombres están en crear.js y el armado en obrero/motor/montajes.py
+const MONTAJES = ['narrado', 'frase', 'suma', 'titular', 'versus', 'explicado', 'grabado']; // los nombres están en crear.js y el armado en obrero/motor/montajes.py
+const CON_CLIPS = ['grabado']; // los arma con clips del dueño: arrancan en "subiendo" y nunca salen por defecto
 
 /** "PARTE: instrucción | PARTE: instrucción" → estructura. */
 function partes_txt(string $t): array {
@@ -260,6 +261,20 @@ function perfiles_montajes(): void {
   }
   ajuste_set('montajes_v', 1);
 }
+/** "Lo grabé yo": los pilares de Cultura Octano que hablan de vehículos ofrecen el recorrido grabado por el dueño. Se corre una vez. */
+function perfiles_co_grabado(): void {
+  if (ajuste('grabado_co') === 1) return;
+  $st = db()->prepare("SELECT kit FROM marcas WHERE id = 'cultura-octano'"); $st->execute(); $f = $st->fetch();
+  ajuste_set('grabado_co', 1); if (!$f) return;
+  $k = json_decode($f['kit'], true) ?: [];
+  foreach ($k['pilares'] ?? [] as $i => $p) if (in_array($p['id'], ['recien-salido', 'cual-te-llevas', 'yo-tuve-uno'], true)) {
+    $p = pilar_norm($p); $l = $p['formatos']['reel']['montajes'] ?? []; if (!$l) $l = ['narrado'];
+    if (!in_array('grabado', $l, true)) $l[] = 'grabado';
+    $p['formatos']['reel']['montajes'] = $l; $k['pilares'][$i] = $p;
+  }
+  db()->prepare("UPDATE marcas SET kit = ? WHERE id = 'cultura-octano'")->execute([je($k)]);
+  db()->exec("UPDATE referencias SET analisis = REPLACE(analisis, 'Se graba, no lo arma la fábrica.', 'Lo grabas tú y la fábrica lo arma con «Lo grabé yo».') WHERE marca_id = 'cultura-octano' AND nota = 'Recorrido a cámara'");
+}
 /** Una sola carta de colección (la de la muestra que aprobó Alejandro el 2026-12-26): cabecera roja, franja azul y papel envejecido.
  *  Pone al día los diseños que ya estaban guardados. Se corre una vez; copia en ajustes.respaldo_cartas_co_v311. */
 function perfiles_co_cartas(): void {
@@ -382,7 +397,7 @@ function perfiles_sm_formatos(): void {
 }
 /** Lo que se guarda en videos.montaje: vacío es el narrado de siempre. Sin elección, el primero del pilar. */
 function montaje_de(array $marca, string $pilar, $pedido = null): string {
-  $m = in_array($pedido, MONTAJES, true) ? $pedido : (string)(pilar_kit($marca['kit'], $pilar)['formatos']['reel']['montajes'][0] ?? '');
+  $m = in_array($pedido, MONTAJES, true) ? $pedido : (string)(array_values(array_diff(pilar_kit($marca['kit'], $pilar)['formatos']['reel']['montajes'] ?? [], CON_CLIPS))[0] ?? '');
   return $m === 'narrado' || !in_array($m, MONTAJES, true) ? '' : $m;
 }
 /** Todo pilar debe poder hacer un carrusel: un tipo general por marca y, si la marca no tenía ninguno, unos básicos en sus colores. */

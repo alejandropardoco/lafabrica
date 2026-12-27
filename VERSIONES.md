@@ -1,5 +1,13 @@
 # Versiones
 
+## v3.14.0 — 2026-12-27
+- «Lo grabé yo»: subes tus clips, fotos o una nota de voz y la fábrica arma el reel con tu voz tal cual, sin música. Título los primeros 3 segundos, vehículo completo y luego detalles, cortes secos, subtítulo pequeño y portada con el vehículo. Sirve para varios vehículos, uno solo, un lanzamiento o un duelo.
+- Está en Cultura Octano, en Recién salido, ¿Cuál te llevas? y Yo tuve uno. Aparece solo en las marcas que tengan ese montaje en algún pilar.
+- Los clips suben por pedazos: si se cae la señal, la subida sigue donde iba (`video_trozo`, `video_armar`, estado «subiendo»).
+- Antes de armarlo se revisa: título, portada y subtítulos se editan, los bloques se mueven o se quitan, y salen avisos de lo que hay que mirar.
+- La portada del reel se guarda en el panel y se descarga desde «Video y publicar».
+- `CON_CLIPS` (`app/perfiles.php`) dice qué montajes se arman con clips. El obrero solo los recibe si es v3.10 o posterior.
+
 ## v3.13.0 — 2026-12-26
 - SoyMotero: sus propios diseños de carrusel, aprobados por Alejandro: Noticia desde el link, Ficha técnica, Guía por pasos, Encuesta, Frase resaltada, VS, Podio, Fin de semana de carrera y Así le fue a David Alonso, cada uno en sus pilares. Reemplazan los básicos que nadie había usado; copia en `ajustes.respaldo_tipos_sm_v3122`.
 - 14 láminas nuevas en `laminas.js` (tipos `m_…`), que en el editor solo se ofrecen en SoyMotero. El podio lleva tres fotos (`foto3`), categoría y sesión.

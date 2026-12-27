@@ -51,6 +51,31 @@ function video(string $id): array {
   if (!$v) falla('Ese video no existe', 404);
   return filas_json($v, ['guion', 'fuentes', 'publicar', 'tiempos', 'uso', 'medios', 'log']);
 }
+/** Los clips del celular pesan: llegan en pedazos y, si se cae la señal, la subida sigue donde iba. Devuelve cuántos bytes van. */
+function recibir_trozo(array $v, array $p, ?array $f): array {
+  $nombre = (string)($p['nombre'] ?? ''); $total = (int)($p['total'] ?? 0); $desde = (int)($p['desde'] ?? -1); $clave = (string)($p['clave'] ?? '');
+  $ext = strtolower(pathinfo($nombre, PATHINFO_EXTENSION));
+  if (!isset(EXT_MEDIOS[$ext])) falla('Ese tipo de archivo no sirve: sube videos, fotos o notas de voz');
+  if ($total < 1 || $total > 4 * 1024 ** 3 || !preg_match('/^[a-z0-9]{6,40}$/', $clave)) falla('Archivo inválido (máximo 4 GB cada uno)');
+  $d = dir_video($v['id']) . '/medios'; if (!is_dir($d)) mkdir($d, 0775, true);
+  $id = substr(hash('sha256', $clave . $nombre . $total), 0, 10);
+  foreach ($v['medios'] ?: [] as $m) if (($m['subida'] ?? '') === $id) return ['van' => $total, 'listo' => true]; // ya había llegado completo
+  $parte = "$d/$id.subiendo"; clearstatcache(true, $parte); $van = is_file($parte) ? (int)filesize($parte) : 0;
+  if (!$f || $desde !== $van) return ['van' => $van, 'listo' => false]; // pregunta en qué va, o llegó un pedazo repetido
+  if ($f['error'] !== UPLOAD_ERR_OK || $van + $f['size'] > $total) falla('El pedazo llegó dañado');
+  if (($libre = @disk_free_space($d)) !== false && $libre < $total - $van + 200 * 1024 ** 2) falla('El servidor no tiene espacio para ese archivo');
+  $o = fopen($parte, 'ab'); $i = fopen($f['tmp_name'], 'rb');
+  if (!$o || !$i || !flock($o, LOCK_EX)) falla('No se pudo guardar el pedazo', 500);
+  clearstatcache(true, $parte); if ((int)filesize($parte) === $desde) stream_copy_to_stream($i, $o);
+  fflush($o); flock($o, LOCK_UN); fclose($o); fclose($i);
+  clearstatcache(true, $parte); $van = (int)filesize($parte);
+  if ($van < $total) return ['van' => $van, 'listo' => false];
+  $limpio = substr($id, 0, 6) . '_' . substr(preg_replace('/[^a-zA-Z0-9._-]+/', '_', $nombre), -80);
+  rename($parte, "$d/$limpio");
+  $medios = video($v['id'])['medios'] ?: [];
+  actualizar_video($v['id'], ['medios' => [...$medios, ['archivo' => $limpio, 'original' => mb_substr($nombre, 0, 120), 'tipo' => EXT_MEDIOS[$ext], 'subida' => $id]]]);
+  return ['van' => $total, 'listo' => true];
+}
 /** "https://… 0:12-0:15 nota" por línea → clips de redes (máx. 8, máx. 4 s cada uno). */
 function clips_red(string $txt): array {
   $seg = function ($t) {
@@ -155,15 +180,17 @@ function guardar_subidas(string $campo, string $destino): array {
     $err = is_array($f['error']) ? $f['error'][$i] : $f['error'];
     if ($err !== UPLOAD_ERR_OK) continue;
     $ext = strtolower(pathinfo($nombre, PATHINFO_EXTENSION));
-    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'heic', 'mp4', 'mov', 'm4v', 'mp3', 'wav'], true)) continue;
+    if (!isset(EXT_MEDIOS[$ext])) continue;
     $limpio = substr(preg_replace('/[^a-zA-Z0-9._-]+/', '_', $nombre), -80);
     $limpio = count($guardados) . '_' . $limpio;
     move_uploaded_file($tmp, "$destino/$limpio");
-    $guardados[] = ['archivo' => $limpio, 'original' => $nombre, 'tipo' => in_array($ext, ['mp4', 'mov', 'm4v'], true) ? 'video' : (in_array($ext, ['mp3', 'wav'], true) ? 'audio' : 'imagen')];
+    $guardados[] = ['archivo' => $limpio, 'original' => $nombre, 'tipo' => EXT_MEDIOS[$ext]];
   }
   return $guardados;
 }
 
+const EXT_MEDIOS = ['jpg' => 'imagen', 'jpeg' => 'imagen', 'png' => 'imagen', 'webp' => 'imagen', 'heic' => 'imagen', 'mp4' => 'video', 'mov' => 'video', 'm4v' => 'video',
+  'mp3' => 'audio', 'wav' => 'audio', 'm4a' => 'audio', 'aac' => 'audio', 'ogg' => 'audio', 'opus' => 'audio'];
 const LIGERO = "id, marca_id, pilar, montaje, tema, estado, paso, progreso, version, duracion, drive, error, creado, actualizado, publicado_el, publicar, uso, revisar";
 
 /** Última vez que a un radar le tocaba salir (diario o semanal) hasta este momento. */
@@ -233,7 +260,7 @@ function repo_datos(string $url): array {
 
 $a = $_GET['a'] ?? '';
 try {
-  if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); perfiles_co_ficha(); perfiles_co_logos(); perfiles_co_formatos(); perfiles_montajes(); perfiles_co_cartas(); perfiles_co_sin_poster(); perfiles_sm(); perfiles_sm_competicion(); perfiles_sm_formatos(); }
+  if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); perfiles_co_ficha(); perfiles_co_logos(); perfiles_co_formatos(); perfiles_montajes(); perfiles_co_cartas(); perfiles_co_sin_poster(); perfiles_sm(); perfiles_sm_competicion(); perfiles_sm_formatos(); perfiles_co_grabado(); }
   permiso_revisar($a);
   usuarios_api($a);
   car_api($a);
@@ -275,20 +302,33 @@ try {
         'ajustes' => ['modelos' => ajuste('modelos'), 'revision_final' => ajuste('revision_final', true)],
       ]);
     }
-    case 'video_get': { yo(); out(['video' => video((string)($_GET['id'] ?? ''))]); }
+    case 'video_get': { yo(); $v = video((string)($_GET['id'] ?? '')); out(['video' => $v + ['portada' => is_file(dir_video($v['id']) . '/portada.jpg')]]); }
     case 'video_crear': {
       yo();
       $b = $_POST ?: body();
-      $tema = trim((string)($b['tema'] ?? ''));
+      $tema = trim((string)($b['tema'] ?? '')); $grabado = in_array($b['montaje'] ?? '', CON_CLIPS, true);
+      if (!$tema && $grabado) $tema = 'Lo grabé yo, ' . date('d/m/Y');
       if (!$tema) falla('Escribe el tema del video');
       $pil = pilar_valido(marca((string)($b['marca_id'] ?? '')), $b['pilar'] ?? '');
       $id = uid('v');
       $medios = array_merge(guardar_subidas('medios', dir_video($id) . '/medios'), clips_red((string)($b['clips'] ?? '')));
       db()->prepare("INSERT INTO videos (id, marca_id, pilar, montaje, tema, referencia, notas, revisar, estado, paso, progreso, version, medios, log, creado, actualizado)
-                     VALUES (?,?,?,?,?,?,?,?, 'cola_guion', 'En cola', 0, 0, ?, '[]', ?, ?)")
+                     VALUES (?,?,?,?,?,?,?,?, ?, ?, 0, 0, ?, '[]', ?, ?)")
         ->execute([$id, $b['marca_id'], $pil, montaje_de(marca((string)$b['marca_id']), $pil, $b['montaje'] ?? null), $tema, trim((string)($b['referencia'] ?? '')), trim((string)($b['notas'] ?? '')),
-                   (int)(($b['revisar'] ?? '1') !== '0' && ($b['revisar'] ?? true) !== false), je($medios), ahora(), ahora()]);
+                   (int)(($b['revisar'] ?? '1') !== '0' && ($b['revisar'] ?? true) !== false), $grabado ? 'subiendo' : 'cola_guion', $grabado ? 'Subiendo tus clips' : 'En cola', je($medios), ahora(), ahora()]);
       out(['ok' => true, 'id' => $id]);
+    }
+    case 'video_trozo': { // un pedazo de un clip (sin archivo, contesta en qué va)
+      yo(); $v = video((string)($_POST['id'] ?? ''));
+      out(['ok' => true] + recibir_trozo($v, $_POST, $_FILES['trozo'] ?? null));
+    }
+    case 'video_armar': { // terminó de subir: que arranque el obrero
+      yo(); $v = video((string)(body()['id'] ?? ''));
+      if ($v['estado'] !== 'subiendo') falla('Ese video ya se está armando');
+      if (!array_filter($v['medios'] ?: [], fn($m) => in_array($m['tipo'], ['video', 'imagen'], true))) falla('Falta al menos un clip o una foto');
+      if (!array_filter($v['medios'], fn($m) => in_array($m['tipo'], ['video', 'audio'], true))) falla('Falta tu voz: sube un clip donde hables o una nota de voz');
+      actualizar_video($v['id'], ['estado' => 'cola_guion', 'paso' => 'En cola', 'progreso' => 0, 'error' => null]);
+      out(['ok' => true]);
     }
     case 'video_medios': { // agregar fotos/clips a un video existente
       yo();
@@ -564,7 +604,7 @@ try {
       yo();
       $v = preg_replace('/[^a-z0-9]/i', '', (string)($_GET['v'] ?? ''));
       $f = (string)($_GET['f'] ?? '');
-      $permitidos = ['miniatura' => 'miniatura.jpg', 'preview' => 'preview.mp4', 'voz' => 'voz.mp3'];
+      $permitidos = ['miniatura' => 'miniatura.jpg', 'preview' => 'preview.mp4', 'voz' => 'voz.mp3', 'portada' => 'portada.jpg'];
       if (isset($permitidos[$f])) servir(ARCHIVOS . "/$v/" . $permitidos[$f]);
       if ($f === 'medio') servir(ARCHIVOS . "/$v/medios/" . basename((string)($_GET['n'] ?? '')));
       if ($f === 'logo') { $m = marca((string)($_GET['m'] ?? '')); if (!empty($m['kit']['logo'])) servir(dir_marca($m['id']) . '/' . basename($m['kit']['logo'])); }
@@ -608,7 +648,7 @@ try {
       if (!empty($_GET['carruseles']) && ($c = car_siguiente($modelos))) out($c);
       foreach ([['cola_guion', 'escribiendo', 'guion'], ['cola_render', 'renderizando', 'render']] as [$de, $a3, $tipo]) {
         // Un obrero viejo no sabe armar los montajes nuevos: no los recibe.
-        $v = db()->query("SELECT id FROM videos WHERE estado = '$de'" . (empty($_GET['montajes']) ? " AND (montaje IS NULL OR montaje = '')" : '') . " ORDER BY actualizado LIMIT 1")->fetch();
+        $v = db()->query("SELECT id FROM videos WHERE estado = '$de'" . (empty($_GET['montajes']) ? " AND (montaje IS NULL OR montaje = '')" : (empty($_GET['grabado']) ? " AND (montaje IS NULL OR montaje <> 'grabado')" : '')) . " ORDER BY actualizado LIMIT 1")->fetch();
         if (!$v) continue;
         $u = db()->prepare("UPDATE videos SET estado = ?, tomado_en = ?, actualizado = ? WHERE id = ? AND estado = ?"); $u->execute([$a3, ahora(), ahora(), $v['id'], $de]);
         if (!$u->rowCount()) continue;
@@ -658,7 +698,7 @@ try {
       es_obrero();
       $v = video((string)($_POST['id'] ?? ''));
       $tipo = (string)($_POST['tipo'] ?? '');
-      $destinos = ['miniatura' => 'miniatura.jpg', 'preview' => 'preview.mp4', 'voz' => 'voz.mp3'];
+      $destinos = ['miniatura' => 'miniatura.jpg', 'preview' => 'preview.mp4', 'voz' => 'voz.mp3', 'portada' => 'portada.jpg'];
       if (!isset($destinos[$tipo]) || empty($_FILES['archivo']) || $_FILES['archivo']['error'] !== UPLOAD_ERR_OK) falla('Subida inválida');
       move_uploaded_file($_FILES['archivo']['tmp_name'], dir_video($v['id']) . '/' . $destinos[$tipo]);
       out(['ok' => true]);

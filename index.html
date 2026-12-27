@@ -85,7 +85,7 @@ h3{font-size:15px;margin:0}
 .btn[disabled]{opacity:.35;pointer-events:none}
 .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .estado{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;padding:4px 9px;border-radius:99px;white-space:nowrap}
-.e-cola_guion,.e-cola_render{background:color-mix(in srgb, var(--suave) 14%, transparent);color:var(--suave)}
+.e-subiendo,.e-cola_guion,.e-cola_render{background:color-mix(in srgb, var(--suave) 14%, transparent);color:var(--suave)}
 .e-escribiendo,.e-renderizando{background:color-mix(in srgb, var(--azul) 14%, transparent);color:var(--azul)}
 .e-revision{background:var(--rojo);color:#fff}
 .e-listo{background:color-mix(in srgb, var(--verde) 15%, transparent);color:var(--verde)}
@@ -185,7 +185,7 @@ textarea.i{min-height:84px;resize:vertical;line-height:1.45}
 /* =================== utilidades =================== */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ESTADOS={cola_guion:"En cola",escribiendo:"Escribiendo",revision:"Para revisar",cola_render:"En cola · render",renderizando:"Renderizando",listo:"Listo para subir",publicado:"Publicado",error:"Error"};
+const ESTADOS={subiendo:"Subiendo clips",cola_guion:"En cola",escribiendo:"Escribiendo",revision:"Para revisar",cola_render:"En cola · render",renderizando:"Renderizando",listo:"Listo para subir",publicado:"Publicado",error:"Error"};
 const VOCES=["es-CO-GonzaloNeural","es-CO-SalomeNeural","es-MX-JorgeNeural","es-MX-DaliaNeural","es-ES-AlvaroNeural","es-ES-ElviraNeural","es-AR-TomasNeural","es-AR-ElenaNeural","es-US-AlonsoNeural","es-US-PalomaNeural","es-VE-SebastianNeural","es-CL-LorenzoNeural"];
 let audioVoz=null;
 function oirVoz(v){if(audioVoz){audioVoz.pause();}audioVoz=new Audio("voces/"+encodeURIComponent(v)+".mp3");audioVoz.play().catch(()=>{});}
@@ -295,7 +295,7 @@ function porAtender(f){
 }
 function vInicio(){
   const A=porAtender(deMarca),semana=Date.now()-7*864e5,P=[...D.videos,...D.carruseles].filter(deMarca);
-  const curso=[...D.videos.filter(v=>["escribiendo","renderizando","cola_guion","cola_render"].includes(v.estado)).map(v=>({...v,t:titulo(v),a:`abrir('${v.id}')`,e:`<span class="estado e-${v.estado}">${ESTADOS[v.estado]}</span>`})),
+  const curso=[...D.videos.filter(v=>["subiendo","escribiendo","renderizando","cola_guion","cola_render"].includes(v.estado)).map(v=>({...v,t:titulo(v),a:`abrir('${v.id}')`,e:`<span class="estado e-${v.estado}">${ESTADOS[v.estado]}</span>`})),
     ...D.carruseles.filter(c=>OCUPADO.includes(c.estado)).map(c=>({...c,t:nomCar(c),a:`abrirCar('${c.id}')`,e:cEstado(c.estado)})),
     ...D.plantillas.filter(c=>puede(4)&&OCUPADO.includes(c.estado)).map(c=>({...c,t:c.nombre,paso:"Tipo de carrusel",a:`abrirPlant('${c.id}')`,e:cEstado(c.estado)}))].filter(deMarca);
   const pub=P.filter(x=>x.estado==="publicado"&&new Date(String(x.publicado_el||x.actualizado).replace(" ","T"))>semana).length;
@@ -514,7 +514,7 @@ async function abrir(id){abierto=id;edit=null;det=null;$("#capa").classList.add(
 function cerrar(){abierto=null;det=null;edit=null;$("#capa").classList.remove("on")}
 async function refrescarDetalle(primera){
   const j=await api("video_get&id="+abierto);det=j.video;
-  if(primera)tab=det.estado==="revision"?"guion":["listo","publicado"].includes(det.estado)?"video":(det.guion?"guion":"actividad");
+  if(primera)tab=["revision","subiendo"].includes(det.estado)?"guion":["listo","publicado"].includes(det.estado)?"video":(det.guion?"guion":"actividad");
   if(tab==="guion"&&edit&&!primera)return; // no pisar lo que se está editando
   pintarDetalle();
 }
@@ -522,7 +522,8 @@ function pintarDetalle(){
   const v=det,m=marcaDe(v.marca_id),p=pilarDe(v.marca_id,v.pilar),g=v.guion;
   let cuerpo="";
   if(tab==="guion"){
-    if(!g){cuerpo=`<div class="vacio">${v.estado==="error"?"Falló antes de tener guion.":"Claude está investigando y escribiendo… (paso: "+esc(v.paso||"")+")"}</div>`}
+    if(v.estado==="subiendo")cuerpo=grSubiendo(v);
+    else if(!g){cuerpo=`<div class="vacio">${v.estado==="error"?"Falló antes de tener guion.":(v.montaje==="grabado"?"Claude está viendo y oyendo tus clips":"Claude está investigando y escribiendo")+"… (paso: "+esc(v.paso||"")+")"}</div>`}
     else{
       if(!edit)edit=JSON.parse(JSON.stringify({guion:g,publicar:v.publicar||{}}));
       const E=edit.guion, puedeEditar=puede(3)&&["revision","listo","publicado","error"].includes(v.estado);
@@ -530,7 +531,7 @@ function pintarDetalle(){
       cuerpo=`${v.estado==="revision"?`<div class="aviso" style="margin-bottom:12px">${puede(3)?"<b>Revisa y aprueba.</b> Puedes editar el texto aquí mismo, o pedir cambios y Claude lo reescribe.":puede(2)?"<b>Revisa y aprueba,</b> o pide cambios y Claude lo reescribe.":"Este guion está en revisión."}</div>`:""}
       ${v.estado==="error"&&v.error?`<div class="aviso" style="margin-bottom:12px"><b>No se pudo armar:</b> ${esc(v.error)}</div>`:""}
       ${v.feedback?`<div class="aviso" style="margin-bottom:12px">Correcciones pedidas: ${esc(v.feedback)}</div>`:""}
-      <div class="fila sub" style="margin-bottom:10px">${E.montaje?nomMontaje(E.montaje)+" · ":""}${pal?`${pal} palabras · ≈ ${Math.round(pal/2.6)} s de voz · ${E.escenas.length} escenas`:"sin voz"}</div>
+      <div class="fila sub" style="margin-bottom:10px">${E.montaje?nomMontaje(E.montaje)+" · ":""}${E.montaje==="grabado"?grResumen(E):pal?`${pal} palabras · ≈ ${Math.round(pal/2.6)} s de voz · ${E.escenas.length} escenas`:"sin voz"}</div>
       ${E.montaje?guionMontaje(E,puedeEditar):E.escenas.map((e,i)=>`<div class="esc"><div class="cab"><span class="tag">${esc(e.parte||"")}</span>
         <span class="tag v">${esc(descVisual(e.visual))}</span>${e.hablante==="b"?`<span class="tag v">voz 2</span>`:""}</div>
         <textarea class="i" ${puedeEditar?"":"disabled"} oninput="edit.guion.escenas[${i}].voz=this.value">${esc(e.voz)}</textarea>
@@ -545,6 +546,7 @@ function pintarDetalle(){
     const pb=v.publicar||{};
     cuerpo=v.version?`
       ${v.observaciones?`<div class="aviso" style="margin-bottom:12px"><b>Revisión final de Claude:</b> ${esc(v.observaciones)}</div>`:""}
+      ${v.portada?`<label class="l">Portada</label><div class="fila" style="align-items:flex-end"><img src="${arch(v.id,"portada")}&r=${v.version}" alt="Portada" style="width:150px;border-radius:10px;display:block"><a class="btn sec peq" href="${arch(v.id,"portada")}&r=${v.version}" download="portada.jpg">Descargar portada</a></div>`:""}
       ${[["Título",pb.titulo],["Descripción",pb.descripcion],["Etiquetas",(pb.tags||[]).join(", ")]].map(([l,t])=>`<label class="l">${l}</label><div class="cp"><pre>${esc(t||"")}</pre><button class="btn peq" onclick='copiar(${JSON.stringify(t||"")})'>Copiar</button></div>`).join("")}
       <label class="l">Archivo final en Google Drive</label><div class="cp"><pre>${esc(v.drive||"")}</pre></div>
       <div class="fila" style="margin-top:12px"><a class="btn sec" href="https://drive.google.com/drive/my-drive" target="_blank">Abrir Drive ↗</a><a class="btn sec" href="https://studio.youtube.com" target="_blank">YouTube Studio ↗</a>
@@ -618,8 +620,9 @@ async function arrancar(){
 <script src="carruseles.js?v=3.13.0"></script>
 <script src="marca.js?v=3.12.0"></script>
 <script src="perfiles.js?v=3.12.0"></script>
-<script src="crear.js?v=3.12.0"></script>
-<script src="usuarios.js?v=3.12.0"></script>
+<script src="grabado.js?v=3.14.0"></script>
+<script src="crear.js?v=3.14.0"></script>
+<script src="usuarios.js?v=3.14.0"></script>
 <script>arrancar();</script>
 </body>
 </html>

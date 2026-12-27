@@ -2976,7 +2976,7 @@
    "nota": "Recorrido a cámara",
    "analisis": {
     "formato": "Recorrido a cámara",
-    "resumen": "Recorrido a cámara: mostrar varios vehículos en una feria, un salón o un local. Se graba, no lo arma la fábrica.",
+    "resumen": "Recorrido a cámara: mostrar varios vehículos en una feria, un salón o un local. Lo grabas tú y la fábrica lo arma con «Lo grabé yo».",
     "gancho": "Frase de la calle y el lugar, sin saludo: carros chimba en el salón del automóvil.",
     "estructura": [
      "Frase de entrada con el lugar",
@@ -2998,7 +2998,7 @@
      "Durar más de 90 segundos",
      "Nombrar vehículos sin opinar de ellos"
     ],
-    "guia": "Formato Recorrido a cámara, úsalo para mostrar varios vehículos en una feria, un salón o un local. Se graba, no lo arma la fábrica. Escribe una línea hablada por vehículo con una opinión clara y un detalle para señalar con la mano. Máximo seis vehículos. Cierra diciendo cuál te llevarías.",
+    "guia": "Formato Recorrido a cámara, úsalo para mostrar varios vehículos en una feria, un salón o un local. Lo grabas tú y la fábrica lo arma con «Lo grabé yo». Escribe una línea hablada por vehículo con una opinión clara y un detalle para señalar con la mano. Máximo seis vehículos. Cierra diciendo cuál te llevarías.",
     "medido": {
      "duracion": 151.0,
      "cortes": 99
