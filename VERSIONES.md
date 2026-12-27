@@ -1,5 +1,11 @@
 # Versiones
 
+## v3.15.0 — 2026-12-27
+- SoyMotero: sus seis reels aprobados por Alejandro. Sin voz: Frase fija, Pantalla partida y Marco amarillo. Con clips donde alguien habla: Entrevista, Persona hablando y Palabras destacadas.
+- Cada pilar abre en el suyo; si es de clips, abre en «Con mis clips». Los montajes de la otra estética ya no se ofrecen en SoyMotero, ni estos en las demás marcas. Narrado sigue en todas.
+- Se revisa antes de armar: textos, portada, tomas y desde qué segundo, quién habla y qué palabras van en grande (`montajes-sm.js`).
+- Copia del perfil anterior en `ajustes.respaldo_kit_sm_v3140`. Necesita el obrero v3.11; uno anterior no recibe estos reels.
+
 ## v3.14.0 — 2026-12-27
 - «Lo grabé yo»: subes tus clips, fotos o una nota de voz y la fábrica arma el reel con tu voz tal cual, sin música. Título los primeros 3 segundos, vehículo completo y luego detalles, cortes secos, subtítulo pequeño y portada con el vehículo. Sirve para varios vehículos, uno solo, un lanzamiento o un duelo.
 - Está en Cultura Octano, en Recién salido, ¿Cuál te llevas? y Yo tuve uno. Aparece solo en las marcas que tengan ese montaje en algún pilar.

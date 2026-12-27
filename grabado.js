@@ -3,13 +3,13 @@ let grF=[],grSube=null;
 const GR_TROZO=8*1024*1024,GR_TIPOS=".mp4,.mov,.m4v,.jpg,.jpeg,.png,.webp,.mp3,.wav,.m4a,.aac,.ogg,.opus,video/*,image/*,audio/*",GR_EXT=/\.(mp4|mov|m4v|jpe?g|png|webp|heic|mp3|wav|m4a|aac|ogg|opus)$/i;
 const grPeso=n=>n>1e9?(n/1e9).toFixed(1).replace(".",",")+" GB":n>1e6?Math.round(n/1e6)+" MB":Math.max(1,Math.round(n/1e3))+" KB";
 const grClave=f=>{let h=0;for(const c of f.name+f.size+f.lastModified)h=(h*31+c.charCodeAt(0))>>>0;return"k"+h.toString(36).padStart(7,"0")};
-function grForm(tema,notas){return`${tema("3 · ¿De qué es el video? (opcional)")}
-  <label class="l" for="grArch">Tus clips</label><input class="i" id="grArch" type="file" multiple accept="${GR_TIPOS}" onchange="grAgregar(this)">
-  <div class="sub" style="margin-top:6px">Se ordenan por la hora en que los grabaste. Si no hablas en los clips, agrega una nota de voz.</div><div id="grLista"></div>
+function grForm(tema,notas){const sm=repoMarca()==="soymotero";return`${tema("3 · ¿De qué es el video? (opcional)")}
+  ${sm?`<label class="l">Montaje</label><div class="tira" id="cMt"></div>`:""}<label class="l" for="grArch">Tus clips</label><input class="i" id="grArch" type="file" multiple accept="${GR_TIPOS}" onchange="grAgregar(this)">
+  <div class="sub" style="margin-top:6px">${sm?"Los clips donde hablan y las tomas de apoyo, todos juntos. La fábrica escucha, corta y los ordena.":"Se ordenan por la hora en que los grabaste. Si no hablas en los clips, agrega una nota de voz."}</div><div id="grLista"></div>
   <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Cómo grabarlo</summary><ul class="sub" style="margin:8px 0 0;padding-left:18px;line-height:1.6;white-space:normal">
-    <li>Celular vertical, en gran angular (0.5x). Tú no sales: solo tu voz y, si quieres, tu mano señalando.</li><li>Por cada vehículo, una toma completa mientras hablas y tres detalles de 2 o 3 segundos: rin, farola, tablero.</li>
-    <li>Di el nombre, tu opinión y el precio si lo sabes. Para pasar de 60 segundos, entre 5 y 8 vehículos, o uno solo contado a fondo.</li><li>Cierra diciendo con cuál te quedas y pregúntale a la gente.</li></ul></details>
-  ${notas("Lugar, precios, lo que no puede faltar o lo que hay que quitar")}
+    ${sm?SM_COMO:`<li>Celular vertical, en gran angular (0.5x). Tú no sales: solo tu voz y, si quieres, tu mano señalando.</li><li>Por cada vehículo, una toma completa mientras hablas y tres detalles de 2 o 3 segundos: rin, farola, tablero.</li>
+    <li>Di el nombre, tu opinión y el precio si lo sabes. Para pasar de 60 segundos, entre 5 y 8 vehículos, o uno solo contado a fondo.</li><li>Cierra diciendo con cuál te quedas y pregúntale a la gente.</li>`}</ul></details>
+  ${notas(sm?"Nombre y rol de quien habla, datos, lo que no puede faltar o lo que hay que quitar":"Lugar, precios, lo que no puede faltar o lo que hay que quitar")}
   <div class="fila" style="margin-top:18px"><label class="sw"><input type="checkbox" id="cRev" checked><i></i>Revisar antes de armar el video</label><button class="btn rojo" style="margin-left:auto" id="grCrear" onclick="grCrear()">Subir y armar</button></div>`}
 function grAgregar(i){const malos=[];for(const f of i.files){if(!GR_EXT.test(f.name))malos.push(f.name);else if(!grF.some(x=>x.name===f.name&&x.size===f.size))grF.push(f)}i.value="";if(malos.length)toast("No sirve: "+malos.slice(0,2).join(", "));grLista()}
 const grFila=(n,d,x="")=>`<div class="fila" style="flex-wrap:nowrap;gap:10px;padding:8px 0;border-top:1px solid var(--linea)"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</span><span class="sub" style="white-space:nowrap">${d}</span>${x}</div>`;
@@ -41,7 +41,7 @@ async function grCrear(){
   if(grF.every(f=>/\.(mp3|wav|m4a|aac|ogg|opus)$/i.test(f.name)))return toast("Falta al menos un clip o una foto");
   const b=$("#grCrear");b.disabled=true;b.textContent="Subiendo…";let id=null;
   try{
-    const f=new FormData();f.append("marca_id",repoMarca());f.append("pilar",pilarSel);f.append("montaje","grabado");f.append("tema",$("#crTema").value);f.append("notas",$("#crNotas").value);f.append("revisar",$("#cRev").checked?"1":"0");
+    const f=new FormData();f.append("marca_id",repoMarca());f.append("pilar",pilarSel);f.append("montaje",repoMarca()==="soymotero"?crMont:"grabado");f.append("tema",$("#crTema").value);f.append("notas",$("#crNotas").value);f.append("revisar",$("#cRev").checked?"1":"0");
     id=(await api("video_crear",f)).id;await grTodos(id,grLista);await api("video_armar",{id});grF=[];await cargar();creado("Subido. La fábrica lo está armando.","reel");
   }catch(e){grSube=null;grLista();if(id){grF=[];$("#v-crear").innerHTML="";await cargar();toast(e.message||"Se cortó la subida");ir("piezas");abrir(id)}else{b.disabled=false;b.textContent="Subir y armar"}}
 }
@@ -62,10 +62,12 @@ function grGuion(E,dis,ok){
   return`${(E.avisos||[]).length?`<div class="aviso" style="margin-bottom:12px"><b>Revisa esto:</b><ul style="margin:6px 0 0;padding-left:18px">${E.avisos.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></div>`:""}
   <div class="esc">${en("titulo",E.titulo,"Título, los primeros 3 segundos",'style="font-weight:700"')}${en("bajada",E.bajada,"Línea de abajo (opcional)")}${en("portada.titulo",E.portada?.titulo,"Título de la portada",'style="font-weight:700"')}${en("portada.etiqueta",E.portada?.etiqueta,"Etiqueta de la portada (opcional)")}
     <div class="sub" style="margin-top:6px;white-space:normal">Encierra entre *asteriscos* lo que va en el color de la marca.</div></div>
-  <div class="sub" style="margin:0 0 10px;white-space:normal">La voz es la tuya: lo que cambies abajo solo cambia el subtítulo. Para cortar una frase, pídelo en los cambios.</div>
+  ${grBloques(E,dis,ok)}`}
+/* Los pedazos de voz, en orden. "extra" agrega algo debajo de cada uno (reels de SoyMotero). */
+function grBloques(E,dis,ok,extra=()=>""){return`<div class="sub" style="margin:0 0 10px;white-space:normal">La voz queda tal cual: lo que cambies abajo solo cambia el subtítulo. Para cortar una frase, pídelo en los cambios.</div>
   ${E.escenas.map((e,i)=>`<div class="esc"><div class="cab"><span class="tag">${esc(e.parte)}</span><span class="tag v">${Math.round(grSeg(e)*10)/10} s</span>${ok?`<span class="fila ml" style="gap:4px;flex-wrap:nowrap"><button type="button" class="btn sec peq" aria-label="Subir" ${i?"":"disabled"} onclick="grMover(${i},-1)">↑</button><button type="button" class="btn sec peq" aria-label="Bajar" ${i<E.escenas.length-1?"":"disabled"} onclick="grMover(${i},1)">↓</button><button type="button" class="btn sec peq" ${E.escenas.length>1?"":"disabled"} onclick="grQuitar(${i})">Quitar</button></span>`:""}</div>
     ${e.sonido?`<div class="sub">Suena el vehículo, sin voz.</div>`:`<textarea class="i" ${dis} aria-label="Subtítulo de ${esc(e.parte)}" oninput="edit.guion.escenas[${i}].voz=this.value">${esc(e.voz||"")}</textarea>`}
-    <div class="sub" style="margin-top:6px;white-space:normal;overflow-wrap:anywhere">${e.tapar?"Voz de ":""}${esc(grNom(e.archivo))}${(e.apoyos||[]).length?" · Detalles: "+[...new Set(e.apoyos.map(a=>grNom(a.archivo)))].map(esc).join(", "):""}</div></div>`).join("")}
+    <div class="sub" style="margin-top:6px;white-space:normal;overflow-wrap:anywhere">${e.tapar?"Voz de ":""}${esc(grNom(e.archivo))}${(e.apoyos||[]).length?" · Detalles: "+[...new Set(e.apoyos.map(a=>grNom(a.archivo)))].map(esc).join(", "):""}</div>${extra(e,i)}</div>`).join("")}
   ${ok?`<div id="grSubida"></div><div class="fila" style="margin-bottom:12px">${grBotonMas("Agregar clips")}<span class="sub" style="white-space:normal">Después pide abajo dónde van.</span></div>`:""}`}
 function grMover(i,d){const l=edit.guion.escenas;[l[i],l[i+d]]=[l[i+d],l[i]];pintarDetalle()}
 function grQuitar(i){edit.guion.escenas.splice(i,1);pintarDetalle()}

@@ -523,7 +523,7 @@ function pintarDetalle(){
   let cuerpo="";
   if(tab==="guion"){
     if(v.estado==="subiendo")cuerpo=grSubiendo(v);
-    else if(!g){cuerpo=`<div class="vacio">${v.estado==="error"?"Falló antes de tener guion.":(v.montaje==="grabado"?"Claude está viendo y oyendo tus clips":"Claude está investigando y escribiendo")+"… (paso: "+esc(v.paso||"")+")"}</div>`}
+    else if(!g){cuerpo=`<div class="vacio">${v.estado==="error"?"Falló antes de tener guion.":(conClips(v.montaje)?"Claude está viendo y oyendo tus clips":"Claude está investigando y escribiendo")+"… (paso: "+esc(v.paso||"")+")"}</div>`}
     else{
       if(!edit)edit=JSON.parse(JSON.stringify({guion:g,publicar:v.publicar||{}}));
       const E=edit.guion, puedeEditar=puede(3)&&["revision","listo","publicado","error"].includes(v.estado);
@@ -531,7 +531,7 @@ function pintarDetalle(){
       cuerpo=`${v.estado==="revision"?`<div class="aviso" style="margin-bottom:12px">${puede(3)?"<b>Revisa y aprueba.</b> Puedes editar el texto aquí mismo, o pedir cambios y Claude lo reescribe.":puede(2)?"<b>Revisa y aprueba,</b> o pide cambios y Claude lo reescribe.":"Este guion está en revisión."}</div>`:""}
       ${v.estado==="error"&&v.error?`<div class="aviso" style="margin-bottom:12px"><b>No se pudo armar:</b> ${esc(v.error)}</div>`:""}
       ${v.feedback?`<div class="aviso" style="margin-bottom:12px">Correcciones pedidas: ${esc(v.feedback)}</div>`:""}
-      <div class="fila sub" style="margin-bottom:10px">${E.montaje?nomMontaje(E.montaje)+" · ":""}${E.montaje==="grabado"?grResumen(E):pal?`${pal} palabras · ≈ ${Math.round(pal/2.6)} s de voz · ${E.escenas.length} escenas`:"sin voz"}</div>
+      <div class="fila sub" style="margin-bottom:10px">${E.montaje?nomMontaje(E.montaje)+" · ":""}${conClips(E.montaje)?grResumen(E):pal?`${pal} palabras · ≈ ${Math.round(pal/2.6)} s de voz · ${E.escenas.length} escenas`:"sin voz"}</div>
       ${E.montaje?guionMontaje(E,puedeEditar):E.escenas.map((e,i)=>`<div class="esc"><div class="cab"><span class="tag">${esc(e.parte||"")}</span>
         <span class="tag v">${esc(descVisual(e.visual))}</span>${e.hablante==="b"?`<span class="tag v">voz 2</span>`:""}</div>
         <textarea class="i" ${puedeEditar?"":"disabled"} oninput="edit.guion.escenas[${i}].voz=this.value">${esc(e.voz)}</textarea>
@@ -619,10 +619,11 @@ async function arrancar(){
 </script>
 <script src="carruseles.js?v=3.13.0"></script>
 <script src="marca.js?v=3.12.0"></script>
-<script src="perfiles.js?v=3.12.0"></script>
-<script src="grabado.js?v=3.14.0"></script>
-<script src="crear.js?v=3.14.0"></script>
-<script src="usuarios.js?v=3.14.0"></script>
+<script src="perfiles.js?v=3.15.0"></script>
+<script src="grabado.js?v=3.15.0"></script>
+<script src="crear.js?v=3.15.0"></script>
+<script src="montajes-sm.js?v=3.15.0"></script>
+<script src="usuarios.js?v=3.15.0"></script>
 <script>arrancar();</script>
 </body>
 </html>

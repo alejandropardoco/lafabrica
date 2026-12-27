@@ -5,8 +5,8 @@ declare(strict_types=1);
 const PERFIL_V = 4;
 const FICHA = ['que_es' => 'Qué es la marca', 'lema' => 'Lema', 'publico' => 'A quién le habla', 'promesa' => 'Qué promete'];
 const FORMATOS_PILAR = ['carrusel', 'reel', 'historia'];
-const MONTAJES = ['narrado', 'frase', 'suma', 'titular', 'versus', 'explicado', 'grabado']; // los nombres están en crear.js y el armado en obrero/motor/montajes.py
-const CON_CLIPS = ['grabado']; // los arma con clips del dueño: arrancan en "subiendo" y nunca salen por defecto
+const MONTAJES = ['narrado', 'frase', 'suma', 'titular', 'versus', 'explicado', 'grabado', 'sm_frase', 'sm_partida', 'sm_marco', 'sm_entrevista', 'sm_persona', 'sm_destacadas']; // los nombres están en crear.js y el armado en obrero/motor (montajes.py, grabado.py y, los sm_ de SoyMotero, reels_sm.py)
+const CON_CLIPS = ['grabado', 'sm_entrevista', 'sm_persona', 'sm_destacadas']; // los arma con clips del dueño: arrancan en "subiendo" y nunca salen por defecto
 
 /** "PARTE: instrucción | PARTE: instrucción" → estructura. */
 function partes_txt(string $t): array {
@@ -345,6 +345,17 @@ function perfiles_sm(): void {
     [$w, $h] = getimagesize($o); $k['logos'][] = ['id' => $id, 'archivo' => "$id.png", 'nombre' => $n, 'fondo' => $fondo, 'w' => $w, 'h' => $h, 'alfa' => true];
   }
   db()->prepare("UPDATE marcas SET kit = ? WHERE id = ?")->execute([je($k), $m]);
+}
+/** SoyMotero: los seis reels aprobados el 2026-12-27, repartidos por pilar; el primero queda escogido. Se corre una vez. */
+function perfiles_sm_reels(): void {
+  if (ajuste('sm_reels') === 1) return;
+  $st = db()->prepare("SELECT kit FROM marcas WHERE id = 'soymotero'"); $st->execute(); $f = $st->fetch();
+  ajuste_set('sm_reels', 1); if (!$f) return;
+  $k = json_decode($f['kit'], true) ?: []; if (!ajuste('respaldo_kit_sm_v3140')) ajuste_set('respaldo_kit_sm_v3140', $k);
+  $M = ['lo-nuevo' => ['sm_frase', 'narrado'], 'la-prueba' => ['sm_persona', 'sm_destacadas'], 'cual-me-compro' => ['sm_destacadas', 'sm_persona'], 'vs' => ['sm_persona', 'sm_destacadas'], 'el-experto' => ['sm_persona', 'sm_destacadas'], 'mundo-electrico' => ['sm_frase', 'sm_persona'],
+    'soymotera' => ['sm_entrevista', 'sm_persona'], 'esto-no-lo-sabias' => ['sm_frase', 'sm_destacadas'], 'rutas-y-destinos' => ['sm_destacadas', 'sm_persona'], 'la-comunidad-opina' => ['sm_entrevista', 'sm_frase'], 'virales' => ['sm_partida', 'sm_marco'], 'competicion' => ['sm_frase', 'narrado']];
+  foreach ($k['pilares'] ?? [] as $i => $p) if (isset($M[$p['id']])) { $p = pilar_norm($p); $p['formatos']['reel']['montajes'] = $M[$p['id']]; $k['pilares'][$i] = $p; }
+  db()->prepare("UPDATE marcas SET kit = ? WHERE id = 'soymotero'")->execute([je($k)]);
 }
 /** Pilar 12 de SoyMotero (pedido de Alejandro, 2026-12-26), el mismo de SMNCO. Solo agrega. Se corre una vez. */
 function perfiles_sm_competicion(): void {

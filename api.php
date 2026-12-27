@@ -260,7 +260,7 @@ function repo_datos(string $url): array {
 
 $a = $_GET['a'] ?? '';
 try {
-  if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); perfiles_co_ficha(); perfiles_co_logos(); perfiles_co_formatos(); perfiles_montajes(); perfiles_co_cartas(); perfiles_co_sin_poster(); perfiles_sm(); perfiles_sm_competicion(); perfiles_sm_formatos(); perfiles_co_grabado(); }
+  if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); perfiles_co_ficha(); perfiles_co_logos(); perfiles_co_formatos(); perfiles_montajes(); perfiles_co_cartas(); perfiles_co_sin_poster(); perfiles_sm(); perfiles_sm_competicion(); perfiles_sm_formatos(); perfiles_co_grabado(); perfiles_sm_reels(); }
   permiso_revisar($a);
   usuarios_api($a);
   car_api($a);
@@ -307,7 +307,7 @@ try {
       yo();
       $b = $_POST ?: body();
       $tema = trim((string)($b['tema'] ?? '')); $grabado = in_array($b['montaje'] ?? '', CON_CLIPS, true);
-      if (!$tema && $grabado) $tema = 'Lo grabé yo, ' . date('d/m/Y');
+      if (!$tema && $grabado) $tema = ($b['montaje'] === 'grabado' ? 'Lo grabé yo, ' : 'Con tus clips, ') . date('d/m/Y');
       if (!$tema) falla('Escribe el tema del video');
       $pil = pilar_valido(marca((string)($b['marca_id'] ?? '')), $b['pilar'] ?? '');
       $id = uid('v');
@@ -648,7 +648,7 @@ try {
       if (!empty($_GET['carruseles']) && ($c = car_siguiente($modelos))) out($c);
       foreach ([['cola_guion', 'escribiendo', 'guion'], ['cola_render', 'renderizando', 'render']] as [$de, $a3, $tipo]) {
         // Un obrero viejo no sabe armar los montajes nuevos: no los recibe.
-        $v = db()->query("SELECT id FROM videos WHERE estado = '$de'" . (empty($_GET['montajes']) ? " AND (montaje IS NULL OR montaje = '')" : (empty($_GET['grabado']) ? " AND (montaje IS NULL OR montaje <> 'grabado')" : '')) . " ORDER BY actualizado LIMIT 1")->fetch();
+        $v = db()->query("SELECT id FROM videos WHERE estado = '$de'" . (empty($_GET['montajes']) ? " AND (montaje IS NULL OR montaje = '')" : (empty($_GET['grabado']) ? " AND (montaje IS NULL OR montaje <> 'grabado')" : '')) . (empty($_GET['sm']) ? " AND (montaje IS NULL OR montaje NOT LIKE 'sm%')" : '') . " ORDER BY actualizado LIMIT 1")->fetch();
         if (!$v) continue;
         $u = db()->prepare("UPDATE videos SET estado = ?, tomado_en = ?, actualizado = ? WHERE id = ? AND estado = ?"); $u->execute([$a3, ahora(), ahora(), $v['id'], $de]);
         if (!$u->rowCount()) continue;
