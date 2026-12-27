@@ -1,5 +1,13 @@
 # Versiones
 
+## v3.19.0 — 2026-12-27
+- Crear, más simple: una sola casilla para el tema o el link, el botón de crear siempre a la vista y lo opcional plegado.
+- Reels: recuadro «Subir videos o fotos» y casilla para pegar el link, antes del montaje. Las entrevistas empiezan por «Subir clips». Los archivos llegan sin comprimir, por pedazos, y siguen si se cae la señal.
+- Editor: los deslizadores se cambiaron por botones − y + (se dejan oprimidos o se escribe el número). Se frenan cuando el texto ya no cabe. Los ajustes van en pestañas, y al tocar la lámina se abre lo que se tocó. Los controles que no cambian nada en esa lámina no salen.
+- SoyMotero: el círculo y las flechas son siempre los logos 2027 que cargó Alejandro (`semillas/soymotero/logos27`). Nunca se dibujan.
+- Los clips de un link pueden durar hasta 30 segundos (antes 4). El narrado sigue en 4.
+- Funciona mejor con el obrero v3.14.
+
 ## v3.18.0 — 2026-12-27
 - Crear, en todas las marcas: el pilar y el formato son listas desplegables y salen paso a paso (pilar, formato y luego los datos).
 - El diseño también se escoge en una lista, y debajo se ve el ejemplo con todas sus láminas, no solo la portada.

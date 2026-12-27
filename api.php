@@ -76,7 +76,7 @@ function recibir_trozo(array $v, array $p, ?array $f): array {
   actualizar_video($v['id'], ['medios' => [...$medios, ['archivo' => $limpio, 'original' => mb_substr($nombre, 0, 120), 'tipo' => EXT_MEDIOS[$ext], 'subida' => $id]]]);
   return ['van' => $total, 'listo' => true];
 }
-/** "https://… 0:12-0:15 nota" por línea → clips de redes (máx. 8, máx. 4 s cada uno). */
+/** "https://… 0:12-0:15 nota" por línea → clips de redes (máx. 8, máx. 30 s cada uno). */
 function clips_red(string $txt): array {
   $seg = function ($t) {
     if ($t === null || $t === '') return null;
@@ -90,7 +90,7 @@ function clips_red(string $txt): array {
     if (++$n > 8) break;
     $ini = $seg($m[2] ?? null); $fin = $seg($m[3] ?? null);
     if ($ini === null || ($fin !== null && $fin <= $ini)) $fin = null;
-    if ($fin !== null && $fin - $ini > 4) $fin = $ini + 4;
+    if ($fin !== null && $fin - $ini > 30) $fin = $ini + 30; // cada montaje usa lo que necesita: narrado, máx. 4 s
     $out[] = ['archivo' => "red$n", 'tipo' => 'red', 'original' => $m[1], 'url' => $m[1], 'ini' => $ini, 'fin' => $fin,
               'nota' => mb_substr(trim($m[4] ?? ''), 0, 200)];
   }
@@ -310,12 +310,13 @@ try {
       if (!$tema && $grabado) $tema = ($b['montaje'] === 'grabado' ? 'Lo grabé yo, ' : 'Con tus clips, ') . date('d/m/Y');
       if (!$tema) falla('Escribe el tema del video');
       $pil = pilar_valido(marca((string)($b['marca_id'] ?? '')), $b['pilar'] ?? '');
+      $sube = $grabado || !empty($b['subir']); // los archivos llegan después, por pedazos
       $id = uid('v');
       $medios = array_merge(guardar_subidas('medios', dir_video($id) . '/medios'), clips_red((string)($b['clips'] ?? '')));
       db()->prepare("INSERT INTO videos (id, marca_id, pilar, montaje, tema, referencia, notas, revisar, estado, paso, progreso, version, medios, log, creado, actualizado)
                      VALUES (?,?,?,?,?,?,?,?, ?, ?, 0, 0, ?, '[]', ?, ?)")
         ->execute([$id, $b['marca_id'], $pil, montaje_de(marca((string)$b['marca_id']), $pil, $b['montaje'] ?? null), $tema, trim((string)($b['referencia'] ?? '')), trim((string)($b['notas'] ?? '')),
-                   (int)(($b['revisar'] ?? '1') !== '0' && ($b['revisar'] ?? true) !== false), $grabado ? 'subiendo' : 'cola_guion', $grabado ? 'Subiendo tus clips' : 'En cola', je($medios), ahora(), ahora()]);
+                   (int)(($b['revisar'] ?? '1') !== '0' && ($b['revisar'] ?? true) !== false), $sube ? 'subiendo' : 'cola_guion', $sube ? 'Subiendo tus clips' : 'En cola', je($medios), ahora(), ahora()]);
       out(['ok' => true, 'id' => $id]);
     }
     case 'video_trozo': { // un pedazo de un clip (sin archivo, contesta en qué va)
@@ -326,7 +327,7 @@ try {
       yo(); $v = video((string)(body()['id'] ?? ''));
       if ($v['estado'] !== 'subiendo') falla('Ese video ya se está armando');
       if (!array_filter($v['medios'] ?: [], fn($m) => in_array($m['tipo'], ['video', 'imagen'], true))) falla('Falta al menos un clip o una foto');
-      if (!array_filter($v['medios'], fn($m) => in_array($m['tipo'], ['video', 'audio'], true))) falla('Falta tu voz: sube un clip donde hables o una nota de voz');
+      if (in_array($v['montaje'], CON_CLIPS, true) && !array_filter($v['medios'], fn($m) => in_array($m['tipo'], ['video', 'audio'], true))) falla('Falta tu voz: sube un clip donde hables o una nota de voz');
       actualizar_video($v['id'], ['estado' => 'cola_guion', 'paso' => 'En cola', 'progreso' => 0, 'error' => null]);
       out(['ok' => true]);
     }

@@ -3,14 +3,14 @@ let grF=[],grSube=null;
 const GR_TROZO=8*1024*1024,GR_TIPOS=".mp4,.mov,.m4v,.jpg,.jpeg,.png,.webp,.mp3,.wav,.m4a,.aac,.ogg,.opus,video/*,image/*,audio/*",GR_EXT=/\.(mp4|mov|m4v|jpe?g|png|webp|heic|mp3|wav|m4a|aac|ogg|opus)$/i;
 const grPeso=n=>n>1e9?(n/1e9).toFixed(1).replace(".",",")+" GB":n>1e6?Math.round(n/1e6)+" MB":Math.max(1,Math.round(n/1e3))+" KB";
 const grClave=f=>{let h=0;for(const c of f.name+f.size+f.lastModified)h=(h*31+c.charCodeAt(0))>>>0;return"k"+h.toString(36).padStart(7,"0")};
-function grForm(tema,notas){const sm=repoMarca()==="soymotero";return`${tema("3 · ¿De qué es el video? (opcional)")}
-  ${sm?`<label class="l">Montaje</label><div class="tira" id="cMt"></div>`:""}<label class="l" for="grArch">Tus clips</label><input class="i" id="grArch" type="file" multiple accept="${GR_TIPOS}" onchange="grAgregar(this)">
-  <div class="sub" style="margin-top:6px">${sm?"Los clips donde hablan y las tomas de apoyo, todos juntos. La fábrica escucha, corta y los ordena.":"Se ordenan por la hora en que los grabaste. Si no hablas en los clips, agrega una nota de voz."}</div><div id="grLista"></div>
-  <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Cómo grabarlo</summary><ul class="sub" style="margin:8px 0 0;padding-left:18px;line-height:1.6;white-space:normal">
+function grForm(tema,notas){const sm=repoMarca()==="soymotero";return`<label class="l" for="grArch">3 · Tus clips</label>${crSubir("grArch","Subir clips",GR_TIPOS,"grAgregar(this)","Desde el celular o el computador, hasta 4 GB cada uno")}
+  <div class="sub" style="margin-top:6px">${sm?"Los clips donde hablan y las tomas de apoyo, todos juntos. La fábrica escucha, corta y los ordena. Súbelos desde el celular donde se grabaron: por WhatsApp pierden calidad.":"Se ordenan por la hora en que los grabaste. Si no hablas en los clips, agrega una nota de voz."}</div><div id="grLista"></div>
+  ${tema("4 · ¿De qué es el video? (opcional)")}${sm?`<label class="l">5 · Montaje</label><div class="tira" id="cMt"></div>`:""}
+  <details class="crmas"><summary>Cómo grabarlo</summary><ul class="sub" style="margin:8px 0 0;padding-left:18px;line-height:1.6;white-space:normal">
     ${sm?SM_COMO:`<li>Celular vertical, en gran angular (0.5x). Tú no sales: solo tu voz y, si quieres, tu mano señalando.</li><li>Por cada vehículo, una toma completa mientras hablas y tres detalles de 2 o 3 segundos: rin, farola, tablero.</li>
     <li>Di el nombre, tu opinión y el precio si lo sabes. Para pasar de 60 segundos, entre 5 y 8 vehículos, o uno solo contado a fondo.</li><li>Cierra diciendo con cuál te quedas y pregúntale a la gente.</li>`}</ul></details>
-  ${notas(sm?"Nombre y rol de quien habla, datos, lo que no puede faltar o lo que hay que quitar":"Lugar, precios, lo que no puede faltar o lo que hay que quitar")}
-  <div class="fila" style="margin-top:18px"><label class="sw"><input type="checkbox" id="cRev" checked><i></i>Revisar antes de armar el video</label><button class="btn rojo" style="margin-left:auto" id="grCrear" onclick="grCrear()">Subir y armar</button></div>`}
+  ${crMas(sm?"Quién habla y otras notas":"Agregar notas",`${notas(sm?"Nombre y rol de quien habla, datos, lo que no puede faltar o lo que hay que quitar":"Lugar, precios, lo que no puede faltar o lo que hay que quitar")}<label class="sw" style="margin-top:14px"><input type="checkbox" id="cRev" checked><i></i>Revisar antes de armar el video</label>`)}
+  ${crBoton("grCrear","Subir y armar","grCrear()")}`}
 function grAgregar(i){const malos=[];for(const f of i.files){if(!GR_EXT.test(f.name))malos.push(f.name);else if(!grF.some(x=>x.name===f.name&&x.size===f.size))grF.push(f)}i.value="";if(malos.length)toast("No sirve: "+malos.slice(0,2).join(", "));grLista()}
 const grFila=(n,d,x="")=>`<div class="fila" style="flex-wrap:nowrap;gap:10px;padding:8px 0;border-top:1px solid var(--linea)"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(n)}</span><span class="sub" style="white-space:nowrap">${d}</span>${x}</div>`;
 function grLista(){const c=$("#grLista");if(!c)return;const s=grSube;

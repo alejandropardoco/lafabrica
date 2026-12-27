@@ -13,7 +13,7 @@ const conHorario=p=>(p?.spec?.laminas||[]).some(l=>l.tipo==="m_horario"),pideLin
 function pistaTema(){
   const p=D.plantillas.find(x=>x.id===carPlant),t=$("#crTema"),l=$("#kTemaL");if(!p||!t||!l)return;
   if(conHorario(p)){l.textContent="3 · Gran premio (vacío = el próximo)";t.placeholder="Ej.: Tailandia"}
-  else if(p.pieza==="historia"&&!carLink){l.textContent="3 · Tema";t.placeholder="Ej.: "+ejDe(p)}
+  else{l.textContent="3 · Tema";if(p.pieza==="historia"&&ejDe(p))t.placeholder="Ej.: "+ejDe(p)}
 }
 
 /* ---------- sticker ---------- */

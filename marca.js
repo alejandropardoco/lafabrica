@@ -60,14 +60,14 @@ const edGraf=x=>(marcaDe(E.marca).kit?.graficos||[]).find(g=>g.id===x.id);
 function secMarca(){
   const m=marcaDe(E.marca),l=edLam(),e=edAhora(),lo=(m.kit?.logos||[]).filter(x=>!x.quitado||x.id===e.pie.logo_id),G=elemVivos(m,"graficos"),X=l.elementos||[];
   elSel=Math.max(0,Math.min(elSel,X.length-1));const s=X[elSel],gs=s&&edGraf(s);
-  const rango=(k,t,a,b,p,d)=>`<div class="ctl"><label>${t}</label><input type="range" aria-label="${t}" min="${a}" max="${b}" step="${p}" value="${s[k]??d}" oninput="elPon('${k}',+this.value)"></div>`;
+  const rango=(k,t,a,b,p,d,u)=>mm(t,s[k]??d,a,b,p,["elPon",k],u);
   return`${edAlcance()}${cS("pie.logo","Logo",[[true,"Sí"],[false,"No"]])}
     ${e.pie.logo?`${lo.length?`<div class="ctl"><label>Versión</label><select class="i" aria-label="Versión del logo" onchange="edEst('pie.logo_id',this.value);edPanel()"><option value="">Automática, según el fondo</option>${lo.map(x=>`<option value="${x.id}" ${x.id===e.pie.logo_id?"selected":""}>${esc(x.nombre)}</option>`).join("")}</select></div>`:""}
       <div class="ctl"><label>Posición</label><select class="i" aria-label="Posición del logo" onchange="edEst('pie.logo_pos',this.value)">${[["abajo_izq","Abajo, izquierda"],["abajo_centro","Abajo, centro"],["abajo_der","Abajo, derecha"],["arriba_izq","Arriba, izquierda"],["arriba_centro","Arriba, centro"],["arriba_der","Arriba, derecha"]].map(([k,t])=>`<option value="${k}" ${k===e.pie.logo_pos?"selected":""}>${t}</option>`).join("")}</select></div>
-      ${cR("pie.logo_tam","Tamaño del logo",40,180,2)}`:""}
+      ${cR("pie.logo_tam","Tamaño del logo",40,180,8)}`:""}
     <label class="l">Elementos en esta lámina</label>
     ${X.length?`<div class="seg">${X.map((x,i)=>`<button type="button" class="${i===elSel?"on":""}" onclick="elSel=${i};edPanel()">${esc(edGraf(x)?.nombre||"Ya no existe")}</button>`).join("")}</div>
-      ${gs?`${gs.uso==="adorno"?`<div class="sub" style="margin:8px 0">Arrástralo en la lámina para moverlo.</div>${rango("w","Tamaño",3,150,1,30)}${rango("giro","Giro",-180,180,1,0)}`:""}${rango("op","Opacidad",5,100,1,100)}
+      ${gs?`${gs.uso==="adorno"?`<div class="sub" style="margin:8px 0">Arrástralo en la lámina para moverlo.</div>${rango("w","Tamaño",3,150,3,30,"%")}${rango("giro","Giro",-180,180,5,0,"°")}`:""}${rango("op","Opacidad",5,100,5,100,"%")}
         ${gs.uso==="adorno"?`<div class="ctl"><span>Va</span><div class="seg"><button type="button" class="${s.tras?"":"on"}" onclick="elPon('tras',false);edPanel()">Encima del texto</button><button type="button" class="${s.tras?"on":""}" onclick="elPon('tras',true);edPanel()">Detrás del texto</button></div></div>`:""}`:""}
       <div class="fila" style="margin-top:8px"><button class="btn sec peq" onclick="elQuitar()">Quitar de la lámina</button>${edInternas().length>1?`<button class="btn sec peq" onclick="elCopiar(true)">Poner en las internas</button>`:""}<button class="btn sec peq" onclick="elCopiar(false)">Poner en todas</button></div>`:`<div class="sub">Ninguno.</div>`}
     ${G.length?`<label class="l">Agregar</label><div class="bank" style="max-height:200px">${G.map(g=>`<button type="button" onclick="elAgregar('${g.id}')" title="${esc(g.nombre)}"><img loading="lazy" style="object-fit:contain;padding:6px" src="${elemUrl(m.id,g)}" alt="">${esc(g.nombre)}</button>`).join("")}</div>`:`<div class="sub" style="margin-top:8px">Sube tus elementos en Marcas → Identidad.</div>`}`;

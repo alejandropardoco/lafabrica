@@ -124,6 +124,16 @@ label.l{display:block;font-size:11.5px;font-weight:800;color:var(--suave);text-t
 input.i,textarea.i,select.i{width:100%;background:var(--carta);border:1px solid var(--linea);border-radius:11px;padding:11px 13px;font-size:14.5px}
 input.i:focus,textarea.i:focus,select.i:focus{outline:2px solid color-mix(in srgb, var(--rojo) 45%, transparent);border-color:transparent}
 textarea.i{min-height:84px;resize:vertical;line-height:1.45}
+/* Crear */
+.pasosg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}.pasosg label.l{margin-top:0}
+.crtit{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.crtit label.l{margin-top:0}*+.crtit{margin-top:18px}#crForm>label.l:first-child{margin-top:0}
+.enl{all:unset;cursor:pointer;color:var(--rojo);font-size:13px;font-weight:600;padding:4px 0}.enl:hover{text-decoration:underline}.enl:focus-visible{outline:2px solid var(--azul);border-radius:4px}
+.crmas{margin-top:14px;border-top:1px solid var(--linea);padding-top:12px}.crmas>summary{cursor:pointer;font-weight:700;padding:4px 0}
+.subir{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 14px;border:1.5px dashed var(--suave2);border-radius:14px;background:var(--papel);text-align:center;cursor:pointer}
+.subir:hover,.subir:focus-within{border-color:var(--rojo)}
+.subir input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.crfin{position:sticky;bottom:0;margin:16px -18px -18px;padding:12px 18px;background:var(--carta);border-top:1px solid var(--linea);border-radius:0 0 16px 16px;z-index:3}.crfin .btn{width:100%;padding:14px;font-size:15.5px}
+@media(min-width:760px){.crfin{display:flex;justify-content:flex-end}.crfin .btn{width:auto;min-width:240px}}
 .pilares{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
 .pil{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--linea);border-radius:13px;padding:12px;background:var(--carta)}
 .pil b{display:block;font-size:14px;margin:4px 0 3px}.pil span{font-size:12px;color:var(--suave);line-height:1.35;display:block}
@@ -178,7 +188,7 @@ textarea.i{min-height:84px;resize:vertical;line-height:1.45}
 </head>
 <body>
 <div id="raiz"></div>
-<script src="laminas.js?v=3.17.0"></script>
+<script src="laminas.js?v=3.19.0"></script>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -618,12 +628,12 @@ async function arrancar(){
   setInterval(()=>{if(!document.hidden)cargar(true).catch(()=>{})},4000);
 }
 </script>
-<script src="carruseles.js?v=3.18.0"></script>
-<script src="sueltas.js?v=3.18.0"></script>
-<script src="marca.js?v=3.12.0"></script>
+<script src="carruseles.js?v=3.19.0"></script>
+<script src="sueltas.js?v=3.19.0"></script>
+<script src="marca.js?v=3.19.0"></script>
 <script src="perfiles.js?v=3.17.0"></script>
-<script src="grabado.js?v=3.15.0"></script>
-<script src="crear.js?v=3.18.0"></script>
+<script src="grabado.js?v=3.19.0"></script>
+<script src="crear.js?v=3.19.0"></script>
 <script src="portada.js?v=3.16.0"></script>
 <script src="montajes-sm.js?v=3.15.0"></script>
 <script src="usuarios.js?v=3.15.0"></script>
