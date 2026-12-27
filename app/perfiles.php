@@ -406,6 +406,21 @@ function perfiles_sm_formatos(): void {
       ->execute([$id, $m, $t['pilar'], $t['nombre'], $t['nota'], je(spec_limpia($sp)), $cuando, $cuando]);
   }
 }
+/** SoyMotero: la imagen para Facebook y WhatsApp, las nueve historias con stickers y los horarios, aprobados por Alejandro el 2026-12-27. Solo agrega. Se corre una vez. */
+function perfiles_sm_sueltos(): void {
+  if (ajuste('sm_sueltos') === 1) return;
+  $m = 'soymotero'; $D = RAIZ . "/semillas/$m"; $S = json_decode((string)@file_get_contents("$D/sueltos.json"), true); if (!$S) return;
+  $st = db()->prepare("SELECT id FROM marcas WHERE id = ?"); $st->execute([$m]); $f = $st->fetch();
+  ajuste_set('sm_sueltos', 1); if (!$f) return; // primero la marca: dos visitas a la vez no pueden cargarlos dos veces
+  car_tablas();
+  foreach ($S['tipos'] as $i => $t) {
+    $id = uid('t'); $dir = dir_car($id); $sp = $t['spec'];
+    foreach ($sp['laminas'] as &$l) foreach (['foto', 'foto2'] as $c) if (!empty($l[$c])) { $n = uid('f') . '.webp'; if (@copy("$D/fotos/{$l[$c]}.webp", "$dir/$n")) $l[$c] = $n; else unset($l[$c]); }
+    unset($l); $cuando = date('Y-m-d H:i:s', strtotime(ahora()) - $i); // el primero queda de primero
+    db()->prepare("INSERT INTO plantillas (id, marca_id, pieza, pilar, nombre, nota, estado, spec, refs, creado, actualizado) VALUES (?,?,?,?,?,?, 'aprobada', ?, '[]', ?, ?)")
+      ->execute([$id, $m, $t['pieza'], $t['pilar'], $t['nombre'], $t['nota'], je(spec_limpia($sp)), $cuando, $cuando]);
+  }
+}
 /** Lo que se guarda en videos.montaje: vacío es el narrado de siempre. Sin elección, el primero del pilar. */
 function montaje_de(array $marca, string $pilar, $pedido = null): string {
   $m = in_array($pedido, MONTAJES, true) ? $pedido : (string)(array_values(array_diff(pilar_kit($marca['kit'], $pilar)['formatos']['reel']['montajes'] ?? [], CON_CLIPS))[0] ?? '');

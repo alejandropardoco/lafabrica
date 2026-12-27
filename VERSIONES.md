@@ -1,5 +1,14 @@
 # Versiones
 
+## v3.17.0 — 2026-12-27
+- SoyMotero, tres formatos nuevos aprobados por Alejandro:
+  - **Imagen para Facebook y WhatsApp**: se pega el link de la nota y sale la imagen con título medio clickbait, el copy de Facebook con el link y el mensaje de WhatsApp. Botón «Mandar a WhatsApp»: en el celular abre el menú de compartir; en el computador abre WhatsApp con el texto y deja la imagen copiada para pegarla.
+  - **Nueve historias con stickers de Instagram**. La imagen final sale con el espacio libre para el sticker, y la fábrica da los textos para copiarlos.
+  - **Carrusel de horarios MotoGP, Moto2 y Moto3** en el pilar Competición: el horario sale del calendario oficial y se pasa solo a hora Colombia.
+- Los diseños están en `laminas.js` (tipos `m_post`, `m_invita`, `m_horario` y `h_…`); las pantallas propias, en `sueltas.js`. `plantillas.pieza` y `piezas.pieza` valen carrusel, post o historia. Los demás formatos no cambian.
+- La letra de SoyMotero es de pago y no va en el repositorio: la sube el obrero (`obrero_car_letra`) y solo la recibe quien entró al panel (`car_letra`).
+- Necesita el obrero v3.13; uno anterior no recibe estas piezas.
+
 ## v3.16.0 — 2026-12-27
 - Cultura Octano: los seis reels que arma la fábrica (Narrado, Una frase, Frases que se suman, Titular fijo, Versus y Explicado) salen con su portada, además del video y el copy. Diseño aprobado por Alejandro.
 - El título, la etiqueta y la imagen de la portada se pueden cambiar antes de aprobar (`portada.js`). En las frases, si se deja vacío, lleva la misma frase del reel.

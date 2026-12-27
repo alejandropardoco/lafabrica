@@ -6,7 +6,9 @@ const TIPOS_MAX = 10; // tipos por pilar (y otros 10 generales de la marca)
 const CAR_EDITABLE = ['revision', 'listo', 'publicado', 'error'];
 const PARTES_MAX = ['portada' => 1, 'interna' => 8, 'cierre' => 1]; // capturas por parte de un tipo
 const ELEM_CLASES = ['logos' => ['campo' => 'fondo', 'ops' => ['oscuro', 'claro', 'cualquiera'], 'max' => 12], 'graficos' => ['campo' => 'uso', 'ops' => ['fondo', 'marco', 'adorno'], 'max' => 40]];
-const CAR_CAMPOS = ['parte', 'tipo', 'nombre', 'guia', 'ante', 'numero', 'titulo', 'cuerpo', 'a', 'b', 'nombre_a', 'nombre_b', 'foto', 'foto2', 'foto3', 'buscar', 'buscar2', 'buscar3', 'credito', 'credito2', 'credito3'];
+const CAR_CAMPOS = ['parte', 'tipo', 'nombre', 'guia', 'ante', 'numero', 'titulo', 'cuerpo', 'a', 'b', 'nombre_a', 'nombre_b', 'foto', 'foto2', 'foto3', 'buscar', 'buscar2', 'buscar3', 'credito', 'credito2', 'credito3', 'lado'];
+const PIEZAS = ['carrusel', 'post', 'historia']; // post: una imagen para Facebook y WhatsApp
+const STICKER_TXT = ['texto' => 90, 'emoji' => 8, 'fecha' => 40, 'nota' => 160];
 
 function car_tablas(): void {
   $m = is_sqlite() ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
@@ -16,6 +18,11 @@ function car_tablas(): void {
     try { db()->query("SELECT link FROM piezas LIMIT 1"); }
     catch (Throwable $e) { db()->exec("ALTER TABLE piezas ADD COLUMN link TEXT"); }
     ajuste_set('car_link', true);
+  }
+  if (!ajuste('car_mensaje')) { // v3.17: el mensaje de WhatsApp de una imagen
+    try { db()->query("SELECT mensaje FROM piezas LIMIT 1"); }
+    catch (Throwable $e) { db()->exec("ALTER TABLE piezas ADD COLUMN mensaje TEXT"); }
+    ajuste_set('car_mensaje', true);
   }
   if (!ajuste('car_semillas')) {
     $hay = db()->query("SELECT COUNT(*) c FROM marcas WHERE id = 'cultura-octano'")->fetch();
@@ -90,7 +97,13 @@ function laminas_limpias($ls): array {
     $n = [];
     foreach (CAR_CAMPOS as $k) if (isset($l[$k]) && is_scalar($l[$k]) && (string)$l[$k] !== '') $n[$k] = mb_substr((string)$l[$k], 0, 900);
     foreach (['foto', 'foto2', 'foto3'] as $k) if (isset($n[$k])) $n[$k] = basename($n[$k]);
-    if (!empty($l['filas']) && is_array($l['filas'])) $n['filas'] = array_map(fn($f) => [mb_substr((string)($f[0] ?? ''), 0, 80), mb_substr((string)($f[1] ?? ''), 0, 200)], array_slice(array_values(array_filter($l['filas'], 'is_array')), 0, 6));
+    if (!empty($l['filas']) && is_array($l['filas'])) $n['filas'] = array_map(fn($f) => [mb_substr((string)($f[0] ?? ''), 0, 80), mb_substr((string)($f[1] ?? ''), 0, 200)], array_slice(array_values(array_filter($l['filas'], 'is_array')), 0, 8));
+    if (!empty($l['sticker']) && is_array($l['sticker'])) {
+      $s = []; foreach (STICKER_TXT as $k => $max) if (isset($l['sticker'][$k]) && is_scalar($l['sticker'][$k]) && (string)$l['sticker'][$k] !== '') $s[$k] = mb_substr((string)$l['sticker'][$k], 0, $max);
+      if (!empty($l['sticker']['opciones']) && is_array($l['sticker']['opciones'])) $s['opciones'] = array_map(fn($o) => mb_substr(is_scalar($o) ? (string)$o : '', 0, 60), array_slice(array_values($l['sticker']['opciones']), 0, 4));
+      if (!empty($l['sticker']['correcta'])) $s['correcta'] = max(1, min(4, (int)$l['sticker']['correcta']));
+      if ($s) $n['sticker'] = $s;
+    }
     foreach (['enc', 'enc2', 'enc3'] as $k) if (!empty($l[$k]) && is_array($l[$k])) $n[$k] = array_map('floatval', array_intersect_key($l[$k], ['x' => 1, 'y' => 1, 'z' => 1]));
     if (!empty($l['estilo']) && is_array($l['estilo'])) $n['estilo'] = $l['estilo'];
     if (!empty($l['elementos']) && is_array($l['elementos'])) foreach (array_slice(array_values(array_filter($l['elementos'], 'is_array')), 0, 12) as $e) {
@@ -223,12 +236,12 @@ function car_siguiente(array $modelos): ?array {
     return ['tipo' => 'plantilla', 'plantilla' => $p, 'marca' => marca_para(marca($p['marca_id']), $p['pilar'], 'carrusel'), 'modelos' => $modelos];
   }
   foreach ([['cola_textos', 'escribiendo', 'carrusel'], ['cola_ajuste', 'ajustando', 'carrusel_ajuste'], ['cola_final', 'exportando', 'carrusel_final']] as [$de, $a, $tipo]) {
-    $c = db()->query("SELECT id FROM piezas WHERE estado = '$de' ORDER BY actualizado LIMIT 1")->fetch();
+    $c = db()->query("SELECT id FROM piezas WHERE estado = '$de'" . (empty($_GET['sueltas']) ? " AND pieza = 'carrusel' AND laminas NOT LIKE '%m_horario%'" : '') . ' ORDER BY actualizado LIMIT 1')->fetch(); // un obrero anterior a la v3.13 no sabe hacer imágenes, historias ni horarios
     if (!$c || !$tomar('piezas', $c['id'], $de, $a)) continue;
     $c = pieza($c['id']); ajuste_set('obrero_trabajo', ['tipo' => $tipo, 'id' => $c['id']]);
     $pl = db()->prepare("SELECT nombre, spec FROM plantillas WHERE id = ?"); $pl->execute([$c['plantilla_id']]); $pl = $pl->fetch() ?: [];
-    $sp = json_decode($pl['spec'] ?? '{}', true) ?: []; $mm = marca($c['marca_id']); $pk = pilar_kit($mm['kit'], $c['pilar']);
-    return ['tipo' => $tipo, 'pieza' => $c, 'enfoque' => ['nombre' => $pl['nombre'] ?? '', 'texto' => trim(($sp['enfoque'] ?? '') . ($pk ? "\n\n" . pilar_texto($pk, 'carrusel') : '')), 'partes' => !empty($sp['partes']), 'internas' => (int)($sp['internas'] ?? 0)], 'marca' => marca_para($mm, $c['pilar'], 'carrusel'), 'modelos' => $modelos];
+    $sp = json_decode($pl['spec'] ?? '{}', true) ?: []; $mm = marca($c['marca_id']); $pk = pilar_kit($mm['kit'], $c['pilar']); $fm = $c['pieza'] ?: 'carrusel';
+    return ['tipo' => $tipo, 'pieza' => $c, 'enfoque' => ['nombre' => $pl['nombre'] ?? '', 'texto' => trim(($sp['enfoque'] ?? '') . ($pk ? "\n\n" . pilar_texto($pk, $fm) : '')), 'partes' => !empty($sp['partes']), 'internas' => (int)($sp['internas'] ?? 0)], 'marca' => marca_para($mm, $c['pilar'], $fm), 'modelos' => $modelos];
   }
   return null;
 }
@@ -255,6 +268,13 @@ function car_api(string $a): void {
     case 'car_elem': case 'obrero_car_elem': {
       $m = marca((string)($_GET['m'] ?? '')); $n = (string)($_GET['n'] ?? '');
       if (!preg_match('/^e[0-9a-f]+\.(png|jpg|webp)$/', $n)) falla('Archivo no válido'); servir(dir_marca($m['id']) . "/$n");
+    }
+    /* La letra de SoyMotero es de pago: no va en el repositorio. La sube el obrero y solo la ve quien entra al panel. */
+    case 'car_letra': { $f = ARCHIVOS . '/letras/gotham-bold.otf'; if (!is_file($f)) falla('Todavía no está la letra', 404); header('Content-Type: font/otf'); header('Cache-Control: private, max-age=604800'); readfile($f); exit; }
+    case 'obrero_car_letra': {
+      $d = ARCHIVOS . '/letras'; $f = "$d/gotham-bold.otf"; $t = $_FILES['letra']['tmp_name'] ?? '';
+      if ($t && $_FILES['letra']['error'] === UPLOAD_ERR_OK) { if (file_get_contents($t, false, null, 0, 4) !== 'OTTO' || filesize($t) > 2 * 1024 * 1024) falla('Esa letra no es válida'); if (!is_dir($d)) mkdir($d, 0775, true); move_uploaded_file($t, $f); }
+      out(['ok' => true, 'hay' => is_file($f)]);
     }
     // ---------------- plantillas ----------------
     case 'plant_crear': {
@@ -292,13 +312,13 @@ function car_api(string $a): void {
     }
     case 'plant_reintentar': { $editableP($id); car_actualizar('plantillas', $id, ['estado' => 'pendiente', 'error' => null]); out(['ok' => true]); }
     case 'plant_duplicar': {
-      $p = $editableP($id); if (empty($p['spec']['laminas'])) falla('Todavía no hay nada para duplicar'); tipos_cupo($p['marca_id'], (string)$p['pilar']); $n = uid('t');
+      $p = $editableP($id); if (empty($p['spec']['laminas'])) falla('Todavía no hay nada para duplicar'); tipos_cupo($p['marca_id'], (string)$p['pilar'], $p['pieza']); $n = uid('t');
       foreach (glob(dir_car($id) . '/*') as $f) if (is_file($f)) copy($f, dir_car($n) . '/' . basename($f));
-      db()->prepare("INSERT INTO plantillas (id, marca_id, pilar, nombre, nota, estado, spec, refs, creado, actualizado) VALUES (?,?,?,?,?, 'borrador', ?, ?, ?, ?)")
-        ->execute([$n, $p['marca_id'], $p['pilar'], mb_substr($p['nombre'], 0, 110) . ' (copia)', $p['nota'], je(spec_limpia($p['spec'])), je($p['refs'] ?: []), ahora(), ahora()]);
+      db()->prepare("INSERT INTO plantillas (id, marca_id, pieza, pilar, nombre, nota, estado, spec, refs, creado, actualizado) VALUES (?,?,?,?,?,?, 'borrador', ?, ?, ?, ?)")
+        ->execute([$n, $p['marca_id'], $p['pieza'], $p['pilar'], mb_substr($p['nombre'], 0, 110) . ' (copia)', $p['nota'], je(spec_limpia($p['spec'])), je($p['refs'] ?: []), ahora(), ahora()]);
       out(['ok' => true, 'id' => $n]);
     }
-    case 'plant_pilar': { $p = plantilla($id); $pil = pilar_valido(marca($p['marca_id']), $b['pilar'] ?? ''); if ($pil !== (string)$p['pilar']) { tipos_cupo($p['marca_id'], $pil); db()->prepare("UPDATE plantillas SET pilar = ? WHERE id = ?")->execute([$pil, $id]); } out(['ok' => true]); }
+    case 'plant_pilar': { $p = plantilla($id); $pil = pilar_valido(marca($p['marca_id']), $b['pilar'] ?? ''); if ($pil !== (string)$p['pilar']) { tipos_cupo($p['marca_id'], $pil, $p['pieza']); db()->prepare("UPDATE plantillas SET pilar = ? WHERE id = ?")->execute([$pil, $id]); } out(['ok' => true]); }
     case 'plant_borrar': { $editableP($id); db()->prepare("DELETE FROM plantillas WHERE id = ?")->execute([$id]); borrar_dir(dir_car($id)); out(['ok' => true]); }
 
     // ---------------- carruseles ----------------
@@ -309,17 +329,20 @@ function car_api(string $a): void {
       if ($link !== '') {
         if (!preg_match('~^https?://~i', $link)) $link = "https://$link";
         if (strlen($link) > 2000 || !filter_var(preg_replace('/[^\x21-\x7e]/', '_', $link), FILTER_VALIDATE_URL) || !str_contains((string)parse_url($link, PHP_URL_HOST), '.')) falla('Ese link no está completo. Cópialo desde la barra del navegador.');
-      } elseif (!$tema) falla('Escribe el tema del carrusel');
+      }
+      $usa = array_column($p['spec']['laminas'], 'tipo');
+      if ($link === '' && in_array('h_nota', $usa, true)) falla('Esta historia lleva a una nota: pega el link');
+      if ($link === '' && !$tema && !in_array('m_horario', $usa, true)) falla('Escribe el tema');
       $id = uid('c'); $fotos = car_imagenes('fotos', dir_car($id));
-      $lam = array_map(fn($l) => array_diff_key($l, ['foto' => 1, 'foto2' => 1, 'foto3' => 1, 'credito' => 1, 'credito2' => 1, 'credito3' => 1] + (str_starts_with((string)($l['tipo'] ?? ''), 'm_') ? ['enc' => 1, 'enc2' => 1, 'enc3' => 1] : [])), laminas_limpias($p['spec']['laminas']));
-      db()->prepare("INSERT INTO piezas (id, marca_id, pilar, plantilla_id, tema, link, notas, serie, formato, estilo, laminas, fotos, estado, paso, creado, actualizado) VALUES (?,?,?,?,?,?,?,?,?,?,?,?, 'cola_textos', 'En cola', ?, ?)")
-        ->execute([$id, $p['marca_id'], pilar_valido(marca($p['marca_id']), $b['pilar'] ?? '') ?: (pilar_kit(marca($p['marca_id'])['kit'], $p['pilar'])['id'] ?? ''), $p['id'], $tema, $link ?: null, mb_substr(trim((string)($b['notas'] ?? '')), 0, 12000), $p['spec']['serie'] ?? '', $p['spec']['formato'], je($p['spec']['estilo'] ?: (object)[]), je($lam), je($fotos), ahora(), ahora()]);
+      $lam = array_map(fn($l) => array_diff_key($l, ['foto' => 1, 'foto2' => 1, 'foto3' => 1, 'credito' => 1, 'credito2' => 1, 'credito3' => 1] + (preg_match('/^[mh]_/', (string)($l['tipo'] ?? '')) ? ['enc' => 1, 'enc2' => 1, 'enc3' => 1] : [])), laminas_limpias($p['spec']['laminas']));
+      db()->prepare("INSERT INTO piezas (id, marca_id, pieza, pilar, plantilla_id, tema, link, notas, serie, formato, estilo, laminas, fotos, estado, paso, creado, actualizado) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?, 'cola_textos', 'En cola', ?, ?)")
+        ->execute([$id, $p['marca_id'], $p['pieza'], pilar_valido(marca($p['marca_id']), $b['pilar'] ?? '') ?: (pilar_kit(marca($p['marca_id'])['kit'], $p['pilar'])['id'] ?? ''), $p['id'], $tema, $link ?: null, mb_substr(trim((string)($b['notas'] ?? '')), 0, 12000), $p['spec']['serie'] ?? '', $p['spec']['formato'], je($p['spec']['estilo'] ?: (object)[]), je($lam), je($fotos), ahora(), ahora()]);
       out(['ok' => true, 'id' => $id]);
     }
     case 'car_get': out(['carrusel' => pieza($id)]);
     case 'car_guardar': {
       $c = $editable($id); $l = laminas_limpias($b['laminas'] ?? null); if (!$l) falla('El carrusel necesita al menos una lámina');
-      car_actualizar('piezas', $id, ['laminas' => $l, 'serie' => mb_substr((string)($b['serie'] ?? ''), 0, 60), 'copy_texto' => mb_substr((string)($b['copy_texto'] ?? ''), 0, 5000), 'estado' => 'revision', 'paso' => 'Esperando tu revisión', 'error' => null]);
+      car_actualizar('piezas', $id, ['laminas' => $l, 'serie' => mb_substr((string)($b['serie'] ?? ''), 0, 60), 'copy_texto' => mb_substr((string)($b['copy_texto'] ?? ''), 0, 5000), 'mensaje' => mb_substr((string)($b['mensaje'] ?? $c['mensaje']), 0, 3000), 'estado' => 'revision', 'paso' => 'Esperando tu revisión', 'error' => null]);
       out(['ok' => true]);
     }
     case 'car_foto': {
@@ -374,7 +397,7 @@ function car_api(string $a): void {
     case 'obrero_car_foto': { $f = car_imagenes('foto', dir_car($id), 1); if (!$f) falla('Imagen inválida'); out(['ok' => true, 'archivo' => $f[0]['archivo']]); }
     case 'obrero_car_textos': {
       $c = pieza($id); $l = laminas_limpias($b['laminas'] ?? null); if (!$l) falla('Llegó sin láminas');
-      car_actualizar('piezas', $id, ['laminas' => $l, 'copy_texto' => (string)($b['copy_texto'] ?? $c['copy_texto']), 'fuentes' => $b['fuentes'] ?? $c['fuentes'], 'feedback' => null, 'error' => null,
+      car_actualizar('piezas', $id, ['laminas' => $l, 'copy_texto' => (string)($b['copy_texto'] ?? $c['copy_texto']), 'mensaje' => mb_substr((string)($b['mensaje'] ?? $c['mensaje']), 0, 3000), 'fuentes' => $b['fuentes'] ?? $c['fuentes'], 'feedback' => null, 'error' => null,
         'uso' => sumar_uso($c['uso'], $b['uso'] ?? null, 'textos'), 'estado' => 'revision', 'paso' => 'Esperando tu revisión']);
       $mas = [];
       if ($c['tema'] === '' && !empty($b['tema'])) $mas['tema'] = mb_substr(trim((string)$b['tema']), 0, 200);

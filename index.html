@@ -178,7 +178,7 @@ textarea.i{min-height:84px;resize:vertical;line-height:1.45}
 </head>
 <body>
 <div id="raiz"></div>
-<script src="laminas.js?v=3.13.0"></script>
+<script src="laminas.js?v=3.17.0"></script>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -266,7 +266,7 @@ function pintar(auto){
   const formulario=["crear","marcas","ajustes"].includes(vista),menu=PADRE[vista]||vista;
   document.querySelectorAll(".vista").forEach(s=>s.classList.toggle("on",s.id==="v-"+vista));
   document.querySelectorAll("#nav button").forEach(b=>{b.classList.toggle("activo",b.dataset.v===menu);b.hidden=!entra(b.dataset.v)});
-  $("#tit").textContent=TIT[vista];
+  $("#tit").textContent=/^(carruseles|plantillas)$/.test(vista)&&E&&E.pieza!=="carrusel"?(vista==="carruseles"?"":"Diseño de ")+(vista==="carruseles"?piezaT(E):piezaT(E).toLowerCase()):TIT[vista];
   $("#ver").textContent="Versión "+D.version;
   const o=D.obrero, t=o.trabajo;
   $("#obrero").className="obrero ml"+(o.conectado?" on":"");
@@ -289,7 +289,7 @@ function pintar(auto){
 /* Lo que espera a Alejandro: guiones y carruseles por revisar, tipos por aprobar, piezas listas y errores. */
 function porAtender(f){
   const v=D.videos.filter(x=>f(x)&&["revision","listo","error"].includes(x.estado)).map(x=>({...x,t:titulo(x),q:"Reel",a:`abrir('${x.id}')`,e:`<span class="estado e-${x.estado}">${ESTADOS[x.estado]}</span>`}));
-  const c=D.carruseles.filter(x=>f(x)&&["revision","listo","error"].includes(x.estado)).map(x=>({...x,t:nomCar(x),q:"Carrusel",a:`abrirCar('${x.id}')`,e:cEstado(x.estado)}));
+  const c=D.carruseles.filter(x=>f(x)&&["revision","listo","error"].includes(x.estado)).map(x=>({...x,t:nomCar(x),q:piezaT(x),a:`abrirCar('${x.id}')`,e:cEstado(x.estado)}));
   const p=D.plantillas.filter(x=>puede(4)&&f(x)&&["borrador","error"].includes(x.estado)).map(x=>({...x,estado:x.estado==="borrador"?"revision":x.estado,t:x.nombre,q:"Tipo de carrusel",a:`abrirPlant('${x.id}')`,e:cEstado(x.estado)}));
   const o={error:0,revision:1,listo:2};return[...v,...c,...p].sort((a,b)=>o[a.estado]-o[b.estado]||String(b.actualizado||b.creado).localeCompare(String(a.actualizado||a.creado)));
 }
@@ -618,11 +618,12 @@ async function arrancar(){
   setInterval(()=>{if(!document.hidden)cargar(true).catch(()=>{})},4000);
 }
 </script>
-<script src="carruseles.js?v=3.13.0"></script>
+<script src="carruseles.js?v=3.17.0"></script>
+<script src="sueltas.js?v=3.17.0"></script>
 <script src="marca.js?v=3.12.0"></script>
-<script src="perfiles.js?v=3.15.0"></script>
+<script src="perfiles.js?v=3.17.0"></script>
 <script src="grabado.js?v=3.15.0"></script>
-<script src="crear.js?v=3.15.0"></script>
+<script src="crear.js?v=3.17.0"></script>
 <script src="portada.js?v=3.16.0"></script>
 <script src="montajes-sm.js?v=3.15.0"></script>
 <script src="usuarios.js?v=3.15.0"></script>

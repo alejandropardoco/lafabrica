@@ -1,0 +1,818 @@
+{
+ "tipos": [
+  {
+   "pieza": "post",
+   "pilar": "",
+   "nombre": "Imagen con frase",
+   "nota": "Una imagen para Facebook y el mensaje para WhatsApp. Ej.: https://soymotero.net/co/…",
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFDF00",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Título medio clickbait: despierta la curiosidad con algo cierto de la nota y deja la respuesta para el artículo. Nunca engaña ni exagera.",
+    "laminas": [
+     {
+      "tipo": "m_post",
+      "nombre": "Imagen",
+      "guia": "La franja y la frase se leen seguidas. titulo: la franja amarilla, máximo 24 letras contando espacios. cuerpo: sigue la frase en blanco, máximo 60 letras.",
+      "titulo": "Yamaha NMAX:",
+      "cuerpo": "le cambiaron el corazón y ya no pide gasolina.",
+      "foto": "nmax1"
+     }
+    ]
+   }
+  },
+  {
+   "pieza": "historia",
+   "pilar": "",
+   "nombre": "¿Cuál te llevas?",
+   "nota": "Dos motos y una encuesta. Ej.: Himalayan 450 contra V-Strom 250",
+   "spec": {
+    "formato": "9:16",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFDF00",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Dos motos que de verdad compitan. No tomes partido: la gente escoge.",
+    "laminas": [
+     {
+      "tipo": "h_duelo",
+      "nombre": "Historia",
+      "guia": "titulo: la franja amarilla, máximo 24 letras contando espacios. cuerpo: sigue la frase en blanco, máximo 60 letras. Pone a escoger entre las dos. a y b: marca o modelo corto de cada moto, máximo 16 letras. Sticker encuesta: texto «¿Cuál te llevas?» y las dos motos como opciones.",
+      "titulo": "Solo cabe una",
+      "cuerpo": "en tu garaje.",
+      "a": "Himalayan 450",
+      "b": "V-Strom 250",
+      "lado": "izq",
+      "foto": "himalayan",
+      "foto2": "vstrom",
+      "sticker": {
+       "texto": "¿Cuál te llevas?",
+       "opciones": [
+        "Himalayan",
+        "V-Strom"
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pieza": "historia",
+   "pilar": "",
+   "nombre": "Adivina la moto",
+   "nota": "Un detalle de cerca y, después, la moto completa. Ej.: Royal Enfield Himalayan 450",
+   "spec": {
+    "formato": "9:16",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFDF00",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "La primera historia muestra solo un detalle y no dice qué moto es. La segunda revela la respuesta.",
+    "laminas": [
+     {
+      "tipo": "h_adivina",
+      "nombre": "Pregunta",
+      "guia": "titulo: la franja amarilla, máximo 24 letras contando espacios. cuerpo: sigue la frase en blanco, máximo 60 letras. No menciona la marca ni el modelo. Sticker cuestionario: tres motos creíbles, solo una correcta («correcta» es su puesto: 1, 2 o 3).",
+      "titulo": "¿La conoces",
+      "cuerpo": "por la mirada?",
+      "foto": "himalayan-detalle",
+      "sticker": {
+       "texto": "¿Qué moto es?",
+       "opciones": [
+        "Honda NX500",
+        "Himalayan 450",
+        "KTM 390 Adventure"
+       ],
+       "correcta": 2
+      }
+     },
+     {
+      "tipo": "h_respuesta",
+      "nombre": "Respuesta",
+      "guia": "titulo: «Era la » y el modelo, máximo 24 letras. cuerpo: una frase corta con humor. Usa la misma foto de la pregunta.",
+      "titulo": "Era la Himalayan 450:",
+      "cuerpo": "¿la pillaste con solo el faro?",
+      "foto": "himalayan"
+     }
+    ]
+   }
+  },
+  {
+   "pieza": "historia",
+   "pilar": "",
+   "nombre": "Mito o verdad",
+   "nota": "Una creencia de moteros y su respuesta. Ej.: en bajada larga basta con el freno de atrás",
+   "spec": {
+    "formato": "9:16",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFDF00",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "La creencia se dice como la dice la gente. La respuesta se confirma con el fabricante, la norma o un experto.",
+    "laminas": [
+     {
+      "tipo": "h_mito",
+      "nombre": "Pregunta",
+      "guia": "titulo: «Mito o verdad:». cuerpo: la creencia, máximo 60 letras. Sticker cuestionario: texto «¿Tú qué dices?», opciones Mito y Verdad, y «correcta» (1 o 2).",
+      "titulo": "Mito o verdad:",
+      "cuerpo": "en bajada larga basta con el freno de atrás.",
+      "foto": "viaje1",
+      "sticker": {
+       "texto": "¿Tú qué dices?",
+       "opciones": [
+        "Mito",
+        "Verdad"
+       ],
+       "correcta": 1
+      }
+     },
+     {
+      "tipo": "h_respuesta",
+      "nombre": "Respuesta",
+      "guia": "titulo: «Mito:» o «Verdad:». cuerpo: la razón, máximo 50 letras. a: qué hacer, máximo 100 letras.",
+      "titulo": "Mito:",
+      "cuerpo": "el freno se recalienta y pierde fuerza.",
+      "a": "Baja un cambio, deja que el motor retenga y reparte entre los dos frenos.",
+      "foto": "viaje3"
+     }
+    ]
+   }
+  },
+  {
+   "pieza": "historia",
+   "pilar": "",
+   "nombre": "El experto responde",
+   "nota": "Caja de preguntas para el taller. Ej.: ¿qué ruido raro hace tu moto?",
+   "spec": {
+    "formato": "9:16",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFDF00",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Invita a contar un problema concreto de la moto. Las respuestas sirven para el pilar El experto.",
+    "laminas": [
+     {
+      "tipo": "h_experto",
+      "nombre": "Historia",
+      "guia": "titulo: «Pregúntale al experto:». cuerpo: una pregunta concreta, máximo 50 letras. Sticker preguntas: qué debe escribir la gente, máximo 45 letras.",
+      "titulo": "Pregúntale al experto:",
+      "cuerpo": "¿qué ruido raro hace tu moto?",
+      "foto": "tt200",
+      "sticker": {
+       "texto": "Cuéntanos el ruido y qué moto es"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pieza": "historia",
+   "pilar": "",
+   "nombre": "Termómetro",
+   "nota": "Una pregunta y la barra para deslizar. Ej.: ¿cambiarías la gasolina por un enchufe?",
+   "spec": {
+    "formato": "9:16",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFDF00",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Mide cuánto les gusta algo. La pregunta es neutral.",
+    "laminas": [
+     {
+      "tipo": "h_termo",
+      "nombre": "Historia",
+      "guia": "titulo: la franja amarilla, máximo 24 letras contando espacios. cuerpo: sigue la frase en blanco, máximo 60 letras. Sticker barra: pregunta corta que se conteste con «mucho» o «poco», y un emoji que vaya con el tema.",
+      "titulo": "Seamos sinceros:",
+      "cuerpo": "¿cambiarías la gasolina por un enchufe?",
+      "foto": "nmax3",
+      "sticker": {
+       "texto": "¿Qué tanto te antoja?",
+       "emoji": "⚡"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pieza": "historia",
+   "pilar": "",
+   "nombre": "La nota",
+   "nota": "Lleva a la gente a una nota con el sticker de enlace. Necesita el link. Ej.: céntrate en el diseño",
+   "spec": {
+    "formato": "9:16",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFDF00",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Mismo título medio clickbait de la imagen de Facebook: curiosidad con algo cierto y la respuesta queda en el artículo.",
+    "laminas": [
+     {
+      "tipo": "h_nota",
+      "nombre": "Historia",
+      "guia": "titulo: máximo 22 letras. cuerpo: sigue la frase, máximo 32 letras. Sticker enlace: máximo 18 letras, empieza con un verbo («Mira el diseño»). Dos fotos distintas de la misma moto; si solo hay una buena, repítela.",
+      "titulo": "Yamaha NMAX:",
+      "cuerpo": "ya no pide gasolina.",
+      "foto": "nmax1",
+      "foto2": "nmax2",
+      "sticker": {
+       "texto": "Mira cuánto rinde"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pieza": "historia",
+   "pilar": "",
+   "nombre": "Cuenta regresiva",
+   "nota": "Para una carrera, un lanzamiento o un evento con fecha. Ej.: debut de David Alonso en MotoGP",
+   "spec": {
+    "formato": "9:16",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFDF00",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Solo con fecha confirmada. Si la hora no está confirmada, se dice en la nota del sticker.",
+    "laminas": [
+     {
+      "tipo": "h_cuenta",
+      "nombre": "Historia",
+      "guia": "titulo: la franja amarilla, máximo 24 letras contando espacios. cuerpo: sigue la frase en blanco, máximo 60 letras. Sticker cuenta: nombre del evento, máximo 26 letras, y «fecha» con el formato 2027-03-07T03:00:00-05:00 (hora de Colombia).",
+      "titulo": "David Alonso en MotoGP:",
+      "cuerpo": "ya falta menos para su primera carrera.",
+      "foto": "dav6",
+      "sticker": {
+       "texto": "Debut de David Alonso",
+       "fecha": "2027-03-07T03:00:00-05:00"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pieza": "historia",
+   "pilar": "",
+   "nombre": "Muestra tu moto",
+   "nota": "La gente sube su foto con el sticker Tu turno. Ej.: tu moto y el lugar más lejos al que te ha llevado",
+   "spec": {
+    "formato": "9:16",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFDF00",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Pide una foto que cualquiera tenga en el celular.",
+    "laminas": [
+     {
+      "tipo": "h_muestra",
+      "nombre": "Historia",
+      "guia": "titulo: «Muestra tu moto:» o algo igual de corto. cuerpo: qué foto subir, máximo 50 letras. Sticker turno: lo mismo en primera persona, máximo 45 letras.",
+      "titulo": "Muestra tu moto:",
+      "cuerpo": "y el lugar más lejos al que te ha llevado.",
+      "foto": "hima",
+      "sticker": {
+       "texto": "Mi moto y lo más lejos que hemos ido"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pieza": "historia",
+   "pilar": "",
+   "nombre": "Completa la frase",
+   "nota": "Una frase a medias que da risa y la caja de preguntas. Ej.: mi mamá cuando le dije que iba a comprar moto",
+   "spec": {
+    "formato": "9:16",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFDF00",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Situaciones que todo motero ha vivido. Humor sin burlarse de nadie.",
+    "laminas": [
+     {
+      "tipo": "h_frase",
+      "nombre": "Historia",
+      "guia": "titulo: «Completa la frase:». cuerpo: la frase a medias entre comillas «» y con puntos suspensivos, máximo 60 letras. Sticker preguntas: máximo 30 letras.",
+      "titulo": "Completa la frase:",
+      "cuerpo": "«Mi mamá, cuando le dije que iba a comprar moto…»",
+      "foto": "marc",
+      "sticker": {
+       "texto": "¿Qué te dijo?"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pieza": "carrusel",
+   "pilar": "competicion",
+   "nombre": "Horarios MotoGP, Moto2 y Moto3",
+   "nota": "Horarios oficiales en hora Colombia",
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFDF00",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Escribe solo el gran premio (por ejemplo, Tailandia); si lo dejas vacío toma el próximo. Los horarios salen de la página oficial de MotoGP y se pasan a hora Colombia solos. Tono de parche: a veces toca trasnochar y a veces madrugar. David Alonso es el protagonista.",
+    "laminas": [
+     {
+      "tipo": "m_post",
+      "nombre": "Portada",
+      "guia": "titulo: «GP de » y el país. cuerpo: que están todos los horarios en hora Colombia.",
+      "titulo": "GP de Tailandia:",
+      "cuerpo": "todos los horarios en hora Colombia.",
+      "foto": "dav7",
+      "enc": {
+       "x": 8,
+       "y": 50,
+       "z": 1
+      }
+     },
+     {
+      "tipo": "m_horario",
+      "nombre": "Prácticas",
+      "guia": "Se llena sola con el horario oficial.",
+      "titulo": "Prácticas:",
+      "cuerpo": "del jueves en la noche al viernes.",
+      "foto": "dav5",
+      "enc": {
+       "x": 50,
+       "y": 0,
+       "z": 1
+      },
+      "filas": [
+       [
+        "Moto3 | Libres 1",
+        "0:00 p. m."
+       ],
+       [
+        "Moto2 | Libres 1",
+        "0:00 p. m."
+       ],
+       [
+        "MotoGP | Libres 1",
+        "0:00 p. m."
+       ],
+       [
+        "Moto3 | Libres 2",
+        "0:00 a. m."
+       ],
+       [
+        "Moto2 | Libres 2",
+        "0:00 a. m."
+       ],
+       [
+        "MotoGP | Libres 2",
+        "0:00 a. m.*"
+       ]
+      ]
+     },
+     {
+      "tipo": "m_horario",
+      "nombre": "Clasificación y sprint",
+      "guia": "Se llena sola con el horario oficial.",
+      "titulo": "Clasificación y sprint:",
+      "cuerpo": "del viernes en la noche al sábado.",
+      "foto": "dav4",
+      "enc": {
+       "x": 50,
+       "y": 0,
+       "z": 1
+      },
+      "filas": [
+       [
+        "MotoGP | Clasificación",
+        "0:00 p. m."
+       ],
+       [
+        "Moto3 | Clasificación",
+        "0:00 a. m."
+       ],
+       [
+        "Moto2 | Clasificación",
+        "0:00 a. m."
+       ],
+       [
+        "MotoGP | Sprint",
+        "0:00 a. m.*"
+       ]
+      ]
+     },
+     {
+      "tipo": "m_horario",
+      "nombre": "Las carreras",
+      "guia": "Se llena sola con el horario oficial.",
+      "titulo": "Las carreras:",
+      "cuerpo": "madrugada del domingo.",
+      "foto": "dav1",
+      "enc": {
+       "x": 58,
+       "y": 50,
+       "z": 1
+      },
+      "filas": [
+       [
+        "Moto3 | Carrera",
+        "0:00 a. m."
+       ],
+       [
+        "Moto2 | Carrera",
+        "0:00 a. m."
+       ],
+       [
+        "MotoGP | Carrera",
+        "0:00 a. m.*"
+       ]
+      ]
+     },
+     {
+      "tipo": "m_invita",
+      "nombre": "Cierre",
+      "guia": "titulo: una pregunta de dos opciones, máximo 26 letras. cuerpo: pide guardar el post y mandárselo a alguien, máximo 75 letras.",
+      "titulo": "¿Trasnochas o madrugas?",
+      "cuerpo": "Guarda los horarios y mándaselos al que siempre se queda dormido.",
+      "foto": "dav2"
+     }
+    ]
+   }
+  }
+ ]
+}

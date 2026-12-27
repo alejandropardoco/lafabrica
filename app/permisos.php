@@ -5,7 +5,7 @@ declare(strict_types=1);
 const NIVELES = ['lector' => 1, 'revisor' => 2, 'editor' => 3, 'admin' => 4];
 /** Nivel mínimo de cada acción. Lo que no esté aquí es solo del administrador. */
 const PERMISOS = [
-  1 => ['yo', 'estado', 'pass', 'video_get', 'archivo', 'car_get', 'car_elem', 'car_archivo'],
+  1 => ['yo', 'estado', 'pass', 'video_get', 'archivo', 'car_get', 'car_elem', 'car_letra', 'car_archivo'],
   2 => ['video_aprobar', 'video_corregir', 'video_publicado', 'car_pedir', 'car_final', 'car_publicado'],
   3 => ['video_crear', 'video_medios', 'video_trozo', 'video_armar', 'video_guion', 'video_rerender', 'video_reintentar', 'video_borrar', 'ideas_pedir', 'idea_usar', 'radar_ahora', 'adaptar',
         'repo_agregar', 'repo_guardar', 'repo_borrar', 'ocultar', 'guion_pedir', 'guion_a_fabrica', 'solicitud_borrar',

@@ -1,9 +1,9 @@
 /* la fábrica. — Crear (marca → pilar → formato) y Piezas (todo lo hecho en una sola lista). */
-let crFmt=localStorage.formato==="reel"?"reel":"carrusel",crModo=null,pzTab="todo",pzPilar="",pzFirma="";
+let crFmt=["reel","post","historia"].includes(localStorage.formato)?localStorage.formato:"carrusel",crModo=null,pzTab="todo",pzPilar="",pzFirma="";
 const conGrabado=()=>(marcaDe(repoMarca()).kit.pilares||[]).some(p=>(p.formatos?.reel?.montajes||[]).some(conClips));
 /* Si el primer montaje del pilar se arma con clips, abre ahí. */
 const modoDe=()=>{if(crModo)return crModo;const r=pilarDe(repoMarca(),pilarSel).formatos?.reel;return r?.modo==="grabar"?"grabar":conClips((r?.montajes||[])[0])?"propio":"fabrica"};
-const crForma=()=>crFmt==="carrusel"?"carrusel":modoDe()==="propio"&&!conGrabado()?"fabrica":modoDe();
+const crForma=()=>esSuelta(crFmt)?sueltosDe(repoMarca()).includes(crFmt)?crFmt:"carrusel":crFmt==="carrusel"?"carrusel":modoDe()==="propio"&&!conGrabado()?"fabrica":modoDe();
 /* Llega desde Ideas o Guardadas con el tema puesto. */
 function aCrear(o){if(o.formato)crFmt=o.formato;crModo=o.modo||null;if(o.pilar)pilarSel=pilarVigente(repoMarca(),o.pilar);$("#v-crear").innerHTML="";ir("crear");if(o.link){modoLink(true);$("#cLink").value=o.link}const t=$("#crTema");if(t){t.value=o.tema||"";t.focus()}}
 const aGuion=t=>aCrear({formato:"reel",modo:"grabar",tema:t});
@@ -16,10 +16,10 @@ function vCrear(){
   crPasos();crForm();
 }
 function crPasos(){
-  const id=repoMarca(),m=marcaDe(id),p=pilarDe(id,pilarSel);
+  const id=repoMarca(),m=marcaDe(id),p=pilarDe(id,pilarSel),fm=crFmt==="reel"?"reel":crForma();
   $("#crPaso").innerHTML=`<label class="l" style="margin-top:0">1 · Pilar</label><div class="fila" style="gap:6px">${(m.kit.pilares||[]).map(x=>`<button class="chip ${x.id===pilarSel?"activo":""}" aria-pressed="${x.id===pilarSel}" onclick="pilarSel='${esc(x.id)}';crModo=null;crPasos();crForm()">${esc(x.emoji||"•")} ${esc(x.nombre)}</button>`).join("")}</div>
-    <div class="sub" style="margin-top:10px">${esc(p.descripcion||"")}${p.regla?` <b>Regla:</b> ${esc(p.regla)}`:""} <a href="#" onclick="abrirMarca('${id}','${esc(pilarSel)}','${crFmt}');return false">Personalizar</a></div>
-    <label class="l">2 · Formato</label><div class="seg">${[["carrusel","Carrusel"],["reel","Reel"]].map(([k,t])=>`<button type="button" class="${crFmt===k?"on":""}" aria-pressed="${crFmt===k}" onclick="crFmt='${k}';localStorage.formato='${k}';crPasos();crForm()">${t}</button>`).join("")}</div>
+    <div class="sub" style="margin-top:10px">${esc(p.descripcion||"")}${p.regla?` <b>Regla:</b> ${esc(p.regla)}`:""} <a href="#" onclick="abrirMarca('${id}','${esc(pilarSel)}','${fm==="post"?"general":fm}');return false">Personalizar</a></div>
+    <label class="l">2 · Formato</label><div class="seg">${[["carrusel","Carrusel"],["reel","Reel"],["historia","Historia"],["post","Imagen para Facebook y WhatsApp"]].filter(([k])=>!esSuelta(k)||sueltosDe(id).includes(k)).map(([k,t])=>`<button type="button" class="${fm===k?"on":""}" aria-pressed="${fm===k}" onclick="crFmt='${k}';localStorage.formato='${k}';crPasos();crForm()">${t}</button>`).join("")}</div>
     ${crFmt==="reel"?`<div class="seg" style="margin-top:8px">${[["fabrica","Lo arma la fábrica"],...(conGrabado()?[["propio",repoMarca()==="soymotero"?"Con mis clips":"Lo grabé yo"]]:[]),["grabar","Guion para grabar"]].map(([k,t])=>`<button type="button" class="${crForma()===k?"on":""}" aria-pressed="${crForma()===k}" onclick="crModo='${k}';crPasos();crForm()">${t}</button>`).join("")}</div>`:""}`;
 }
 /* Montajes de reel que arma la fábrica: id, nombre, qué es. "narrado" es el de siempre. */
@@ -41,9 +41,9 @@ function crForm(){
     c.dataset.f=f+id;
     const notas=ej=>`<label class="l" for="crNotas">Notas (opcional)</label><textarea class="i" id="crNotas" style="min-height:64px" placeholder="${ej}">${esc(n)}</textarea>`;
     const tema=l=>`<label class="l" for="crTema" id="kTemaL" style="margin-top:0">${l}</label><textarea class="i" id="crTema">${esc(t)}</textarea>`;
-    c.innerHTML=f==="carrusel"?`<div class="seg" role="group" aria-label="De dónde sale la información" style="margin-bottom:14px"><button type="button" id="cSin" onclick="modoLink(false)">Sin link</button><button type="button" id="cCon" onclick="modoLink(true)">Con link</button></div>
+    c.innerHTML=f==="carrusel"||esSuelta(f)?`<div class="seg" role="group" aria-label="De dónde sale la información" style="margin-bottom:14px"><button type="button" id="cSin" onclick="modoLink(false)">Sin link</button><button type="button" id="cCon" onclick="modoLink(true)">Con link</button></div>
       <div id="cLinkCaja" style="margin-bottom:16px"><label class="l" for="cLink" style="margin-top:0">Link</label><input class="i" id="cLink" type="url" inputmode="url" placeholder="Pega una noticia, la página de una moto o un video de YouTube"><div class="sub" style="margin-top:6px">La información y las fotos salen de ahí. Instagram, TikTok y Facebook casi siempre bloquean la lectura.</div></div>
-      ${tema("3 · Tema")}<label class="l">Diseño</label><div class="tira" id="cPl"></div>
+      ${tema("3 · Tema")}<label class="l">${f==="historia"?"Tipo de historia":"Diseño"}</label><div class="tira" id="cPl"></div>
       <div class="grid dos"><div>${notas("Datos, enfoque u opinión que debe llevar")}</div><div><label class="l" for="cFotos">Tus fotos (opcional)</label><input class="i" type="file" id="cFotos" accept="image/jpeg,image/png,image/webp" multiple><div class="sub" style="margin-top:6px" id="cFotosN"></div></div></div>
       <button class="btn rojo" style="margin-top:16px" id="cCrear" onclick="crearCar()">Crear vista previa</button>`
     :f==="propio"?grForm(tema,notas)
@@ -62,28 +62,28 @@ function crForm(){
       <label class="l" for="wCta">Llamado a la acción (opcional)</label><input class="i" id="wCta">
       <button class="btn rojo" style="margin-top:16px" id="wCrear" onclick="guionPedir()">Escribir guion</button>`;
     c.insertAdjacentHTML("beforeend",`<details style="border-top:1px solid var(--linea);margin-top:18px;padding-top:14px"><summary style="cursor:pointer;font-weight:700">¿Sin tema? Pide ideas de este pilar</summary><div class="fila" style="margin-top:10px"><input class="i" id="cPista" aria-label="Pista" style="flex:1;min-width:180px" placeholder="Pista opcional: motos japonesas, Fórmula 1…"><button class="btn sec" onclick="pedirIdeas()">Pedir 5 ideas</button></div></details>`);
-    if(f==="carrusel")modoLink(carLink);
+    if(f==="carrusel")modoLink(carLink);else if(esSuelta(f))modoLink(f==="post");
   }
-  $("#crTema").placeholder=f==="propio"?"Ej.: los carros más chimba del Salón del Automóvil":f==="carrusel"&&carLink?"Ej.: céntrate en el precio y en si vale la pena":"Ej.: "+((p.ganchos||[])[0]||"¿De qué se trata?");
+  $("#crTema").placeholder=f==="propio"?"Ej.: los carros más chimba del Salón del Automóvil":(f==="carrusel"||esSuelta(f))&&carLink?"Ej.: céntrate en el precio y en si vale la pena":"Ej.: "+((p.ganchos||[])[0]||"¿De qué se trata?");
   if($("#wCta"))$("#wCta").placeholder=p.formatos?.reel?.cta||p.cta||"Si lo dejas vacío, lo propone según la intención";
-  if(f==="carrusel")crTipos();else if(f==="fabrica")crMontajes();else if(f==="propio"){grLista();crMontajes()}
+  if(f==="carrusel"||esSuelta(f))crTipos();else if(f==="fabrica")crMontajes();else if(f==="propio"){grLista();crMontajes()}
 }
 function crTipos(){
-  const id=repoMarca(),ok=p=>p.estado==="aprobada",T=[...tiposDe(id,pilarSel).filter(ok),...tiposDe(id,"").filter(ok)],c=$("#cPl");
+  const id=repoMarca(),ok=p=>p.estado==="aprobada",pz=crForma(),T=[...tiposDe(id,pilarSel,pz).filter(ok),...tiposDe(id,"",pz).filter(ok)],c=$("#cPl");
   if(!T.some(p=>p.id===carPlant))carPlant=T[0]?.id||null;
-  if(!tiposDe(id,pilarSel).some(p=>p.id===carPlant)&&tiposDe(id,pilarSel).some(ok))carPlant=T[0].id; // el propio del pilar va primero
+  if(!tiposDe(id,pilarSel,pz).some(p=>p.id===carPlant)&&tiposDe(id,pilarSel,pz).some(ok))carPlant=T[0].id; // el propio del pilar va primero
   $("#cCrear").disabled=!T.length;
-  c.innerHTML=T.length?T.map(p=>`<button type="button" class="${p.id===carPlant?"sel":""}" aria-pressed="${p.id===carPlant}" onclick="elegirPl('${p.id}',this)">${mini(conMuestra(p.spec.laminas[0],0),0,ctxDe({id:p.id,...p.spec},p.marca_id,p.spec.laminas.length),132)}<div style="width:132px;font-size:12.5px;font-weight:700;margin-top:6px">${esc(p.nombre)}</div><div class="sub" style="font-size:11.5px">${p.pilar?"De este pilar":"Toda la marca"} · ${cuantasDe(p.spec)}</div></button>`).join("")
+  c.innerHTML=T.length?T.map(p=>`<button type="button" class="${p.id===carPlant?"sel":""}" aria-pressed="${p.id===carPlant}" onclick="elegirPl('${p.id}',this)">${mini(conMuestra(p.spec.laminas[0],0),0,ctxDe({id:p.id,...p.spec},p.marca_id,p.spec.laminas.length),132)}<div style="width:132px;font-size:12.5px;font-weight:700;margin-top:6px">${esc(p.nombre)}</div><div class="sub" style="width:132px;white-space:normal;font-size:11.5px">${pz==="carrusel"?`${p.pilar?"De este pilar":"Toda la marca"} · ${cuantasDe(p.spec)}`:esc(queEs(p))}</div></button>`).join("")
     :`<div class="sub">No hay diseños aprobados para este pilar. <a href="#" onclick="abrirMarca('${id}','${esc(pilarSel)}','carrusel');return false">Crea uno con un referente</a>.</div>`;
-  ajustarTodo(c);
+  ajustarTodo(c);pistaTema();
 }
 async function enviando(b,txt,f){const t=b.textContent;b.disabled=true;b.textContent=txt;try{return await f()}finally{b.disabled=false;b.textContent=t}}
 const aviso=t=>toast(D.obrero.conectado?t:"En cola: prende el obrero en tu PC");
 function creado(t,tab){$("#v-crear").innerHTML="";pzTab=tab;aviso(t);ir("piezas")}
 async function crearCar(){
-  const t=$("#crTema").value.trim(),k=carLink?$("#cLink").value.trim():"";if(carLink&&!k)return toast("Pega el link");if(!carLink&&!t)return toast("Escribe el tema");
+  const t=$("#crTema").value.trim(),k=carLink?$("#cLink").value.trim():"";if(carLink&&!k)return toast("Pega el link");if(!carLink&&!t&&!conHorario(D.plantillas.find(x=>x.id===carPlant)))return toast("Escribe el tema");
   const f=new FormData();f.append("plantilla_id",carPlant);f.append("pilar",pilarSel);f.append("tema",t);f.append("link",k);f.append("notas",$("#crNotas").value);[...$("#cFotos").files].forEach(x=>f.append("fotos[]",x));
-  await enviando($("#cCrear"),"Subiendo…",async()=>{await api("car_crear",f);D=await api("estado")});creado("En camino: aparece en Piezas para revisar","carrusel")
+  await enviando($("#cCrear"),"Subiendo…",async()=>{await api("car_crear",f);D=await api("estado")});creado("En camino: aparece en Piezas para revisar",crForma())
 }
 async function crear(){
   if(!$("#crTema").value.trim())return toast("Escribe el tema");
@@ -99,7 +99,7 @@ async function pedirIdeas(){await api("ideas_pedir",{marca_id:repoMarca(),pilar:
 /* =================== piezas =================== */
 const GRUPOS=[["Para revisar",["revision","error"]],["En proceso",["subiendo","cola_guion","cola_render","renderizando",...OCUPADO]],["Listas",["listo"]],["Publicadas",["publicado"]]];
 const cartaCar=c=>`<div class="carta cc" role="button" tabindex="0" onclick="abrirCar('${c.id}')" onkeydown="if(event.key==='Enter')abrirCar('${c.id}')">
-  ${c.portada?mini(["cola_textos","escribiendo"].includes(c.estado)?conMuestra(c.portada,0):c.portada,0,ctxDe(c,c.marca_id,c.total),anchoMini()):""}<h3>${esc(nomCar(c))}</h3>${pzPie(c,"Carrusel",cEstado(c.estado))}</div>`;
+  ${c.portada?mini(["cola_textos","escribiendo"].includes(c.estado)?conMuestra(c.portada,0):c.portada,0,ctxDe(c,c.marca_id,c.total),anchoMini()):""}<h3>${esc(nomCar(c))}</h3>${pzPie(c,piezaT(c),cEstado(c.estado))}</div>`;
 const cartaVid=v=>`<div class="carta cc" role="button" tabindex="0" onclick="abrir('${v.id}')" onkeydown="if(event.key==='Enter')abrir('${v.id}')">
   ${v.miniatura?`<img loading="lazy" alt="" src="${arch(v.id,"miniatura")}&r=${v.version}" style="width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:10px;display:block">`:`<div style="aspect-ratio:4/5;display:grid;place-items:center;font-size:42px;border-radius:10px;background:var(--papel)">${esc(pilarDe(v.marca_id,v.pilar).emoji||"•")}</div>`}
   <h3>${esc(titulo(v))}</h3>${["escribiendo","renderizando"].includes(v.estado)?`<div class="barra" style="margin-bottom:8px"><i style="width:${v.progreso}%"></i></div>`:""}${pzPie(v,(v.montaje?nomMontaje(v.montaje):"Reel")+(v.duracion?` ${Math.round(v.duracion)} s`:""),`<span class="estado e-${v.estado}">${ESTADOS[v.estado]}</span>`)}</div>`;
@@ -110,12 +110,12 @@ function vPiezas(auto){
   const C=D.carruseles.filter(de).map(x=>({...x,h:cartaCar})),V=D.videos.filter(de).map(x=>({...x,h:cartaVid})),G=D.solicitudes.filter(s=>s.tipo==="grabar"&&de(s));
   const f=JSON.stringify([marcaSel,pzTab,pzPilar,pag,D.marcas.length,G.length,[...C,...V].map(x=>[x.id,x.estado,x.progreso,x.version,x.actualizado])]);
   if(!auto||f!==pzFirma||!$("#pzCab")){
-    pzFirma=f;const n={todo:C.length+V.length,carrusel:C.length,reel:V.length,grabar:G.length};
+    pzFirma=f;const n={todo:C.length+V.length,...Object.fromEntries(["carrusel","post","historia"].map(k=>[k,C.filter(x=>(x.pieza||"carrusel")===k).length])),reel:V.length,grabar:G.length};
     if(!$("#pzCab"))$("#v-piezas").innerHTML=`<div id="pzCab" class="fila" style="margin-bottom:6px"></div><div id="pzCuerpo"></div>`;
-    $("#pzCab").innerHTML=`${[["todo","Todo"],["carrusel","Carruseles"],["reel","Reels"],["grabar","Guiones para grabar"]].map(([k,t])=>`<button class="chip ${pzTab===k?"activo":""}" aria-pressed="${pzTab===k}" onclick="pzTab='${k}';guionClave='';vPiezas()">${t} ${n[k]||""}</button>`).join("")}
+    $("#pzCab").innerHTML=`${[["todo","Todo"],["carrusel","Carruseles"],["reel","Reels"],...(n.historia||pzTab==="historia"?[["historia","Historias"]]:[]),...(n.post||pzTab==="post"?[["post","Imágenes"]]:[]),["grabar","Guiones para grabar"]].map(([k,t])=>`<button class="chip ${pzTab===k?"activo":""}" aria-pressed="${pzTab===k}" onclick="pzTab='${k}';guionClave='';vPiezas()">${t} ${n[k]||""}</button>`).join("")}
       ${una?`<select class="i ml" style="width:auto;max-width:100%;padding:7px 10px;font-size:13px" aria-label="Pilar" onchange="pzPilar=this.value;guionClave='';vPiezas()"><option value="">Todos los pilares</option>${(marcaDe(marcaSel).kit.pilares||[]).map(p=>`<option value="${esc(p.id)}" ${p.id===pzPilar?"selected":""}>${esc(p.nombre)}</option>`).join("")}</select>`:""}`;
     if(pzTab!=="grabar"){
-      const X=(pzTab==="carrusel"?C:pzTab==="reel"?V:[...C,...V]).sort((a,b)=>String(b.actualizado||b.creado).localeCompare(String(a.actualizado||a.creado)));
+      const X=(["carrusel","post","historia"].includes(pzTab)?C.filter(x=>(x.pieza||"carrusel")===pzTab):pzTab==="reel"?V:[...C,...V]).sort((a,b)=>String(b.actualizado||b.creado).localeCompare(String(a.actualizado||a.creado)));
       $("#pzCuerpo").innerHTML=GRUPOS.map(([t,es])=>{const g=X.filter(x=>es.includes(x.estado));if(!g.length)return"";const h=cortar(g,"pz"+t+pzTab+marcaSel+pzPilar,15);return`<h2 style="margin:20px 0 10px">${t} · ${g.length}</h2><div class="cgrid">${h.items.map(x=>x.h(x)).join("")}</div>${h.pie}`}).join("")||`<div class="carta vacio" style="margin-top:14px">No hay piezas aquí. <a href="#" onclick="ir('crear');return false">Crea una</a>.</div>`;
       ajustarTodo($("#pzCuerpo"));
     }
