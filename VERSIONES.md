@@ -1,5 +1,9 @@
 # Versiones
 
+## v3.20.3 — 2026-12-28
+- Una pestaña abierta con la versión anterior ya no sigue mostrando los diseños viejos: en Inicio y Piezas se recarga sola; en las demás pantallas sale el aviso «La fábrica se actualizó» con el botón Actualizar, para no perder lo que se esté escribiendo.
+- `VWEB` en `index.html` tiene que ser igual a `APP_VERSION` en cada versión.
+
 ## v3.20.2 — 2026-12-28
 - Versus de Cultura Octano, portada y cierre (`enfrentados`): los dos vehículos salen más grandes y completos, sin nada encima. Los nombres van en una franja lisa abajo, con el VS en el centro.
 - Texto claro sobre un fondo con textura (pared naranja, asfalto, papel rasgado): se oscurece liso detrás del texto, para que se lea limpio.

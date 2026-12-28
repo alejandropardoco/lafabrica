@@ -159,6 +159,7 @@ textarea.i{min-height:84px;resize:vertical;line-height:1.45}
 .cp{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
 .cp pre{flex:1;margin:0;background:var(--carta);border:1px solid var(--linea);border-radius:10px;padding:10px 12px;white-space:pre-wrap;font-family:inherit;font-size:13.5px;max-height:190px;overflow:auto}
 .log{background:#111;color:#ddd6c9;border-radius:12px;padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:12px;max-height:340px;overflow:auto;white-space:pre-wrap}
+#nuevaV{position:sticky;top:8px;z-index:30;margin-bottom:14px;background:var(--carta)}#nuevaV:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px}#nuevaV .btn{flex:none}
 .aviso{border:1px solid color-mix(in srgb, var(--rojo) 40%, transparent);background:color-mix(in srgb, var(--rojo) 7%, var(--carta));border-radius:13px;padding:12px 14px;font-size:14px}
 .fuentes a{display:block;font-size:13px;margin:4px 0;word-break:break-all}
 .idea{border:1px solid var(--linea);border-radius:13px;padding:13px;background:var(--carta)}
@@ -200,6 +201,7 @@ const VOCES=["es-CO-GonzaloNeural","es-CO-SalomeNeural","es-MX-JorgeNeural","es-
 let audioVoz=null;
 function oirVoz(v){if(audioVoz){audioVoz.pause();}audioVoz=new Audio("voces/"+encodeURIComponent(v)+".mp3");audioVoz.play().catch(()=>{});}
 function selVoz(campoKit,actual){return `<div class="fila" style="gap:8px;flex-wrap:nowrap"><select class="i" style="flex:1" onchange="marcaEdit.kit.${campoKit}=this.value;oirVoz(this.value)">${VOCES.map(x=>`<option ${x===actual?"selected":""}>${x}</option>`).join("")}</select><button type="button" class="btn sec peq" aria-label="Escuchar la voz elegida" title="Escuchar" onclick="oirVoz(marcaEdit.kit.${campoKit}||this.previousElementSibling.value)">▶</button></div>`;}
+const VWEB="3.20.3"; // igual a APP_VERSION: con esto la pestaña sabe si quedó vieja
 let D=null, vista="inicio", marcaSel=localStorage.marca||"todas", abierto=null, det=null, tab="guion", edit=null, pilarSel=null, marcaEdit=null;
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
 async function api(a,d,metodo){
@@ -248,6 +250,7 @@ function esqueleto(){
     <div class="pie"><div id="ver"></div><a href="#" onclick="salir();return false" style="color:var(--suave)">Cerrar sesión</a></div>
   </aside>
   <main>
+    <div class="aviso" id="nuevaV" role="status" hidden><span>La fábrica se actualizó y esta pantalla quedó en la versión anterior.</span><button class="btn" onclick="recargar()">Actualizar</button></div>
     <div class="top"><button class="hamb" onclick="$('#lat').classList.toggle('on')">☰</button><h1 id="tit"></h1>
       <span class="obrero ml" id="obrero"><b></b><span>…</span></span></div>
     <div class="marcas" id="marcas"></div>
@@ -265,7 +268,14 @@ const UNA=["crear","ideas","repo"]; // aquí se trabaja una marca a la vez
 async function ir(v){if(typeof E!=="undefined"&&E){try{await edGuardar()}catch(e){return}E=null;D=await api("estado")}vista=v;history.replaceState(null,"","#"+v);$("#lat").classList.remove("on");pintar();scrollTo(0,0)}
 async function salir(){await api("logout",{});location.reload()}
 
-async function cargar(auto){D=await api("estado");pintar(auto)}
+async function cargar(auto){D=await api("estado");if(nueva())return;pintar(auto)}
+/* Pestaña abierta con una versión anterior: si no hay nada a medias se recarga sola; si lo hay, avisa. */
+function nueva(){
+  if(!D.version||D.version===VWEB||sessionStorage.recarga===D.version)return false;
+  const libre=["inicio","piezas"].includes(vista)&&!abierto&&!E&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||"")&&(typeof grSube==="undefined"||!grSube);
+  if(libre){recargar();return true}
+  $("#nuevaV").hidden=false;return false}
+function recargar(){sessionStorage.recarga=D.version;location.reload()}
 /* Lo que cada nivel puede: 1 ver, 2 revisar, 3 editar, 4 administrar. El servidor lo vuelve a comprobar. */
 const puede=n=>(D?.yo?.nivel||0)>=n;
 const entra=v=>puede({crear:3,ideas:3,repo:3,banner:3,marcas:4,plantillas:4}[v]||1);
