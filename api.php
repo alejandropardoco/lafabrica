@@ -260,7 +260,7 @@ function repo_datos(string $url): array {
 
 $a = $_GET['a'] ?? '';
 try {
-  if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); perfiles_co_ficha(); perfiles_co_logos(); perfiles_co_formatos(); perfiles_montajes(); perfiles_co_cartas(); perfiles_co_sin_poster(); perfiles_sm(); perfiles_sm_competicion(); perfiles_sm_formatos(); perfiles_co_grabado(); perfiles_sm_reels(); perfiles_sm_sueltos(); perfiles_sm_orden(); perfiles_sm_v320(); }
+  if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); perfiles_co_ficha(); perfiles_co_logos(); perfiles_co_formatos(); perfiles_montajes(); perfiles_co_cartas(); perfiles_co_sin_poster(); perfiles_sm(); perfiles_sm_competicion(); perfiles_sm_formatos(); perfiles_co_grabado(); perfiles_sm_reels(); perfiles_sm_sueltos(); perfiles_sm_orden(); perfiles_sm_v320(); perfiles_sm_v321(); }
   permiso_revisar($a);
   usuarios_api($a);
   car_api($a);
@@ -310,6 +310,7 @@ try {
       if (!$tema && $grabado) $tema = ($b['montaje'] === 'grabado' ? 'Lo grabé yo, ' : 'Con tus clips, ') . date('d/m/Y');
       if (!$tema) falla('Escribe el tema del video');
       $pil = pilar_valido(marca((string)($b['marca_id'] ?? '')), $b['pilar'] ?? '');
+      pilar_hace(marca((string)($b['marca_id'] ?? '')), $pil, 'reel');
       $sube = $grabado || !empty($b['subir']); // los archivos llegan después, por pedazos
       $id = uid('v');
       $medios = array_merge(guardar_subidas('medios', dir_video($id) . '/medios'), clips_red((string)($b['clips'] ?? '')));
@@ -391,6 +392,7 @@ try {
       $s = $st->fetch(); if (!$s) falla('No existe');
       $s = filas_json($s, ['resultado']);
       $idea = $s['resultado']['ideas'][(int)$b['i']] ?? null; if (!$idea) falla('Esa idea no existe');
+      $m = marca($s['marca_id']); pilar_hace($m, (string)pilar_id($m['kit'], $idea['pilar'] ?? $s['pilar']), 'reel');
       $id = uid('v');
       db()->prepare("INSERT INTO videos (id, marca_id, pilar, montaje, tema, notas, revisar, estado, paso, progreso, version, log, creado, actualizado) VALUES (?,?,?,?,?,?,?, 'cola_guion', 'En cola', 0, 0, '[]', ?, ?)")
         ->execute([$id, $s['marca_id'], $pil = pilar_id(marca($s['marca_id'])['kit'], $idea['pilar'] ?? $s['pilar']), montaje_de(marca($s['marca_id']), $pil), $idea['tema'], ($idea['gancho'] ?? '') . "\n" . ($idea['por_que'] ?? '') . (empty($idea['fuente']) ? '' : "\nVisto en: " . $idea['fuente']), (int)($b['revisar'] ?? 1), ahora(), ahora()]);
@@ -512,8 +514,11 @@ try {
       $nombre = trim((string)($b['nombre'] ?? '')); if (!$nombre) falla('Ponle nombre a la marca');
       $kit = $b['kit'] ?? []; if (!is_array($kit)) falla('Kit inválido');
       $kit['pilares'] = array_map('pilar_norm', array_values(array_filter($kit['pilares'] ?? [], fn($p) => is_array($p) && !empty($p['id']) && trim((string)($p['nombre'] ?? '')) !== '')));
+      foreach ($kit['pilares'] as &$p) if (isset($p['usa'])) $p['usa'] = array_values(array_intersect(array_keys(FORMATO_T), (array)$p['usa']));
+      unset($p);
       if (!empty($b['id'])) {
         $actual = marca((string)$b['id']);
+        foreach ($kit['pilares'] as $i => $p) if (!isset($p['usa']) && ($x = pilar_kit($actual['kit'], $p['id'])) && isset($x['usa'])) $kit['pilares'][$i]['usa'] = $x['usa']; // pestaña abierta antes de que existiera
         if (($actual['kit']['v'] ?? 0) >= PERFIL_V && ($kit['v'] ?? 0) < PERFIL_V) falla('Esta pestaña tiene una versión vieja del panel. Recárgala y vuelve a guardar.', 409);
         foreach (['logo', 'logo_v', 'logos', 'graficos', 'alias', 'formas', 'v'] as $k) { if (isset($actual['kit'][$k])) $kit[$k] = $actual['kit'][$k]; else unset($kit[$k]); }
         foreach ([...array_keys(FICHA), 'clips_sin_credito'] as $k) if (!array_key_exists($k, $kit) && isset($actual['kit'][$k])) $kit[$k] = $actual['kit'][$k]; // pestaña abierta antes de que existieran

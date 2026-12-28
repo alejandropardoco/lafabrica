@@ -5,7 +5,9 @@ const conGrabado=()=>(marcaDe(repoMarca()).kit.pilares||[]).some(p=>(p.formatos?
 const modosDe=()=>{const id=repoMarca(),l=(pilarDe(id,pilarSel).formatos?.reel?.montajes||[]).filter(k=>montajesDe(id).some(x=>x[0]===k)),clips=l.some(conClips);
   return[...(!l.length||l.some(k=>!conClips(k))?["fabrica"]:[]),...(clips||id!=="soymotero"&&conGrabado()?["propio"]:[]),"grabar"]}; // solo las formas que ese pilar puede hacer
 const modoDe=()=>{const v=modosDe();if(v.includes(crModo))return crModo;const r=pilarDe(repoMarca(),pilarSel).formatos?.reel,m=r?.modo==="grabar"?"grabar":conClips((r?.montajes||[])[0])?"propio":"fabrica";return v.includes(m)?m:v[0]};
-const crForma=()=>esSuelta(crFmt)?sueltosDe(repoMarca(),pilarSel).includes(crFmt)?crFmt:"carrusel":crFmt==="carrusel"?"carrusel":modoDe();
+const crForma=()=>crFmt==="reel"?modoDe():crFmt;
+/* Si el pilar no hace el formato escogido, se escoge otra vez; si solo hace uno, queda puesto. */
+function crCuadra(){if(!pilarSel)return;const l=formatosDe(repoMarca(),pilarSel).map(x=>x[0]);if(l.length===1){crFmt=l[0];crListo=true}else if(!l.includes(crFmt)){crFmt=l[0]||"carrusel";crListo=false}}
 /* Llega desde Ideas o Guardadas con el tema puesto. */
 function aCrear(o){crPend={tema:o.tema||"",link:o.link||""};if(o.formato){crFmt=o.formato;crListo=true}crModo=o.modo||null;if(o.pilar)pilarSel=pilarVigente(repoMarca(),o.pilar);$("#v-crear").innerHTML="";ir("crear");($("#crTema")||$("#crFm")||$("#crPil"))?.focus()}
 const aGuion=t=>aCrear({formato:"reel",modo:"grabar",tema:t});
@@ -19,10 +21,11 @@ function vCrear(){
 }
 /* Paso a paso: primero el pilar, luego el formato y ahí sí los datos y el diseño. */
 function crPasos(){
+  crCuadra();
   const id=repoMarca(),m=marcaDe(id),ops=(v,l,vacio)=>(vacio?`<option value="" ${v?"":"selected"} disabled>${vacio}</option>`:"")+l.map(([k,n])=>`<option value="${esc(k)}" ${k===v?"selected":""}>${esc(n)}</option>`).join("");
   const p=pilarSel?pilarDe(id,pilarSel):null,fm=crListo?(crFmt==="reel"?"reel":crForma()):"";
   $("#crPaso").innerHTML=`<div class="pasosg"><div><label class="l" for="crPil">1 · Pilar</label><select class="i" id="crPil" onchange="pilarSel=this.value;crModo=null;crVer('#crFm')">${ops(pilarSel||"",(m.kit.pilares||[]).map(x=>[x.id,`${x.emoji||"•"} ${x.nombre}`]),"Escoge el pilar")}</select></div>
-    ${p?`<div><label class="l" for="crFm">2 · Formato</label><select class="i" id="crFm" onchange="crFmt=this.value;crListo=true;crVer('${"#crRl,#crTema"}')">${ops(fm,[["carrusel","Carrusel"],["reel","Reel"],["historia","Historia"],["post","Imagen para Facebook y WhatsApp"]].filter(([k])=>!esSuelta(k)||sueltosDe(id,pilarSel).includes(k)),"Escoge el formato")}</select></div>
+    ${p?`<div><label class="l" for="crFm">2 · Formato</label><select class="i" id="crFm" onchange="crFmt=this.value;crListo=true;crVer('${"#crRl,#crTema"}')">${ops(fm,formatosDe(id,pilarSel),"Escoge el formato")}</select></div>
     ${fm==="reel"?`<div><label class="l" for="crRl">Cómo se hace</label><select class="i" id="crRl" onchange="crModo=this.value;crVer('#crTema')">${ops(crForma(),[["fabrica","Lo arma la fábrica"],["propio",id==="soymotero"?"Con mis clips (entrevistas)":"Lo grabé yo"],["grabar","Guion para grabar"]].filter(([k])=>modosDe().includes(k)),"")}</select></div>`:""}`:""}</div>
     ${p?`<div class="sub" style="margin-top:10px">${esc(p.descripcion||"")} <a href="#" onclick="abrirMarca('${id}','${esc(pilarSel)}','${!fm||fm==="post"?"general":fm}');return false">Personalizar</a></div>`:""}`;
 }

@@ -45,7 +45,7 @@ function editorMarca(){
   $("#v-marcas").innerHTML=`<div class="mbar fila"><button class="btn sec peq" onclick="${p?"mPil=null;editorMarca()":"cerrarMarca()"}">← ${p?"Pilares":"Marcas"}</button>
       <span class="mdot" style="background:${m.color}"></span><b style="min-width:0">${esc(m.nombre||"Nueva marca")}${p?` · ${esc(p.emoji||"")} ${esc(p.nombre)}`:""}</b>
       <button class="btn rojo peq" style="margin-left:auto" id="mGuardar" onclick="guardarMarca()"></button></div>
-    ${p?`<div class="tabs" role="group" aria-label="Formato">${Object.entries(FMT).map(([k,t])=>`<button class="chip ${mFmt===k?"activo":""}" aria-pressed="${mFmt===k}" onclick="mFmt='${k}';editorMarca()">${t}</button>`).join("")}</div>`
+    ${p?`<div class="tabs" role="group" aria-label="Formato">${Object.entries(FMT).filter(([k])=>k==="general"||marcados(p).some(x=>x[0]===k)).map(([k,t])=>`<button class="chip ${mFmt===k?"activo":""}" aria-pressed="${mFmt===k}" onclick="mFmt='${k}';editorMarca()">${t}</button>`).join("")}</div>`
       :m.id?`<div class="tabs" role="group" aria-label="Sección">${[["pilares","Pilares"],["identidad","Identidad"]].map(([k,t])=>`<button class="chip ${mTab===k?"activo":""}" aria-pressed="${mTab===k}" onclick="mTab='${k}';editorMarca()">${t}</button>`).join("")}</div>`:""}
     <div id="mForm">${p?({general:pilGeneral,carrusel:pilCarrusel,reel:pilReel,historia:pilHistoria})[mFmt](p):mTab==="identidad"||!m.id?identidad(m):listaPilares(m)}</div>`;
   pintarSucia();pintarRefs();pintarTipos();if(!p)pintarElems();
@@ -86,6 +86,7 @@ function nuevoPilar(){const id="p"+Date.now().toString(36);(mk().pilares=mk().pi
 function quitarPilar(){const n=pilAct().nombre;if(!confirm(`¿Quitar el pilar «${n}»? Lo que ya se hizo con él no se borra.`))return;mk().pilares=mk().pilares.filter(p=>p.id!==mPil);mPil=null;mSucia=true;editorMarca()}
 function moverPilar(d){const L=mk().pilares,i=L.findIndex(p=>p.id===mPil),j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];mSucia=true;pintarSucia();toast(`Ahora va en el puesto ${j+1}`)}
 const hereda=(v,de)=>v?`Hereda de ${de}: ${v}`:"Opcional";
+function usaPilar(k){const p=pilAct(),l=marcados(p).map(x=>x[0]),n=l.includes(k)?l.filter(x=>x!==k):[...l,k];if(!n.length)return toast("Deja al menos un formato");p.usa=n.length===FORMATOS.length?[]:n;mSucia=true;editorMarca()}
 function pilGeneral(p){return`<div class="carta"><div class="grid dos"><div>
     <div class="fila" style="flex-wrap:nowrap"><div style="width:74px">${campo("Ícono",`<input class="i" style="text-align:center" value="${esc(p.emoji||"")}" oninput="pilAct().emoji=this.value">`)}</div><div style="flex:1;min-width:0">${campo("Nombre",`<input class="i" style="font-weight:700" value="${esc(p.nombre)}" oninput="pilAct().nombre=this.value">`)}</div></div>
     ${campo("De qué habla",`<textarea class="i" oninput="pilAct().descripcion=this.value">${esc(p.descripcion||"")}</textarea>`)}
@@ -94,6 +95,7 @@ function pilGeneral(p){return`<div class="carta"><div class="grid dos"><div>
     ${campo("Regla del pilar",`<textarea class="i" oninput="pilAct().regla=this.value">${esc(p.regla||"")}</textarea>`,"Se cumple siempre, en todos los formatos.")}
     ${campo("Ganchos de ejemplo (uno por línea)",`<textarea class="i" oninput="pilAct().ganchos=lineas(this.value)">${esc((p.ganchos||[]).join("\n"))}</textarea>`)}
     ${campo("Llamado a la acción",`<input class="i" placeholder="${esc(hereda(mk().cta,"la marca"))}" value="${esc(p.cta||"")}" oninput="pilAct().cta=this.value">`)}
+    ${campo("Formatos que hace este pilar",`<div class="seg" id="pUsa" style="flex-wrap:wrap">${FORMATOS.map(([k,t])=>{const s=marcados(p).some(x=>x[0]===k);return`<button type="button" class="${s?"on":""}" aria-pressed="${s}" onclick="usaPilar('${k}')">${t}</button>`}).join("")}</div>`,"En Crear solo salen los marcados.")}
   </div></div></div>
   <div class="fila" style="margin-top:14px"><button class="btn sec peq" onclick="moverPilar(-1)">Subir en la lista</button><button class="btn sec peq" onclick="moverPilar(1)">Bajar</button><button class="btn sec peq" style="color:#a31d0e;margin-left:auto" onclick="quitarPilar()">Quitar pilar</button></div>`}
 /* lo común de los tres formatos */

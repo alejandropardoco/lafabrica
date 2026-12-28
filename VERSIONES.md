@@ -1,5 +1,11 @@
 # Versiones
 
+## v3.20.1 — 2026-12-28
+- Correcciones de Alejandro: en SoyMotero, **Virales es solo reel** y **El experto es solo historias**. Salen «Marco amarillo» (carrusel) y «Consejo con tres claves» (imagen).
+- Marcas › pilar › General: «Formatos que hace este pilar». Crear e Ideas ofrecen solo los marcados, y el servidor también lo respeta. Se guarda en `pilares[].usa`; vacío = todos.
+- La imagen de Vs. ahora es «Vota con tu reacción»: ❤️ para la moto de arriba y 👍 para la de abajo. El mensaje de WhatsApp y el copy de Facebook dicen cómo votar.
+- Las reacciones son de Noto Emoji (licencia Apache 2.0). La copia del perfil anterior está en `ajustes.respaldo_kit_sm_v3200`.
+
 ## v3.20.0 — 2026-12-28
 - **Banner web** (menú, desde nivel editor): se suben de 2 a 6 fotos y salen varias composiciones armadas con ellas, sin textos ni logos. Diseños: una al frente, todas en un set, fundidas, mitades, cortes, una grande y paneles. Color parejo entre fotos, tres tamaños (1500×1000, 1600×900 y 1920×640) y descarga en JPG o WebP. Está en `banners.js`.
 - «Una al frente» y «Todas en un set» necesitan las motos sin fondo: las recorta el obrero v3.15 (tabla `recortes`, se borra al día siguiente). Con el obrero apagado se usan los demás diseños.

@@ -357,6 +357,7 @@ function car_api(string $a): void {
     // ---------------- carruseles ----------------
     case 'car_crear': {
       $p = plantilla((string)($b['plantilla_id'] ?? '')); if ($p['estado'] !== 'aprobada') falla('Primero aprueba esa plantilla');
+      pilar_hace(marca($p['marca_id']), pilar_valido(marca($p['marca_id']), $b['pilar'] ?? '') ?: (string)$p['pilar'], $p['pieza']);
       $tema = mb_substr(trim((string)($b['tema'] ?? '')), 0, 1000);
       $link = trim((string)($b['link'] ?? ''));
       if ($link !== '') {

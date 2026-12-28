@@ -435,6 +435,32 @@ function perfiles_sm_v320(): void {
       ->execute([$id, $m, $t['pieza'], $t['pilar'], $t['pilares'], $t['nombre'], $t['nota'], je(spec_limpia($sp)), $cuando, $cuando]);
   }
 }
+/** Correcciones de Alejandro (2026-12-28): Virales es solo reel, El experto es solo historias y la imagen de Vs. se vota con reacciones. Se corre una vez. */
+function perfiles_sm_v321(): void {
+  if (ajuste('sm_v321') === 1) return;
+  $t = (json_decode((string)@file_get_contents(RAIZ . '/semillas/soymotero/v320.json'), true)['tipos'] ?? [])[0] ?? null; if (!$t) return;
+  $st = db()->prepare("SELECT kit FROM marcas WHERE id = 'soymotero'"); $st->execute(); $f = $st->fetch();
+  ajuste_set('sm_v321', 1); if (!$f) return;
+  $k = json_decode($f['kit'], true) ?: []; ajuste_set('respaldo_kit_sm_v3200', $k);
+  foreach ($k['pilares'] ?? [] as $i => $p) if ($u = ['virales' => ['reel'], 'el-experto' => ['historia']][$p['id']] ?? null) $k['pilares'][$i]['usa'] = $u;
+  db()->prepare("UPDATE marcas SET kit = ? WHERE id = 'soymotero'")->execute([je($k)]);
+  $st = db()->prepare("SELECT id, pieza, nombre, pilares, spec FROM plantillas WHERE marca_id = 'soymotero'"); $st->execute(); $usada = db()->prepare("SELECT COUNT(*) c FROM piezas WHERE plantilla_id = ?");
+  foreach ($st->fetchAll() as $p) {
+    if (in_array([$p['pieza'], $p['nombre']], [['carrusel', 'Marco amarillo'], ['post', 'Consejo con tres claves']], true)) { // los cargó la v3.20 y no van
+      $usada->execute([$p['id']]); if (!(int)$usada->fetch()['c']) { db()->prepare("DELETE FROM plantillas WHERE id = ?")->execute([$p['id']]); borrar_dir(dir_car($p['id'])); }
+    } elseif ($p['pieza'] === 'post' && $p['nombre'] === 'Dos motos y una pregunta') {
+      $s = json_decode($p['spec'], true); $s['enfoque'] = $t['spec']['enfoque']; foreach (['guia', 'titulo', 'cuerpo'] as $c) $s['laminas'][0][$c] = $t['spec']['laminas'][0][$c];
+      db()->prepare("UPDATE plantillas SET nombre = ?, nota = ?, spec = ? WHERE id = ?")->execute([$t['nombre'], $t['nota'], je($s), $p['id']]);
+    } elseif ($p['pieza'] === 'historia' && count($l = array_filter(explode(',', (string)$p['pilares']))) > 1 && in_array('virales', $l, true))
+      db()->prepare("UPDATE plantillas SET pilares = ? WHERE id = ?")->execute([implode(',', array_diff($l, ['virales'])), $p['id']]);
+  }
+}
+/** Un pilar puede servir solo para algunos formatos («usa»); vacío es todos. */
+const FORMATO_T = ['carrusel' => 'carrusel', 'reel' => 'reel', 'historia' => 'historias', 'post' => 'imagen para Facebook y WhatsApp'];
+function pilar_hace(array $marca, string $pilar, string $formato): void {
+  $p = $pilar !== '' ? pilar_kit($marca['kit'], $pilar) : null; $u = $p['usa'] ?? [];
+  if ($u && !in_array($formato, $u, true)) falla("El pilar {$p['nombre']} es solo para " . implode(' y ', array_map(fn($x) => FORMATO_T[$x] ?? $x, $u)));
+}
 /** SoyMotero, ordenado por pilar (pedido de Alejandro, 2026-12-27): cada historia, la imagen y cada reel salen solo donde sirven. Se corre una vez y respeta lo que ya se haya cambiado a mano. */
 function perfiles_sm_orden(): void {
   car_tablas(); perfil_columna('plantillas', 'pilares', 600);
@@ -526,7 +552,7 @@ function marca_para(array $m, ?string $pilar = null, string $formato = 'reel', b
   }
   $k['pilares'] = array_map(function ($x) {
     $x = pilar_norm($x); $r = $x['formatos']['reel'];
-    $extra = array_filter([!empty($x['para_que']) ? 'Para qué: ' . $x['para_que'] : '', !empty($x['regla']) ? 'Regla que se cumple siempre: ' . $x['regla'] : '', !empty($r['notas']) ? 'Indicaciones: ' . $r['notas'] : '']);
+    $extra = array_filter([!empty($x['usa']) ? 'SOLO se hace en formato: ' . implode(' y ', array_map(fn($u) => FORMATO_T[$u] ?? $u, $x['usa'])) . '.' : '', !empty($x['para_que']) ? 'Para qué: ' . $x['para_que'] : '', !empty($x['regla']) ? 'Regla que se cumple siempre: ' . $x['regla'] : '', !empty($r['notas']) ? 'Indicaciones: ' . $r['notas'] : '']);
     return ['id' => $x['id'], 'nombre' => $x['nombre'], 'emoji' => $x['emoji'] ?? '', 'descripcion' => trim(($x['descripcion'] ?? '') . ' ' . implode(' ', $extra)), 'ganchos' => $x['ganchos'] ?? [],
             'palabras' => ($r['palabras'] ?? []) ?: [80, 130], 'visual' => $r['visual'] ?? '', 'estructura' => ($r['estructura'] ?? []) ?: partes_txt('HOOK: Lo más fuerte primero. | DESARROLLO: La historia o el dato. | CIERRE: El remate. | CTA: Pregunta corta.')];
   }, $k['pilares'] ?? []);

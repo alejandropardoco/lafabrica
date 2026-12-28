@@ -6,6 +6,10 @@ document.head.insertAdjacentHTML("beforeend",`<style>@font-face{font-family:'Got
 .ejem{align-items:flex-start}@media(min-width:621px){.ejem{flex-wrap:wrap}}.stkp{border:1px solid var(--linea);border-radius:12px;padding:12px 14px;margin-top:10px}.stkp ol{margin:6px 0 10px;padding-left:20px;font-size:14px;line-height:1.5}.stkp .fila{margin-top:6px}</style>`);
 /* Formatos que tiene una marca además de carrusel y reel. */
 const sueltosDe=(id,pil)=>["post","historia"].filter(t=>(pil?sirven(id,pil,t):D.plantillas.filter(p=>p.marca_id===id&&p.pieza===t)).some(p=>p.estado==="aprobada"));
+/* Los formatos de un pilar: los que tenga marcados en su perfil (ninguno = todos) y que la marca ya pueda hacer. */
+const FORMATOS=[["carrusel","Carrusel"],["reel","Reel"],["historia","Historia"],["post","Imagen para Facebook y WhatsApp"]];
+const marcados=p=>FORMATOS.filter(([k])=>!(p?.usa||[]).length||p.usa.includes(k)),formatosDe=(id,pil)=>marcados(pilarDe(id,pil)).filter(([k])=>!esSuelta(k)||sueltosDe(id,pil).includes(k));
+const pilHace=(id,pil,f)=>formatosDe(id,pil).some(([k])=>k===f);
 const esSuelta=f=>f==="post"||f==="historia";
 /* «Dos motos y una encuesta. Ej.: Himalayan contra V-Strom» → el ejemplo sirve de pista en el tema */
 const ejDe=p=>(String(p?.nota||"").split(/\bEj\.:\s*/)[1]||"").trim(),queEs=p=>String(p?.nota||"").split(/\bEj\.:/)[0].trim();

@@ -188,7 +188,7 @@ textarea.i{min-height:84px;resize:vertical;line-height:1.45}
 </head>
 <body>
 <div id="raiz"></div>
-<script src="laminas.js?v=3.20.0"></script>
+<script src="laminas.js?v=3.20.1"></script>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -354,7 +354,7 @@ function vIdeas(){
   const idea=(s,i,k)=>`<div class="idea" style="min-width:0;overflow-wrap:anywhere">
     <span class="tag v">${esc(pilarDe(id,i.pilar||s.pilar).nombre)}</span>${i.pieza?` <span class="tag">${esc(i.pieza)}</span>`:""}<b style="margin-top:8px;display:block">${esc(i.tema)}</b>
     <div class="sub" style="margin-bottom:10px">“${esc(i.gancho||"")}”<br>${esc(sinEnlaces(i.por_que))}${/^https?:\/\//.test(i.fuente||"")?`<br><a href="${esc(i.fuente)}" target="_blank" rel="noopener noreferrer">Ver la señal ↗</a>`:""}</div>
-    <div class="fila" style="gap:8px;flex-wrap:wrap">${i.usada?`<button class="btn sec peq" onclick="abrir('${i.usada}')">Ver video →</button>`:`<button class="btn peq rojo" onclick="usarIdea('${s.id}',${k})">Hacer reel</button>`}<button class="btn sec peq" data-t="${esc(i.tema+". "+(i.gancho||""))}" data-p="${esc(i.pilar||s.pilar||"")}" onclick="aCrear({formato:'carrusel',tema:this.dataset.t,pilar:this.dataset.p})">Carrusel</button><button class="btn sec peq" data-t="${esc(i.tema+". "+(i.gancho||""))}" data-p="${esc(i.pilar||s.pilar||"")}" onclick="aCrear({formato:'reel',modo:'grabar',tema:this.dataset.t,pilar:this.dataset.p})">Para grabar</button>${botonGuardar(i.fuente||"",i.tema,"Sugerencia del radar",i.gancho)}${botonNo(claveIdea(i))}</div></div>`;
+    <div class="fila" style="gap:8px;flex-wrap:wrap">${i.usada?`<button class="btn sec peq" onclick="abrir('${i.usada}')">Ver video →</button>`:pilHace(id,i.pilar||s.pilar,"reel")?`<button class="btn peq rojo" onclick="usarIdea('${s.id}',${k})">Hacer reel</button>`:""}${[["carrusel","carrusel","","Carrusel"],["reel","reel","grabar","Para grabar"],["historia","historia","","Historia"]].filter(x=>pilHace(id,i.pilar||s.pilar,x[0])&&(x[0]!=="historia"||!pilHace(id,i.pilar||s.pilar,"carrusel"))).map(([,f,md,t])=>`<button class="btn sec peq" data-t="${esc(i.tema+". "+(i.gancho||""))}" data-p="${esc(i.pilar||s.pilar||"")}" onclick="aCrear({formato:'${f}',modo:'${md}',tema:this.dataset.t,pilar:this.dataset.p})">${t}</button>`).join("")}${botonGuardar(i.fuente||"",i.tema,"Sugerencia del radar",i.gancho)}${botonNo(claveIdea(i))}</div></div>`;
   // Un solo espacio por tipo de búsqueda: se actualiza ahí mismo
   const espacio=(k,titulo,sols)=>{
     if(!sols.length)return"";
@@ -630,11 +630,11 @@ async function arrancar(){
 }
 </script>
 <script src="carruseles.js?v=3.20.0"></script>
-<script src="sueltas.js?v=3.19.1"></script>
+<script src="sueltas.js?v=3.20.1"></script>
 <script src="marca.js?v=3.19.0"></script>
-<script src="perfiles.js?v=3.19.1"></script>
+<script src="perfiles.js?v=3.20.1"></script>
 <script src="grabado.js?v=3.19.0"></script>
-<script src="crear.js?v=3.19.1"></script>
+<script src="crear.js?v=3.20.1"></script>
 <script src="portada.js?v=3.16.0"></script>
 <script src="montajes-sm.js?v=3.15.0"></script>
 <script src="banners.js?v=3.20.0"></script>
