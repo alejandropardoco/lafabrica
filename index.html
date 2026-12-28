@@ -188,7 +188,7 @@ textarea.i{min-height:84px;resize:vertical;line-height:1.45}
 </head>
 <body>
 <div id="raiz"></div>
-<script src="laminas.js?v=3.19.0"></script>
+<script src="laminas.js?v=3.20.0"></script>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -241,6 +241,7 @@ function esqueleto(){
       <button data-v="crear"><span class="ico">＋</span>Crear</button>
       <button data-v="ideas"><span class="ico">✦</span>Ideas<span class="n" id="nIdeas" hidden></span></button>
       <button data-v="piezas"><span class="ico">▤</span>Piezas</button>
+      <button data-v="banner"><span class="ico">◫</span>Banner web</button>
       <button data-v="marcas"><span class="ico">◎</span>Marcas</button>
       <button data-v="ajustes"><span class="ico">⚙</span>Ajustes</button>
     </nav>
@@ -250,14 +251,14 @@ function esqueleto(){
     <div class="top"><button class="hamb" onclick="$('#lat').classList.toggle('on')">☰</button><h1 id="tit"></h1>
       <span class="obrero ml" id="obrero"><b></b><span>…</span></span></div>
     <div class="marcas" id="marcas"></div>
-    ${["inicio","crear","ideas","repo","piezas","carruseles","plantillas","marcas","ajustes"].map(v=>`<section class="vista" id="v-${v}"></section>`).join("")}
+    ${["inicio","crear","ideas","repo","piezas","carruseles","plantillas","banner","marcas","ajustes"].map(v=>`<section class="vista" id="v-${v}"></section>`).join("")}
   </main></div>
   <div class="capa" id="capa"><div class="hoja" id="hoja"></div></div>`;
   $("#nav").onclick=e=>{const b=e.target.closest("button");if(b)ir(b.dataset.v)};
   $("#capa").onclick=e=>{if(e.target.id==="capa")cerrar()};
   document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
 }
-const TIT={inicio:"Inicio",crear:"Crear",ideas:"Ideas",repo:"Ideas",piezas:"Piezas",carruseles:"Carrusel",plantillas:"Tipo de carrusel",marcas:"Marcas",ajustes:"Ajustes"};
+const TIT={inicio:"Inicio",crear:"Crear",ideas:"Ideas",repo:"Ideas",piezas:"Piezas",carruseles:"Carrusel",plantillas:"Tipo de carrusel",banner:"Banner web",marcas:"Marcas",ajustes:"Ajustes"};
 /* Pantallas de adentro: a qué opción del menú pertenecen. Los enlaces viejos siguen sirviendo. */
 const PADRE={repo:"ideas",carruseles:"piezas",plantillas:"marcas"},VIEJAS={videos:"piezas",guion:"piezas",carruseles:"piezas",plantillas:"marcas"};
 const UNA=["crear","ideas","repo"]; // aquí se trabaja una marca a la vez
@@ -267,13 +268,13 @@ async function salir(){await api("logout",{});location.reload()}
 async function cargar(auto){D=await api("estado");pintar(auto)}
 /* Lo que cada nivel puede: 1 ver, 2 revisar, 3 editar, 4 administrar. El servidor lo vuelve a comprobar. */
 const puede=n=>(D?.yo?.nivel||0)>=n;
-const entra=v=>puede({crear:3,ideas:3,repo:3,marcas:4,plantillas:4}[v]||1);
+const entra=v=>puede({crear:3,ideas:3,repo:3,banner:3,marcas:4,plantillas:4}[v]||1);
 const deMarca=x=>marcaSel==="todas"||x.marca_id===marcaSel;
 
 function pintar(auto){
   if(!D)return;
   document.body.dataset.nivel=D.yo.nivel;if(!entra(vista))vista="inicio";if(marcaSel!=="todas"&&!D.marcas.some(m=>m.id===marcaSel))marcaSel="todas";
-  const formulario=["crear","marcas","ajustes"].includes(vista),menu=PADRE[vista]||vista;
+  const formulario=["crear","banner","marcas","ajustes"].includes(vista),menu=PADRE[vista]||vista;
   document.querySelectorAll(".vista").forEach(s=>s.classList.toggle("on",s.id==="v-"+vista));
   document.querySelectorAll("#nav button").forEach(b=>{b.classList.toggle("activo",b.dataset.v===menu);b.hidden=!entra(b.dataset.v)});
   $("#tit").textContent=/^(carruseles|plantillas)$/.test(vista)&&E&&E.pieza!=="carrusel"?(vista==="carruseles"?"":"Diseño de ")+(vista==="carruseles"?piezaT(E):piezaT(E).toLowerCase()):TIT[vista];
@@ -291,7 +292,7 @@ function pintar(auto){
     return `<button class="chip ${act===id?"activo":""}" aria-pressed="${act===id}" onclick="marcaSel='${id}';localStorage.marca='${id}';pilarSel=null;pintar()">${id==="todas"?"":iconoMarca(m)}${esc(m.nombre)}</button>`}).join("");
   $("#marcas").style.display=["inicio","crear","ideas","repo","piezas"].includes(vista)?"flex":"none";
   if(auto&&vista==="marcas"&&marcaEdit){pintarRefs(true);pintarTipos(true)}
-  if(!(auto&&formulario))({inicio:vInicio,crear:vCrear,ideas:vIdeas,repo:vRepo,piezas:()=>vPiezas(auto),carruseles:()=>edVista(auto),plantillas:()=>edVista(auto),marcas:vMarcas,ajustes:vAjustes})[vista]();
+  if(!(auto&&formulario))({inicio:vInicio,crear:vCrear,ideas:vIdeas,repo:vRepo,piezas:()=>vPiezas(auto),carruseles:()=>edVista(auto),plantillas:()=>edVista(auto),banner:vBanner,marcas:vMarcas,ajustes:vAjustes})[vista]();
   if(abierto&&det){const v=D.videos.find(x=>x.id===abierto);if(v&&(v.estado!==det.estado||v.progreso!==det.progreso||v.version!==det.version))refrescarDetalle()}
 }
 
@@ -628,7 +629,7 @@ async function arrancar(){
   setInterval(()=>{if(!document.hidden)cargar(true).catch(()=>{})},4000);
 }
 </script>
-<script src="carruseles.js?v=3.19.0"></script>
+<script src="carruseles.js?v=3.20.0"></script>
 <script src="sueltas.js?v=3.19.1"></script>
 <script src="marca.js?v=3.19.0"></script>
 <script src="perfiles.js?v=3.19.1"></script>
@@ -636,6 +637,7 @@ async function arrancar(){
 <script src="crear.js?v=3.19.1"></script>
 <script src="portada.js?v=3.16.0"></script>
 <script src="montajes-sm.js?v=3.15.0"></script>
+<script src="banners.js?v=3.20.0"></script>
 <script src="usuarios.js?v=3.15.0"></script>
 <script>arrancar();</script>
 </body>

@@ -1,0 +1,241 @@
+{
+ "tipos": [
+  {
+   "pieza": "post",
+   "pilar": "",
+   "pilares": "vs",
+   "nombre": "Dos motos y una pregunta",
+   "nota": "Las dos motos completas y la pregunta que divide. Ej.: Himalayan 450 contra V-Strom 250",
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFDF00",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Dos motos que de verdad compitan y una pregunta que ponga a la gente a defender la suya. No tomes partido ni digas cuál gana: la respuesta está en el artículo o en los comentarios. Nunca humilles a una marca.",
+    "laminas": [
+     {
+      "tipo": "m_vs",
+      "nombre": "Imagen",
+      "guia": "La franja y la frase se leen seguidas. titulo: la franja amarilla, máximo 24 letras contando espacios. cuerpo: sigue la frase en blanco, máximo 60 letras. Plantea en qué se diferencian sin decir cuál gana. a y b: marca o modelo corto de cada moto, máximo 16 letras.",
+      "titulo": "Mismo plan, dos caminos:",
+      "cuerpo": "¿con cuál te irías este puente?",
+      "a": "Himalayan 450",
+      "b": "V-Strom 250",
+        "lado": "izq",
+      "foto": "himalayan",
+      "foto2": "vstrom",
+      "enc": {
+       "x": 50,
+       "y": 62,
+       "z": 1
+      },
+      "enc2": {
+       "x": 50,
+       "y": 50,
+       "z": 1
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pieza": "post",
+   "pilar": "",
+   "pilares": "el-experto",
+   "nombre": "Consejo con tres claves",
+   "nota": "La duda y tres claves que se entienden sin saber de mecánica. Ej.: cuándo cambiar las llantas",
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#232325",
+     "texto": "#FFFFFF",
+     "suave": "#CFCFD2",
+     "acento": "#FFDF00",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": true,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Un solo tema, explicado como para un niño. Las tres claves sirven solas: quien no abra el link también se lleva algo. Los datos técnicos (medidas, kilómetros, presiones) salen de la fuente o se confirman; si dependen de la moto, dilo.",
+    "laminas": [
+     {
+      "tipo": "m_tips",
+      "nombre": "Imagen",
+      "guia": "La franja y la frase se leen seguidas. titulo: la franja amarilla, máximo 24 letras contando espacios. cuerpo: sigue la frase en blanco, máximo 60 letras. a: tres claves, una por línea, máximo 42 letras cada una. Empiezan por lo que hay que mirar o hacer.",
+      "titulo": "Antes de salir a viajar:",
+      "cuerpo": "tres cosas que se miran en un minuto.",
+      "a": "Llantas: presión y desgaste, en frío\nCadena: ni floja ni seca\nLuces: prueba todas, también el freno",
+      "foto": "viaje3",
+      "enc": {
+       "x": 72,
+       "y": 60,
+       "z": 1.25
+      }
+     }
+    ]
+   }
+  },
+  {
+   "pieza": "carrusel",
+   "pilar": "virales",
+   "pilares": "",
+   "nombre": "Marco amarillo",
+   "nota": "Un meme por lámina: situación arriba, foto y remate abajo. Sin logo",
+   "spec": {
+    "formato": "4:5",
+    "serie": "",
+    "estilo": {
+     "fondo": "#FFD933",
+     "texto": "#2B2B2D",
+     "suave": "#5A5A5C",
+     "acento": "#FFDF00",
+     "fuente_titulo": "Montserrat",
+     "fuente_cuerpo": "Montserrat",
+     "titulo": {
+      "tam": 66,
+      "peso": 800,
+      "cursiva": false,
+      "mayus": true,
+      "ancho": 100,
+      "color": "texto"
+     },
+     "cuerpo": {
+      "tam": 39,
+      "peso": 500,
+      "color": "texto"
+     },
+     "foto": {
+      "modo": "fondo",
+      "tono": "color",
+      "brillo": 100
+     },
+     "velo": {
+      "tipo": "ninguno"
+     },
+     "detalle": "ninguno",
+     "resalte": "caja",
+     "cabecera": false,
+     "pie": {
+      "logo": false,
+      "logo_tam": 64,
+      "paginador": "numero"
+     }
+    },
+    "enfoque": "Humor motero amable: situaciones que cualquiera reconoce en su parche. Nos reímos con el motero, nunca de él, ni de una marca o un medio. Todas las láminas son del mismo tema y cada una es un personaje o un momento distinto. La portada promete y no cuenta el chiste. El cierre pide mandárselo a alguien. Sin logo ni «síguenos».",
+    "laminas": [
+     {
+      "tipo": "m_meme",
+      "nombre": "Portada",
+      "guia": "titulo: la situación, en mayúsculas al dibujarse, máximo 38 letras. cuerpo: el remate, máximo 34 letras; si alguien habla, entre «comillas». Dice de qué va la serie y pica la curiosidad.",
+      "titulo": "En todo grupo de motos hay uno de estos",
+      "cuerpo": "Seguro eres el 3",
+      "foto": "votacion"
+     },
+     {
+      "tipo": "m_meme",
+      "nombre": "Situación 1",
+      "guia": "titulo: la situación, en mayúsculas al dibujarse, máximo 38 letras. cuerpo: el remate, máximo 34 letras; si alguien habla, entre «comillas». El primer personaje o momento.",
+      "titulo": "El que pone la hora de salida",
+      "cuerpo": "«6 en punto». Llega a las 7:15",
+      "foto": "tt200"
+     },
+     {
+      "tipo": "m_meme",
+      "nombre": "Situación 2",
+      "guia": "titulo: la situación, en mayúsculas al dibujarse, máximo 38 letras. cuerpo: el remate, máximo 34 letras; si alguien habla, entre «comillas». Otro distinto.",
+      "titulo": "El que dice «vamos suave»",
+      "cuerpo": "Nunca lo volvieron a ver",
+      "foto": "viaje1"
+     },
+     {
+      "tipo": "m_meme",
+      "nombre": "Situación 3",
+      "guia": "titulo: la situación, en mayúsculas al dibujarse, máximo 38 letras. cuerpo: el remate, máximo 34 letras; si alguien habla, entre «comillas». El más reconocible de todos.",
+      "titulo": "El que para cada diez minutos",
+      "cuerpo": "«Una fotico y seguimos»",
+      "foto": "viaje3"
+     },
+     {
+      "tipo": "m_meme",
+      "nombre": "Situación 4",
+      "guia": "titulo: la situación, en mayúsculas al dibujarse, máximo 38 letras. cuerpo: el remate, máximo 34 letras; si alguien habla, entre «comillas». Cierra con el más querido.",
+      "titulo": "El que ya sabe dónde desayunar",
+      "cuerpo": "Sin él no sale nadie",
+      "foto": "viaje2"
+     },
+     {
+      "tipo": "m_meme",
+      "nombre": "Cierre",
+      "guia": "titulo: la situación, en mayúsculas al dibujarse, máximo 38 letras. cuerpo: el remate, máximo 34 letras; si alguien habla, entre «comillas». titulo: a quién mandárselo. cuerpo: una razón corta y con gracia.",
+      "titulo": "Mándaselo a tu grupo",
+      "cuerpo": "Cada uno sabe cuál es",
+      "foto": "reversible"
+     }
+    ]
+   }
+  }
+ ]
+}

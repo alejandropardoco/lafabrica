@@ -421,6 +421,20 @@ function perfiles_sm_sueltos(): void {
       ->execute([$id, $m, $t['pieza'], $t['pilar'], $t['nombre'], $t['nota'], je(spec_limpia($sp)), $cuando, $cuando]);
   }
 }
+/** SoyMotero: imagen propia para Vs. y El experto, y carrusel propio para Virales (pedido de Alejandro, 2026-12-28). Solo agrega. Se corre una vez. */
+function perfiles_sm_v320(): void {
+  if (ajuste('sm_v320') === 1) return;
+  $m = 'soymotero'; $D = RAIZ . "/semillas/$m"; $S = json_decode((string)@file_get_contents("$D/v320.json"), true); if (!$S) return;
+  $st = db()->prepare("SELECT id FROM marcas WHERE id = ?"); $st->execute([$m]); $f = $st->fetch();
+  ajuste_set('sm_v320', 1); if (!$f) return;
+  foreach ($S['tipos'] as $i => $t) {
+    $id = uid('t'); $dir = dir_car($id); $sp = $t['spec'];
+    foreach ($sp['laminas'] as &$l) foreach (['foto', 'foto2'] as $c) if (!empty($l[$c])) { $n = uid('f') . '.webp'; if (@copy("$D/fotos/{$l[$c]}.webp", "$dir/$n")) $l[$c] = $n; else unset($l[$c]); }
+    unset($l); $cuando = date('Y-m-d H:i:s', strtotime(ahora()) - $i);
+    db()->prepare("INSERT INTO plantillas (id, marca_id, pieza, pilar, pilares, nombre, nota, estado, spec, refs, creado, actualizado) VALUES (?,?,?,?,?,?,?, 'aprobada', ?, '[]', ?, ?)")
+      ->execute([$id, $m, $t['pieza'], $t['pilar'], $t['pilares'], $t['nombre'], $t['nota'], je(spec_limpia($sp)), $cuando, $cuando]);
+  }
+}
 /** SoyMotero, ordenado por pilar (pedido de Alejandro, 2026-12-27): cada historia, la imagen y cada reel salen solo donde sirven. Se corre una vez y respeta lo que ya se haya cambiado a mano. */
 function perfiles_sm_orden(): void {
   car_tablas(); perfil_columna('plantillas', 'pilares', 600);

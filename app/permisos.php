@@ -9,7 +9,7 @@ const PERMISOS = [
   2 => ['video_aprobar', 'video_corregir', 'video_publicado', 'car_pedir', 'car_final', 'car_publicado'],
   3 => ['video_crear', 'video_medios', 'video_trozo', 'video_armar', 'video_guion', 'video_rerender', 'video_reintentar', 'video_borrar', 'ideas_pedir', 'idea_usar', 'radar_ahora', 'adaptar',
         'repo_agregar', 'repo_guardar', 'repo_borrar', 'ocultar', 'guion_pedir', 'guion_a_fabrica', 'solicitud_borrar',
-        'car_crear', 'car_guardar', 'car_foto', 'car_buscar', 'car_usar_foto', 'car_fotos_libres', 'car_reintentar', 'car_borrar'],
+        'car_crear', 'car_guardar', 'car_foto', 'car_buscar', 'car_usar_foto', 'car_fotos_libres', 'car_reintentar', 'car_borrar', 'car_recorte', 'car_recorte_ver', 'car_recorte_foto'],
 ];
 function nivel(array $u): int { return NIVELES[$u['rol'] ?? ''] ?? 0; }
 /** Marcas que puede ver, o null si las ve todas (administrador). */
@@ -22,7 +22,7 @@ function sql_marcas(string $campo = 'marca_id'): string {
 }
 /** Marca dueña de cualquier cosa del panel, o null si no existe. */
 function marca_duena(string $id): ?string {
-  foreach (['videos', 'solicitudes', 'referencias', 'repositorio', 'plantillas', 'piezas'] as $t) {
+  foreach (['videos', 'solicitudes', 'referencias', 'repositorio', 'plantillas', 'piezas', 'recortes'] as $t) {
     $st = db()->prepare("SELECT marca_id FROM $t WHERE id = ?"); $st->execute([$id]);
     if ($f = $st->fetch()) return (string)$f['marca_id'];
   }

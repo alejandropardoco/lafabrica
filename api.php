@@ -260,7 +260,7 @@ function repo_datos(string $url): array {
 
 $a = $_GET['a'] ?? '';
 try {
-  if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); perfiles_co_ficha(); perfiles_co_logos(); perfiles_co_formatos(); perfiles_montajes(); perfiles_co_cartas(); perfiles_co_sin_poster(); perfiles_sm(); perfiles_sm_competicion(); perfiles_sm_formatos(); perfiles_co_grabado(); perfiles_sm_reels(); perfiles_sm_sueltos(); perfiles_sm_orden(); }
+  if (app_config(false)) { perfiles_migrar(); perfiles_co_7(); perfiles_co_ficha(); perfiles_co_logos(); perfiles_co_formatos(); perfiles_montajes(); perfiles_co_cartas(); perfiles_co_sin_poster(); perfiles_sm(); perfiles_sm_competicion(); perfiles_sm_formatos(); perfiles_co_grabado(); perfiles_sm_reels(); perfiles_sm_sueltos(); perfiles_sm_orden(); perfiles_sm_v320(); }
   permiso_revisar($a);
   usuarios_api($a);
   car_api($a);
@@ -628,6 +628,7 @@ try {
       es_obrero();
       $modelos = ajuste('modelos', ['ideas' => 'haiku', 'guion' => 'sonnet', 'revision' => 'haiku']);
       radar_programar();
+      if (!empty($_GET['recortes']) && ($r = recorte_siguiente())) out($r);
       $s = db()->query("SELECT * FROM solicitudes WHERE estado = 'pendiente' ORDER BY creado LIMIT 1")->fetch();
       if ($s) {
         $u = db()->prepare("UPDATE solicitudes SET estado = 'trabajando', actualizado = ? WHERE id = ? AND estado = 'pendiente'"); $u->execute([ahora(), $s['id']]);

@@ -14,6 +14,7 @@ function car_tablas(): void {
   $m = is_sqlite() ? '' : ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
   db()->exec("CREATE TABLE IF NOT EXISTS plantillas (id VARCHAR(40) PRIMARY KEY, marca_id VARCHAR(40) NOT NULL, pieza VARCHAR(20) NOT NULL DEFAULT 'carrusel', nombre VARCHAR(160) NOT NULL, nota TEXT, estado VARCHAR(20) NOT NULL, spec MEDIUMTEXT, refs MEDIUMTEXT, analisis MEDIUMTEXT, feedback TEXT, version INT NOT NULL DEFAULT 1, uso MEDIUMTEXT, error TEXT, creado VARCHAR(20), actualizado VARCHAR(20))$m");
   db()->exec("CREATE TABLE IF NOT EXISTS piezas (id VARCHAR(40) PRIMARY KEY, marca_id VARCHAR(40) NOT NULL, pieza VARCHAR(20) NOT NULL DEFAULT 'carrusel', plantilla_id VARCHAR(40), tema TEXT NOT NULL, notas TEXT, serie VARCHAR(80), formato VARCHAR(10), estilo MEDIUMTEXT, laminas MEDIUMTEXT, copy_texto MEDIUMTEXT, fuentes MEDIUMTEXT, fotos MEDIUMTEXT, estado VARCHAR(20) NOT NULL, paso VARCHAR(160), feedback TEXT, version INT NOT NULL DEFAULT 0, finales INT NOT NULL DEFAULT 0, drive VARCHAR(255), uso MEDIUMTEXT, error TEXT, creado VARCHAR(20), actualizado VARCHAR(20))$m");
+  db()->exec("CREATE TABLE IF NOT EXISTS recortes (id VARCHAR(40) PRIMARY KEY, marca_id VARCHAR(40) NOT NULL, estado VARCHAR(20) NOT NULL, creado VARCHAR(20), actualizado VARCHAR(20))$m"); // v3.20: fotos sin fondo para los banners
   if (!ajuste('car_link')) { // v3.6: carruseles desde un link
     try { db()->query("SELECT link FROM piezas LIMIT 1"); }
     catch (Throwable $e) { db()->exec("ALTER TABLE piezas ADD COLUMN link TEXT"); }
@@ -245,8 +246,18 @@ function car_siguiente(array $modelos): ?array {
   }
   return null;
 }
+/** Fotos de un banner a las que hay que quitarles el fondo. Van antes que lo demás: alguien está esperando en pantalla. */
+function recorte_siguiente(): ?array {
+  car_tablas();
+  $r = db()->query("SELECT id FROM recortes WHERE estado = 'pendiente' ORDER BY creado, id LIMIT 1")->fetch(); if (!$r) return null;
+  $u = db()->prepare("UPDATE recortes SET estado = 'trabajando', actualizado = ? WHERE id = ? AND estado = 'pendiente'"); $u->execute([ahora(), $r['id']]); if (!$u->rowCount()) return null;
+  ajuste_set('obrero_trabajo', ['tipo' => 'recorte', 'id' => $r['id']]);
+  return ['tipo' => 'recorte', 'id' => $r['id'], 'mas' => (int)db()->query("SELECT COUNT(*) c FROM recortes WHERE estado = 'pendiente'")->fetch()['c']];
+}
+function recorte(string $id): array { $st = db()->prepare("SELECT * FROM recortes WHERE id = ?"); $st->execute([$id]); $r = $st->fetch(); if (!$r) falla('Esa foto ya no está', 404); return $r; }
 function car_reiniciar(): void {
   car_tablas();
+  db()->exec("UPDATE recortes SET estado = 'pendiente' WHERE estado = 'trabajando'");
   db()->exec("UPDATE plantillas SET estado = 'pendiente' WHERE estado = 'analizando'");
   foreach (['escribiendo' => 'cola_textos', 'ajustando' => 'cola_ajuste', 'exportando' => 'cola_final'] as $de => $a) db()->exec("UPDATE piezas SET estado = '$a' WHERE estado = '$de'");
 }
@@ -275,6 +286,23 @@ function car_api(string $a): void {
       $d = ARCHIVOS . '/letras'; $f = "$d/gotham-bold.otf"; $t = $_FILES['letra']['tmp_name'] ?? '';
       if ($t && $_FILES['letra']['error'] === UPLOAD_ERR_OK) { if (file_get_contents($t, false, null, 0, 4) !== 'OTTO' || filesize($t) > 2 * 1024 * 1024) falla('Esa letra no es válida'); if (!is_dir($d)) mkdir($d, 0775, true); move_uploaded_file($t, $f); }
       out(['ok' => true, 'hay' => is_file($f)]);
+    }
+    // ---------------- banner web: fotos sin fondo ----------------
+    case 'car_recorte': {
+      $m = marca((string)($b['marca_id'] ?? ''));
+      $v = db()->prepare("SELECT id FROM recortes WHERE creado < ?"); $v->execute([date('Y-m-d H:i:s', time() - 86400)]); // son de paso: al día siguiente se borran
+      foreach ($v->fetchAll() as $x) { borrar_dir(dir_car($x['id'])); db()->prepare("DELETE FROM recortes WHERE id = ?")->execute([$x['id']]); }
+      if ((int)db()->query("SELECT COUNT(*) c FROM recortes WHERE estado = 'pendiente'")->fetch()['c'] >= 24) falla('Hay muchas fotos en cola. Intenta en unos minutos.', 429);
+      $id = uid('r'); $f = car_imagenes('foto', dir_car($id), 1); if (!$f) { borrar_dir(dir_car($id)); falla('Sube una imagen JPG, PNG o WEBP'); }
+      rename(dir_car($id) . "/{$f[0]['archivo']}", dir_car($id) . '/original.jpg');
+      db()->prepare("INSERT INTO recortes (id, marca_id, estado, creado, actualizado) VALUES (?, ?, 'pendiente', ?, ?)")->execute([$id, $m['id'], ahora(), ahora()]); out(['ok' => true, 'id' => $id]);
+    }
+    case 'car_recorte_ver': out(['estado' => recorte($id)['estado']]);
+    case 'car_recorte_foto': recorte($id); servir(dir_car($id) . '/corte.png');
+    case 'obrero_car_recorte': recorte($id); servir(dir_car($id) . '/original.jpg');
+    case 'obrero_car_recorte_listo': {
+      recorte($id); $t = $_FILES['foto']['tmp_name'] ?? ''; $ok = $t && $_FILES['foto']['error'] === UPLOAD_ERR_OK && (@getimagesize($t)[2] ?? 0) === IMAGETYPE_PNG && move_uploaded_file($t, dir_car($id) . '/corte.png');
+      db()->prepare("UPDATE recortes SET estado = ?, actualizado = ? WHERE id = ?")->execute([$ok ? 'listo' : 'error', ahora(), $id]); ajuste_set('obrero_trabajo', null); out(['ok' => true]);
     }
     // ---------------- plantillas ----------------
     case 'plant_crear': {

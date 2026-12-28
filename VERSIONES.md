@@ -1,5 +1,11 @@
 # Versiones
 
+## v3.20.0 — 2026-12-28
+- **Banner web** (menú, desde nivel editor): se suben de 2 a 6 fotos y salen varias composiciones armadas con ellas, sin textos ni logos. Diseños: una al frente, todas en un set, fundidas, mitades, cortes, una grande y paneles. Color parejo entre fotos, tres tamaños (1500×1000, 1600×900 y 1920×640) y descarga en JPG o WebP. Está en `banners.js`.
+- «Una al frente» y «Todas en un set» necesitan las motos sin fondo: las recorta el obrero v3.15 (tabla `recortes`, se borra al día siguiente). Con el obrero apagado se usan los demás diseños.
+- Para encuadrar, el navegador busca la moto en cada foto con `ia/` (onnxruntime-web 1.20.1, licencia MIT, y u2netp, Apache-2.0). Las fotos solo salen del computador si se pide quitar el fondo.
+- SoyMotero, tres diseños nuevos: «Dos motos y una pregunta» (imagen, Vs.), «Consejo con tres claves» (imagen, El experto) y «Marco amarillo» (carrusel, Virales). Los agrega `perfiles_sm_v320()` una sola vez, sin tocar lo que ya había.
+
 ## v3.19.1 — 2026-12-27
 - Crear, ordenado por pilar: cada pilar muestra solo los formatos, historias, imágenes y reels que le sirven, y abre con el más propio. En SoyMotero, por ejemplo, la historia de duelo queda en Vs., y la imagen para Facebook y WhatsApp ya no sale en Vs. ni en El experto.
 - Marcas › pilar › Historia (y la imagen, en los diseños de la marca): «Sale en» deja escoger en qué pilares aparece cada diseño. Se guarda en `plantillas.pilares`; el primero de la lista es su pilar principal. Vacío = en todos.
