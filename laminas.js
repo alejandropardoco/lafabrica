@@ -262,9 +262,9 @@ const uso=k=>{
 };
 const papel=(k=0)=>`<div class="gr" style="background:#F8E8BC;opacity:.6"></div><div class="gr" style="mix-blend-mode:screen;background:#2b2010;opacity:.8"></div><div class="gr" style="background-image:${grano(.9,1.1,3)};opacity:.45"></div><div class="gr" style="background:${grano(.013,1.5,7+k)} 0 0/1200px 1200px;opacity:.3"></div><div class="gr" style="background:radial-gradient(circle,rgba(40,30,20,.3) .8px,transparent 1.5px) 0 0/4px 4px;opacity:.24;transform:rotate(15deg) scale(1.5)"></div><div class="gr" style="mix-blend-mode:normal;border-radius:inherit;box-shadow:inset 0 0 0 2px rgba(176,156,112,.7),inset 0 0 46px rgba(120,84,26,.36);background:linear-gradient(112deg,transparent 42%,rgba(255,250,230,.13) 55%,transparent 68%)"></div><div class="gr" style="mix-blend-mode:normal;background:${uso(k)} 0 0/100% 100%"></div>`;
 /* Foto sin fondo (PNG o WEBP que dejó el obrero). Si todavía es una foto normal, sale como foto impresa. */
-function recorte(l,k,ctx,st,giro=0){
+function recorte(l,k,ctx,st,giro=0,pega="50% 50%"){
   const n=l[k],q=l[k==="foto"?"enc":"enc2"]||{},x=num(q.x,0,100,50),y=num(q.y,0,100,50),z=num(q.z,1,4,1),u=n?esc(ctx.url(n)):"";
-  if(n&&/\.(png|webp)$/i.test(n))return`<div class="rec" style="${st}"><img src="${u}" alt="" draggable="false" style="transform:translate(${50-x}%,${50-y}%) scale(${z})"></div>`;
+  if(n&&/\.(png|webp)$/i.test(n))return`<div class="rec" style="${st}"><img src="${u}" alt="" draggable="false" style="object-position:${pega};transform:translate(${50-x}%,${50-y}%) scale(${z})"></div>`;
   return`<div class="pol" style="${st};transform:rotate(${giro}deg)">${u?`<img src="${u}" alt="" draggable="false" style="object-position:${x}% ${y}%;transform-origin:${x}% ${y}%;transform:scale(${z})">`:`<div class="hueco">Falta la foto</div>`}</div>`;
 }
 const palabra=ctx=>esc(String((ctx.marca&&ctx.marca.nombre)||"").trim().split(/\s+/).pop());
@@ -283,12 +283,16 @@ function tarjeta(l,i,ctx,st){
     <div class="no"><div class="uno">${esc(l.titulo)}</div>${clase?`<i>${esc(clase)}</i>`:""}</div>
     <div class="fs">${f.map(q=>`<div class="f"><span>${esc(q[0])}</span><div class="uno">${esc(q[1])}</div></div>`).join("")}${riv.length?`<div class="ri"><div class="uno">${riv.map((t,k)=>`<span>${"abcd"[k]}) ${esc(t)}</span>`).join("")}</div></div>`:""}</div></div>${papel(i)}</div>`;
 }
-function fija(tipo,l,i,ctx,tit,cue){
+function fija(tipo,l,i,ctx,tit,cue,e){
   const zona=(st,c,al="flex-start")=>`<div class="zona" style="${st};justify-content:${al}"><div class="bl">${c}</div></div>`,rel="filter:drop-shadow(0 6px 0 rgba(0,0,0,.5))";
-  if(tipo==="enfrentados")return zona(`left:64px;width:860px;top:88px;height:250px;${rel}`,tit(l.titulo,1,"line-height:.88"))
-    +recorte(l,"foto",ctx,"left:-84px;top:430px;width:720px;height:540px",-3)+recorte(l,"foto2",ctx,"left:450px;top:640px;width:720px;height:540px",3)
-    +`<div class="abs" style="left:520px;top:326px;width:164px;height:164px;border-radius:50%;background:var(--fondo);border:7px solid var(--texto);display:grid;place-items:center;box-shadow:0 10px 18px rgba(0,0,0,.5)"><span class="x" style="color:var(--acento);font-size:76px;margin-left:-8px">VS</span></div>`
-    +zona(`left:640px;right:64px;top:440px;height:190px;${rel}`,tit(l.b,.47,"text-align:right;line-height:.94"),"flex-end")+zona(`left:64px;width:430px;top:1030px;height:180px;${rel}`,tit(l.a,.47,"line-height:.94"),"flex-end");
+  if(tipo==="enfrentados"){ // los dos vehículos mandan: grandes, completos y sin nada encima. Los nombres van en una franja lisa, como en un cartel de pelea
+    const no=(t,st)=>zona(`${st};top:1088px;height:108px`,`<div class="x t" style="text-align:center;color:#fff;font-size:calc(var(--k)*46px);line-height:.98">${esc(t)}</div>`,"center");
+    return`<div class="abs" style="left:0;top:-400px;width:1080px;height:2150px;background:linear-gradient(180deg,var(--fondo) 400px,${rgba(e.fondo,.94)} 590px,${rgba(e.fondo,0)} 780px,${rgba(e.fondo,0)} 1480px,var(--fondo) 1485px)"></div>`
+    +zona("left:64px;right:64px;top:64px;height:200px",tit(l.titulo,1,"line-height:.9"),"center")
+    +recorte(l,"foto",ctx,"left:14px;top:256px;width:900px;height:540px",-3,"0 0")+recorte(l,"foto2",ctx,"left:166px;top:536px;width:900px;height:536px",3,"100% 100%")
+    +`<div class="abs" style="left:0;top:1082px;width:1080px;height:120px;background:linear-gradient(104deg,var(--acento) 50%,#262422 50.2%);box-shadow:0 -10px 26px rgba(0,0,0,.4)"></div>`
+    +no(l.a,"left:36px;width:410px")+no(l.b,"left:634px;width:410px")
+    +`<div class="abs" style="left:466px;top:1068px;width:148px;height:148px;border-radius:50%;background:var(--fondo);border:7px solid var(--texto);display:grid;place-items:center;box-shadow:0 10px 18px rgba(0,0,0,.5)"><span class="x" style="color:var(--acento);font-size:68px;margin-left:-8px">VS</span></div>`}
   if(tipo==="marcador"){
     const F=(Array.isArray(l.filas)?l.filas:[]).filter(x=>Array.isArray(x)&&x[0]).slice(0,6).map(x=>{const [a="",b=""]=String(x[1]||"").split("|").map(t=>t.trim());return{k:x[0],a:a.replace(/\*/g,"").trim(),b:b.replace(/\*/g,"").trim(),g:a.includes("*")?0:b.includes("*")?1:-1}});
     const h=Math.min(103,Math.floor(520/Math.max(1,F.length))),pts=g=>F.filter(x=>x.g===g).length,red="border-top:2px dashed rgba(242,240,235,.28)";
@@ -466,7 +470,7 @@ function html(l,i,ctx){
     if(deHis(tipo))return`<div class="lam sm" style="${est}">${tras}${historia(tipo,l,ctx,e)}${frente}</div>`;
     if(deSM(tipo))return`<div class="lam sm" style="${est}">${tras}<div class="lienzo" style="top:${Math.round(y)}px;transform:scale(${z})">${sm(tipo,l,i,ctx,e)}</div>${frente}</div>`;
     const liso=!(l.elementos||[]).some(x=>x&&((ctx.marca&&ctx.marca.graficos)||{})[x.id]?.uso==="fondo");
-    return`<div class="lam esp" style="${est}${liso&&tipo==="enfrentados"?`;background:linear-gradient(108deg,${e.acento} 50%,${e.fondo} 50.4%)`:""}">${tras}<div class="lienzo" style="top:${Math.round(y)}px;transform:scale(${z})">${fija(tipo,l,i,ctx,tit,cue)}</div>${pieHTML.replace('class="pie" style="','class="pie sombra" style="')}${logoArr}${frente}</div>`;
+    return`<div class="lam esp" style="${est}${liso&&tipo==="enfrentados"?`;background:linear-gradient(108deg,${e.acento} 50%,${e.fondo} 50.4%)`:""}">${tras}<div class="lienzo" style="top:${Math.round(y)}px;transform:scale(${z})">${fija(tipo,l,i,ctx,tit,cue,e)}</div>${pieHTML.replace('class="pie" style="','class="pie sombra" style="')}${logoArr}${frente}</div>`;
   }
   if(doble(tipo)){
     const med=Math.round(H/2);
@@ -519,8 +523,11 @@ function html(l,i,ctx){
     caja=`background:${bg};color:${tx};--texto:${tx};--suave:${rgba(tx,.65)};--borde:${rgba(tx,.22)};${e.bloque.caja==="acento"?`--acento:${tx};`:""}border-radius:${e.foto.radio}px;`}
   if(vert)caja+=`border-left:14px solid var(--acento);padding-left:38px;`;
   const jus={arriba:"flex-start",centro:"center",abajo:"flex-end"}[e.bloque.pos];
+  // texto claro sobre un fondo con textura (pared, asfalto, papel rasgado): se oscurece liso detrás del texto para que no se ensucie
+  const conFondo=(l.elementos||[]).some(x=>x&&((ctx.marca&&ctx.marca.graficos)||{})[x.id]?.uso==="fondo");
+  const lim=conFondo&&!sobreFoto&&e.bloque.caja==="ninguna"&&claro(e.texto)?`<div class="velo" style="background:${modo==="ninguna"?rgba(e.fondo,.86):(p=>`linear-gradient(${e.bloque.pos==="arriba"?0:180}deg,${rgba(e.fondo,0)} ${p-22}%,${rgba(e.fondo,.93)} ${p}%,${e.fondo} 100%)`)(Math.round((e.bloque.pos==="arriba"?bottom:top)/H*100)+4)}"></div>`:"";
   const sombra=sobreFoto&&!cajaCl&&!claro(e.fondo)?" sombra":"";
-  return`<div class="lam" style="${est}">${modo==="recorte"?tras+fz:fz+vz+tras}
+  return`<div class="lam" style="${est}">${modo==="recorte"?tras+lim+fz:fz+vz+tras+lim}
     <div class="zona${sombra}" style="left:${M}px;right:${M}px;top:${top}px;bottom:${bottom}px;justify-content:${jus}"><div class="bl${cajaCl}" style="text-align:${centro?"center":"left"};${caja}">${c}</div></div>
     ${cab?`<div class="cab${sobreFoto&&!claro(e.fondo)?" sombra":""}" style="left:${M}px;right:${M}px;top:${80+arribaSeg+baja}px;text-align:${centro?"center":"left"};${modo==="arriba"?`color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.8)`:""}">${esc(ctx.serie)}</div>`:""}${pieHTML}${logoArr}${frente}</div>`;
 }

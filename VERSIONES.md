@@ -1,5 +1,10 @@
 # Versiones
 
+## v3.20.2 — 2026-12-28
+- Versus de Cultura Octano, portada y cierre (`enfrentados`): los dos vehículos salen más grandes y completos, sin nada encima. Los nombres van en una franja lisa abajo, con el VS en el centro.
+- Texto claro sobre un fondo con textura (pared naranja, asfalto, papel rasgado): se oscurece liso detrás del texto, para que se lea limpio.
+- Es solo dibujo (`laminas.js`): las piezas ya hechas se ven así al abrirlas. Para cambiar una ya exportada hay que aprobarla otra vez.
+
 ## v3.20.1 — 2026-12-28
 - Correcciones de Alejandro: en SoyMotero, **Virales es solo reel** y **El experto es solo historias**. Salen «Marco amarillo» (carrusel) y «Consejo con tres claves» (imagen).
 - Marcas › pilar › General: «Formatos que hace este pilar». Crear e Ideas ofrecen solo los marcados, y el servidor también lo respeta. Se guarda en `pilares[].usa`; vacío = todos.
